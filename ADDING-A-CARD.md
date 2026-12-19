@@ -107,6 +107,11 @@ Extras any chart form accepts:
 - `foot: '...'` — a footnote under the exhibit, for a caveat about the data
   itself.
 
+**Long category labels** wrap by themselves — the axis folds them at spaces to
+fit the slot, and never rotates them. To choose the break yourself, put a `|`
+where you want it: `'China|eff. large'`. If a chart still looks cramped, give the
+card `wide: true` rather than shortening the label into something vague.
+
 Card-level extras: `wide: true` spans both columns; `height: 'tall'` (400px) or
 `'xtall'` (520px) for a chart with many rows; `legend: L.cat('A', 'B')` for the
 colour key — omit it for a single series.

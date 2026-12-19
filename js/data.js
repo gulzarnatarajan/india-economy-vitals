@@ -224,8 +224,8 @@ D.sectorExports = {
 };
 
 D.disability = {
-  labels: ['Semiconductors vs ASEAN', 'Electronics vs China/Vietnam',
-    'Apparel vs Bangladesh/Vietnam', 'Footwear vs Vietnam/Indonesia'],
+  labels: ['Semiconductors|vs ASEAN', 'Electronics|vs China / Vietnam',
+    'Apparel|vs Bangladesh / Vietnam', 'Footwear|vs Vietnam / Indonesia'],
   ranges: [[8, 9], [10, 20], [10, 15], [15, 20]],
   unit: '%', dp: 0
 };
@@ -451,24 +451,35 @@ D.earnLadder = {
 /* The decile-by-decile series is NOT published. What is published is the mean
    for each status, the count of deciles with positive growth, and the single
    worst decile. Those are the figures plotted. */
-D.decileSummary = {
-  labels: ['Casual labour', 'Regular wage / salaried', 'Self-employed, deciles 1–2'],
-  series: [{ name: 'Real earnings growth, 2017-18 → 2023-24', data: [1.54, -0.56, -7.2] }],
+D.decileGrowth = {
+  labels: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10'],
+  series: [
+    { name: 'Casual labour', data: [3.49, 2.60, 1.87, 1.61, 1.21, 1.38, 1.90, 1.10, 0.51, 1.75] },
+    { name: 'Regular wage / salaried', data: [0.47, 0.09, -1.09, -0.62, 0.77, -1.20, -2.15, -0.41, -0.44, -0.76] },
+    { name: 'Self-employed', data: [-7.13, -7.26, -4.31, -2.54, -0.28, -0.01, -0.96, -1.10, -1.21, -0.87] }
+  ],
   zero: true, unit: '% a year, real', dp: 2,
-  annot: ['Positive in all 10 deciles', 'Negative in 8 of 10; worst decile D7 at −2.15%/yr', 'A real loss of ~36% over six years']
+  foot: 'D1 is the lowest-earning tenth within each status. Deflated using CPI-Combined annual averages (2012 = 100).'
 };
 
 D.thresholds = {
-  labels: ['Bottom-10% threshold', 'Top-10% threshold'],
-  series: [{ name: 'Real change, 2017-18 → 2023-24', data: [-11.3, -6.6] }],
-  zero: true, unit: '%', dp: 1
+  labels: ['Top 1% threshold|₹50,000 → ₹75,000', 'Median / bottom-50%|₹8,500 → ₹12,000',
+    'Top 10% threshold|₹25,000 → ₹32,000', 'Bottom 10% threshold|₹3,200 → ₹3,900'],
+  series: [{ name: 'Real change a year', data: [1.66, 0.58, -1.13, -1.98] }],
+  zero: true, unit: '%', dp: 2,
+  foot: 'Thresholds, not means: the earnings level that marks the boundary of each group, deflated to real terms.'
 };
 
 D.payLadder = {
-  labels: ['CEO pay (Nifty-200 median)', 'Incumbent increment (Aon panel)',
-    'Stock mean, all salaried (PLFS)', 'Factory wages (ASI)', 'IT entry wage (TCS trainee)'],
-  series: [{ name: 'Nominal growth, latest year', data: [13.0, 9.0, 5.8, 5.42, 0.32] }],
-  ordinal: 'rust', unit: '%', dp: 2
+  labels: ['CEO, Nifty-200 median|EY, 2025', 'CEO, Deloitte survey|2025',
+    'Junior management increment|Aon, 2026', 'All-corporate increment|Aon, 2026',
+    'Middle management increment|Aon, 2026', 'Senior management increment|Aon, 2026',
+    'Regular salaried stock mean|PLFS, 2024 → 25', 'ASI factory wages per worker|FY20 → FY24, a year',
+    'Median IT fresher CTC|10-year CAGR', 'TCS entry trainee CTC|2007 → 2026, a year',
+    'Casual labour, male|PLFS, 2024 → 25'],
+  series: [{ name: 'Nominal growth', data: [13.5, 13.0, 9.5, 9.0, 8.9, 8.4, 5.8, 5.4, 3.8, 0.3, -0.2] }],
+  zero: true, unit: '%', dp: 1,
+  foot: 'All nominal. CPI inflation over the comparable period was about 5–6% a year, so everything below roughly the sixth bar is a real-terms fall.'
 };
 
 D.payReconcile = {
@@ -484,10 +495,10 @@ D.payReconcile = {
 };
 
 D.firmSize = {
-  labels: ['Fewer than 6 workers', '6 to 19 workers', '20 or more workers'],
-  series: [{ name: 'Share of non-farm workers', data: [66.4, 17.9, 15.7] }],
-  ordinal: 'teal', unit: '%', dp: 1,
-  foot: 'The two end categories are published; the middle band is the residual.'
+  labels: ['Fewer than 6', '6 to 9', '10 to 19', '20 and above', 'Not known'],
+  series: [{ name: 'Share of non-farm workers', data: [66.4, 10.7, 6.1, 15.7, 1.2] }],
+  unit: '%', dp: 1,
+  foot: 'Most protective labour statute binds at 10 or 20 workers. On these shares roughly three-quarters of non-farm workers are in enterprises below the first of those thresholds.'
 };
 
 D.decadeDecomp = {
@@ -497,61 +508,71 @@ D.decadeDecomp = {
 };
 
 D.channels = {
-  labels: ['Self-employment', 'Organised manufacturing (persons engaged)', 'Electronics manufacturing'],
-  series: [{ name: 'Decade additions', data: [127.7, 6.4, 2.5] }],
+  labels: ['Self-employment (all)', 'Construction', 'Protected formal jobs', 'Platform / gig work',
+    'Retail', 'Public-sector salaried', 'Organised mfg — contract', 'IT/BPM direct',
+    'Organised mfg — direct', 'Electronics mfg (claimed)'],
+  series: [{ name: 'Decade addition', data: [127.7, 25.0, 22.7, 12.0, 7.0, 6.4, 3.0, 2.4, 2.4, 2.0] }],
   ordinal: 'rust', unit: 'million', dp: 1,
-  foot: 'Only the three channels for which a decade change is published. Channels overlap and must not be added. Gig work, IT/BPM and government are published as stocks, not as decade changes, and so are not plotted here.'
+  foot: 'Channels overlap and must not be added: construction sits largely inside self-employment and casual labour, and the organised-manufacturing lines are subsets of each other.'
 };
 
 D.supply = {
-  labels: ['Protected jobs created', 'Graduates entering', 'Net labour-force growth'],
+  labels: ['Protected jobs|created a year', 'Graduates|entering a year', 'Net labour-force|growth a year'],
   series: [{ name: 'Per year', data: [3.8, 5.0, 7.5] }],
   unit: 'million a year', dp: 1
 };
 
-/* Endpoints only. The source states plainly that the intermediate years of the
-   pay series "carry no independent information", so they are not drawn. */
 D.lqiVsPay = {
-  labels: ['Job quality (LQI-R)', 'Real monthly earnings'],
+  labels: ['2017-18', '2018-19', '2019-20', '2020-21', '2021-22', '2022-23', '2023-24', '2024', '2025'],
   series: [
-    { name: '2017-18', data: [100, 100] },
-    { name: '2025', data: [114.1, 96.2] }
-  ], unit: 'index, 2017-18 = 100', dp: 1
+    { name: 'Job quality (LQI-R)', data: [100.0, 100.1, 100.9, 107.3, 108.6, 112.5, 112.9, 113.5, 114.1] },
+    { name: 'Real monthly earnings', data: [100.0, 101.3, 101.3, 99.9, 99.3, 97.4, 96.9, 92.9, 96.2] }
+  ],
+  ref: 100, refName: '2017-18 = 100',
+  unit: 'index', dp: 1,
+  foot: 'Both indexed to 2017-18 = 100, so a single scale serves both. The 2024 and 2025 readings fall after the PLFS sampling redesign.'
 };
 
 /* Only the published LQI scores. MoSPI never crosses conditions of employment
    with occupation or industry, so scores for other groups are not available. */
 D.lqiGroups = {
-  labels: ['Clerical support workers', 'Managers', 'Construction', 'Agriculture', 'Skilled agricultural workers'],
-  series: [{ name: 'Labour Quality Index, 2025', data: [45.5, 21.0, 6.9, 1.4, 0.6] }],
-  ordinal: 'teal', unit: '0–100', dp: 1
+  labels: ['Clerical support|workers', 'Technicians and|assoc. professionals', 'Professionals',
+    'Plant and machine|operators', 'Managers', 'Service and|sales workers',
+    'Craft and|related trades', 'Elementary|occupations', 'Skilled agricultural,|forestry, fishery'],
+  series: [{ name: 'Labour Quality Index, 2025', data: [45.52, 37.47, 35.09, 23.13, 21.17, 16.57, 11.23, 10.27, 0.55] }],
+  ordinal: 'teal', unit: '0–100', dp: 2,
+  foot: 'The index combines written contract, social security and paid leave. Clerical work scores highest not because it pays most, but because it is the most likely to come with all three.'
 };
 
 D.scissors = {
-  labels: ['Wage share of net value added', 'Profit share (operating surplus)'],
+  labels: ['1991', '1993', '1995', '1997', '1999', '2001', '2003', '2005', '2007', '2009',
+    '2011', '2013', '2015', '2017', '2019', '2020', '2021', '2022', '2023'],
   series: [
-    { name: '1991', data: [26, 22] },
-    { name: '2023', data: [16, 52] }
-  ], unit: '%', dp: 0,
-  foot: 'Endpoints of the ASI / India-KLEMS series. The crossover is around 1992. Shares do not sum to 100% because of intermediate deductions — taxes, interest and other charges.'
+    { name: 'Wage share of net value added', data: [26.2, 25.0, 23.8, 22.5, 21.5, 20.8, 20.2, 19.5, 18.0, 18.8, 18.2, 17.8, 17.2, 17.5, 17.8, 17.2, 16.0, 16.5, 16.8] },
+    { name: 'Profit share (operating surplus)', data: [22.0, 28.0, 33.5, 38.5, 43.0, 46.0, 48.5, 52.0, 55.0, 50.5, 49.0, 47.5, 48.0, 49.5, 48.5, 50.5, 54.0, 52.5, 51.8] }
+  ], unit: '%', dp: 1,
+  foot: 'Registered manufacturing. The two shares do not sum to 100% because of intermediate deductions — taxes, interest and other charges. The crossover is around 1992.'
 };
 
 D.profitGdp = {
   labels: ['FY18', 'FY19', 'FY20', 'FY21', 'FY22', 'FY23', 'FY24', 'FY25', 'FY26'],
-  series: [{ name: 'Nifty-500 corporate profit / GDP', data: [2.8, null, 2.0, null, null, 4.2, 4.8, 5.0, 5.2] }],
+  series: [
+    { name: 'Nifty-500', data: [2.3, 2.1, 2.0, 2.6, 3.5, 4.0, 4.8, 4.7, 5.2] },
+    { name: 'All listed companies', data: [null, null, null, null, null, null, 5.2, 5.1, 5.7] }
+  ],
   ref: 3.7, refName: 'Long-period average, 3.7%',
   unit: '%', dp: 1,
-  foot: 'FY19, FY21 and FY22 are not published in the source and are left blank rather than interpolated.'
+  foot: 'The all-listed series is published only from FY24; earlier years are left blank rather than interpolated.'
 };
 
 D.profWage = {
   labels: ['Net sales', 'Employee expenses', 'Profit after tax'],
   series: [
-    { name: 'FY21', data: [-3.3, 4.6, 100] },
+    { name: 'FY21', data: [-3.3, 4.6, 112.2] },
     { name: 'FY24', data: [6.0, 13.0, 31.7] }
   ],
   zero: true, unit: '%', dp: 1,
-  foot: 'FY21 profit after tax is reported only as "more than doubled"; it is drawn at +100% and should be read as a floor.'
+  foot: 'Year-on-year growth across about 4,000 listed companies. In FY21 sales fell while profit after tax more than doubled.'
 };
 
 D.netIncShare = {
@@ -563,33 +584,34 @@ D.netIncShare = {
 };
 
 D.agriShare = {
-  labels: ['2011-12', '2017-18', '2023-24', '2024', '2025'],
-  series: [{ name: "Agriculture's share of employment", data: [48.9, 44.1, 46.1, 44.8, 43.0] }],
+  labels: ['2011-12', '2017-18', '2019-20', '2022-23', '2023-24', '2024', '2025'],
+  series: [{ name: "Agriculture's share of employment", data: [48.9, 44.1, 45.6, 45.8, 46.1, 44.8, 43.0] }],
   unit: '%', dp: 1,
-  foot: 'Published annual-report points only. 2011-12 to 2023-24 are July–June; 2024 and 2025 are calendar-year, after the sampling redesign — the series crosses a methodological break.'
+  foot: 'The share fell to 2017-18, then rose for five years — labour moving back into agriculture, not out of it. 2024 and 2025 are calendar years after the sampling redesign, so the series crosses a methodological break.'
 };
 
 D.contractShare = {
-  labels: ['1999-2000', '2013-14', 'FY24'],
-  series: [{ name: 'Contract workers as a share of total workers', data: [20, 34.7, 42.0] }],
-  unit: '%', dp: 1,
-  foot: 'Published points only. The ratio has risen in every year reported since FY20 and is now the highest since 1997-98.'
+  labels: ['1999-2000', '2013-14', 'FY20', 'FY21', 'FY22', 'FY23', 'FY24'],
+  series: [{ name: 'Contract workers as a share of total workers', data: [20, 34, 38, 39, 40, 41, 42] }],
+  unit: '%', dp: 0,
+  foot: 'Registered factories. The ratio has risen in every year reported since FY20 and is the highest since the series begins.'
 };
 
 D.itSplit = {
-  labels: ['Headcount', 'Revenue'],
+  labels: ['FY15', 'FY17', 'FY19', 'FY21', 'FY23', 'FY24', 'FY25', 'FY26'],
   series: [
-    { name: 'FY15', data: [100, 100] },
-    { name: 'FY26', data: [170, 199] }
-  ], unit: 'index, FY15 = 100', dp: 0,
-  foot: 'From the published statement that revenue roughly doubled while headcount rose about 70%. Intermediate years are not drawn.'
+    { name: 'Revenue', data: [100.0, 105.5, 121.2, 132.9, 167.8, 173.9, 193.8, 215.8] },
+    { name: 'Headcount', data: [100.0, 110.3, 118.3, 127.7, 159.4, 162.0, 166.3, 170.0] }
+  ], unit: 'index, FY15 = 100', dp: 1,
+  foot: 'Indexed so one scale serves both. Underlying levels: revenue $146bn → $315bn, headcount 3.50m → 5.95m.'
 };
 
 D.fresher = {
-  labels: ['Mass campus track (TCS trainee)', 'Specialist tracks'],
-  ranges: [[3.36, 3.36], [6.72, 20.16]],
+  labels: ['TCS trainee|2007', 'TCS trainee|2026', 'Mass campus track|2026', 'Infosys DSE|track',
+    'Infosys SP-L1', 'Infosys SP-L2', 'Infosys SP-L3'],
+  series: [{ name: 'Entry package', data: [3.16, 3.36, 4.5, 7.0, 11.0, 16.0, 21.0] }],
   unit: '₹ lakh p.a.', dp: 2,
-  foot: 'The mass track is a published figure (₹3.36 lakh in 2026, ₹3.16 lakh in 2007). The specialist band is the published "2× to 6× the mass track", shown as a range rather than as named packages.'
+  foot: 'The mass track has been nominally almost static for nineteen years. The specialist tracks above it are real but narrow — a few thousand hires a year against campus intakes in the tens of thousands.'
 };
 
 D.gig = {

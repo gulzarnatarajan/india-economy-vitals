@@ -147,7 +147,7 @@ C('real-rates', {
 });
 
 C('power', {
-  kind: 'chart', form: 'bar', data: 'power',
+  kind: 'chart', form: 'bar', data: 'power', wide: true,
   title: 'Industrial power tariff',
   sub: 'Major Indian manufacturing states against peer country averages, converted at about ₹85 to the dollar.',
   flags: ['PUBLISHED'],
@@ -413,25 +413,26 @@ C('earn-ladder', {
 });
 
 C('decile-growth', {
-  kind: 'chart', form: 'bar', data: 'decileSummary', wide: true,
+  kind: 'chart', form: 'grouped', data: 'decileGrowth', wide: true, height: 'tall',
   title: 'The wage-growth debate has the tiers upside down',
   sub: 'Annualised real earnings growth by employment status, 2017-18 to 2023-24. Deflated by CPI-Combined (5.33% a year).',
   flags: ['DERIVED'],
-  source: 'Decile-wise nominal earnings from Institute for Competitiveness, <i>Income Inequality and Labour Markets in India</i> (April 2025), tabulated from PLFS unit-level records. Deflated using CPI-Combined annual averages (2012=100), MoSPI. The decile-by-decile series is not published; the status means, the count of positive deciles and the single worst decile are.',
+  source: 'Decile-wise nominal earnings from Institute for Competitiveness, <i>Income Inequality and Labour Markets in India</i> (April 2025), tabulated from PLFS unit-level records. Deflated using CPI-Combined annual averages (2012=100), MoSPI. Nominal decile earnings are from the source; the real growth rates plotted here are computed from them.',
+  legend: L.cat('Casual labour', 'Regular wage / salaried', 'Self-employed'),
   read: '<b>Regular salaried work lost ground almost everywhere</b> — eight of ten deciles negative, worst at D7 (the ₹17,000–21,000 band: the clerk, the shop supervisor, the junior nurse, the private-school teacher). <b>Casual labour gained in every decile</b>, helped by the construction boom, minimum-wage revisions and MGNREGA as a reservation wage. <b>The genuine collapse was in self-employment\'s bottom two deciles</b> — a real loss of about a third over six years. That is where the 127.7 million net additions of the period went. It is the single most important number here and the least discussed.'
 });
 
 C('thresholds', {
-  kind: 'chart', form: 'bar', data: 'thresholds',
+  kind: 'chart', form: 'hbar', data: 'thresholds',
   title: 'Thresholds, not means',
-  sub: 'Real change in income thresholds, 2017-18 to 2023-24.',
+  sub: 'Annualised real change in the earnings level marking each boundary, 2017-18 to 2023-24.',
   flags: ['DERIVED'],
   source: 'Income thresholds from Institute for Competitiveness (April 2025), PLFS unit-level tabulations. Real rates computed using CPI-Combined, MoSPI.',
   read: 'A K-shaped account usually locates the upper arm at the top decile. The threshold data locates it an order of magnitude higher. Everyone above ₹32,000 a month — the top 10% of Indian earners — lost real ground over the six years. Only the top 1%, above ₹75,000, gained. The professional middle class is on the lower arm of the K, not the upper one.'
 });
 
 C('pay-ladder', {
-  kind: 'chart', form: 'hbar', data: 'payLadder', wide: true,
+  kind: 'chart', form: 'hbar', data: 'payLadder', wide: true, height: 'tall',
   title: 'The three-speed pay ladder',
   sub: 'Nominal pay growth, most recent year, by measurement basis.',
   flags: ['INDUSTRY', 'PUBLISHED'],
@@ -451,7 +452,7 @@ C('pay-reconcile', {
 C('firm-size', {
   kind: 'chart', form: 'bar', data: 'firmSize',
   title: 'The missing middle, and why labour law does not reach it',
-  sub: 'Workers outside crop farming, by enterprise size.',
+  sub: 'Workers outside crop farming, by number of workers in the enterprise.',
   flags: ['PUBLISHED', 'DERIVED'],
   source: 'PLFS Annual Report 2025, Table 5.8 — workers outside crop farming by enterprise size.',
   read: '66.4% of non-farm workers are in enterprises of fewer than six people, where the Factories Act, the Industrial Disputes Act\'s retrenchment provisions, EPF and ESI mostly do not apply. Labour regulation is not the binding constraint on these firms because it does not reach them. Formalisation that works through statute cannot reach two-thirds of the workforce.'
@@ -475,7 +476,7 @@ C('supply', {
 });
 
 C('channels', {
-  kind: 'chart', form: 'hbar', data: 'channels',
+  kind: 'chart', form: 'hbar', data: 'channels', height: 'tall', wide: true,
   title: 'Decade additions by identifiable channel',
   sub: 'Only the channels for which a decade change is published. Channels overlap and must not be added.',
   flags: ['DERIVED', 'INDUSTRY'],
@@ -483,17 +484,17 @@ C('channels', {
 });
 
 C('lqi-vs-pay', {
-  kind: 'chart', form: 'grouped', data: 'lqiVsPay',
+  kind: 'chart', form: 'line', data: 'lqiVsPay',
   title: 'Job quality and real pay have moved in opposite directions',
-  sub: 'Both measures describe the same workers: regular salaried employees. Published endpoints only.',
+  sub: 'Both measures describe the same workers: regular salaried employees, 2017-18 = 100.',
   flags: ['DERIVED', 'PUBLISHED'],
-  legend: L.cat('2017-18', '2025'),
-  source: 'Quality index computed from PLFS Annual Reports 2017-18 to 2025 (written contract, social security, paid-leave eligibility). Nominal earnings anchored on Institute for Competitiveness tabulations (₹16,415 in 2017-18, ₹21,715 in 2023-24), deflated by CPI-Combined. The source states that the intermediate years of the pay series carry no independent information, so they are not drawn.',
+  legend: [['Job quality (LQI-R)', 'c1'], ['Real monthly earnings', 'c2'], ['2017-18 = 100', 'dash']],
+  source: 'Quality index computed from PLFS Annual Reports 2017-18 to 2025 (written contract, social security, paid-leave eligibility). Nominal earnings anchored on Institute for Competitiveness tabulations (₹16,415 in 2017-18, ₹21,715 in 2023-24), deflated by CPI-Combined. Both series are published for every year shown and are plotted in full.',
   read: 'Over eight years the three things PLFS measures about the terms of a salaried job all improved — a 14.1% gain on the composite. Over exactly the same period and for exactly the same workers, real monthly earnings fell 3.8%. Formalisation and remuneration have come apart. Contracts and provident-fund coverage have spread; the real value of the pay inside those contracts has not.'
 });
 
 C('lqi-groups', {
-  kind: 'chart', form: 'hbar', data: 'lqiGroups',
+  kind: 'chart', form: 'hbar', data: 'lqiGroups', height: 'tall',
   title: 'Labour quality by group, where it is published',
   sub: 'A 0–100 index of contractual security, social protection and paid leave. Earnings are deliberately excluded.',
   flags: ['DERIVED'],
@@ -502,11 +503,11 @@ C('lqi-groups', {
 });
 
 C('scissors', {
-  kind: 'chart', form: 'grouped', data: 'scissors',
+  kind: 'chart', form: 'line', data: 'scissors', wide: true,
   title: 'The classic scissors',
   sub: 'Wage share and profit share in net value added, organised manufacturing.',
   flags: ['PUBLISHED'],
-  legend: L.cat('1991', '2023'),
+  legend: L.cat('Wage share of net value added', 'Profit share (operating surplus)'),
   source: 'Annual Survey of Industries, MoSPI, and India-KLEMS (RBI / Centre for Development Economics), as compiled in Dasgupta &amp; Kar, <i>The labor market in India since the 1990s</i>, IZA World of Labor 425 (2025 update).',
   read: 'Over the period in which India\'s registered factories roughly quadrupled their real output, the proportion of that output reaching the people who made it fell by more than a third. In 1991 profits were 0.84 times the wage bill; by 2023 they were 3.08 times it.'
 });
@@ -516,7 +517,7 @@ C('profit-gdp', {
   title: 'Corporate profit as a share of GDP',
   sub: 'Nifty-500 universe. Unpublished years are left blank rather than interpolated.',
   flags: ['INDUSTRY'],
-  legend: [['Nifty-500 profit / GDP', 'c1'], ['Long-period average, 3.7%', 'dash']],
+  legend: [['Nifty-500', 'c1'], ['All listed companies', 'c2'], ['Long-period average, 3.7%', 'dash']],
   source: 'Motilal Oswal Financial Services, <i>India Strategy: Corporate profit-to-GDP</i>, FY24 to FY26 editions; nominal GDP from MoSPI National Accounts.',
   read: 'Listed-company profit has risen from 2.0% of GDP in FY20 to 5.2% in FY26 — an all-time high, 2.6 times the FY20 level. Five sectors — banking and financial services, oil and gas, automobiles, metals and technology — account for 76% of the total.'
 });
@@ -560,19 +561,19 @@ C('contract-share', {
 });
 
 C('it-split', {
-  kind: 'chart', form: 'grouped', data: 'itSplit',
+  kind: 'chart', form: 'line', data: 'itSplit',
   title: 'IT revenue doubled; headcount did not',
-  sub: 'Tech-industry direct employment and revenue, indexed.',
+  sub: 'Tech-industry direct employment and revenue, both indexed to FY15 = 100.',
   flags: ['INDUSTRY'],
-  legend: L.cat('FY15', 'FY26'),
+  legend: L.cat('Revenue', 'Headcount'),
   source: 'NASSCOM <i>Strategic Review</i>, annual editions through FY26.',
   read: 'IT/BPM employs 0.97% of Indian workers but, with a median employee package around ₹8 lakh at the largest firm, plausibly accounts for about a fifth of all Indian jobs paying above ₹50,000 a month. It is simultaneously a trivial employer and the single largest source of top-decile salaried income.'
 });
 
 C('fresher', {
-  kind: 'chart', form: 'range', data: 'fresher',
+  kind: 'chart', form: 'bar', data: 'fresher', wide: true,
   title: 'The bifurcated entry market',
-  sub: 'Fresher compensation tracks, 2026.',
+  sub: 'Entry packages at the largest campus recruiters, 2026 (TCS 2007 shown for comparison).',
   flags: ['INDUSTRY'],
   source: 'Company disclosures and press reports on entry-level packages (TCS trainee 2007 and 2026; Infosys specialist tracks); Moneycontrol analysis of median fresher pay at large IT firms over a decade.',
   read: 'The mass campus track has been nominally static for nearly two decades: ₹3.16 lakh in 2007, ₹3.36 lakh in 2026. In the same firms over the same decade, median fresher pay rose 45% while CEO pay rose 835%. Both are disclosed in the same annual reports and governed by the same board. Whatever constrains entry wages in Indian IT services, it is not the sector\'s capacity to pay.'

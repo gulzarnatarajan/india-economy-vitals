@@ -94,11 +94,36 @@ const gy = (unit, extra = {}) => Object.assign({
   ticks: { padding: 8, color: CO['ink-3'], callback: axisFmt(unit) }
 }, extra);
 
+/* Category labels wrap rather than collide or rotate. An explicit '|' in the
+   label is an author-chosen break and is always honoured; anything still too
+   long for its slot is folded at spaces. Rotated labels are harder to read and
+   steal vertical space from the plot, so we never rotate. */
+function wrapLabel(text, maxChars) {
+  const out = [];
+  String(text).split('|').forEach(part => {
+    part = part.trim();
+    if (part.length <= maxChars) { out.push(part); return; }
+    let line = '';
+    part.split(' ').forEach(word => {
+      if (!line) line = word;
+      else if ((line + ' ' + word).length <= maxChars) line += ' ' + word;
+      else { out.push(line); line = word; }
+    });
+    if (line) out.push(line);
+  });
+  return out;
+}
+
 const catAxis = (extra = {}) => Object.assign({
   grid: { display: false }, border: { color: CO.line },
   ticks: {
     padding: 6, color: CO.ink, autoSkip: false, maxRotation: 0,
-    callback: function (v) { return String(this.getLabelForValue(v)).split('|'); }
+    callback: function (v) {
+      const n = Math.max(1, this.chart.data.labels.length);
+      // roughly how many 6.6px mono characters fit in one category slot
+      const fits = Math.max(7, Math.floor((this.width / n - 6) / 6.6));
+      return wrapLabel(this.getLabelForValue(v), fits);
+    }
   }
 }, extra);
 
@@ -125,8 +150,11 @@ const valueLabels = (unit, dp, horizontal) => ({
         ctx.fillStyle = CO['ink-2'];           // text ink, never the series colour
         const txt = fmt(v, unit, dp);
         if (horizontal) {
-          ctx.textAlign = v < 0 ? 'right' : 'left'; ctx.textBaseline = 'middle';
-          ctx.fillText(txt, bar.x + (v < 0 ? -7 : 7), bar.y);
+          // a negative bar's label goes to the RIGHT of the zero line, into clear
+          // space — to its left sit the category labels, which it would collide with
+          ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          const zero = bar.base ?? bar.x;
+          ctx.fillText(txt, (v < 0 ? zero : bar.x) + 7, bar.y);
         } else {
           ctx.textAlign = 'center';
           ctx.textBaseline = v < 0 ? 'top' : 'bottom';
@@ -234,16 +262,32 @@ CH.hbar = (d) => {
       borderColor: CO['ink-3'], borderDash: [5, 5], borderWidth: 1.2, pointRadius: 0, order: 99
     });
   }
-  const maxv = Math.max(...d.series[0].data.filter(v => v != null));
+  const vals = d.series[0].data.filter(v => v != null);
+  const maxv = Math.max(...vals), minv = Math.min(...vals, 0);
+  // a bar below zero needs room on the left, and a zero line to read against
+  const neg = minv < 0;
   return {
     type: 'bar',
     data: { labels: d.labels, datasets: ds },
     options: {
       indexAxis: 'y',
-      layout: { padding: { right: 54 } },
+      // reserve room for the longest value label rather than a fixed guess,
+      // or a long unit like "127.7 million" gets clipped at the card edge
+      layout: {
+        padding: {
+          right: Math.max(54, Math.max(...vals.map(v => fmt(v, d.unit, d.dp).length)) * 7 + 12),
+          left: neg ? 40 : 0
+        }
+      },
       scales: {
-        x: { display: false, beginAtZero: true, max: maxv * 1.16, grid: { display: false } },
-        y: catAxis({ ticks: { color: CO.ink, autoSkip: false, padding: 6, font: { size: 11 }, callback: function (v) { return String(this.getLabelForValue(v)).split('|'); } } })
+        x: {
+          display: false, beginAtZero: true,
+          max: maxv * 1.16, min: neg ? minv * 1.6 : 0,
+          grid: neg
+            ? { display: true, color: (c) => c.tick.value === 0 ? CO['ink-3'] : 'transparent', drawTicks: false }
+            : { display: false }
+        },
+        y: catAxis({ ticks: { color: CO.ink, autoSkip: false, padding: 6, font: { size: 11 }, callback: function (v) { return wrapLabel(this.getLabelForValue(v), 22); } } })
       },
       plugins: { tooltip: { callbacks: { label: c => fmt(c.raw, d.unit, d.dp) } } }
     },
@@ -306,7 +350,7 @@ CH.dots = (d) => {
     options: {
       indexAxis: 'y',
       layout: { padding: { right: 16, left: 4 } },
-      scales: { x: val, y: catAxis({ offset: true, ticks: { color: CO.ink, autoSkip: false, padding: 8, font: { size: 12 }, callback: function (v) { return String(this.getLabelForValue(v)).split('|'); } } }) },
+      scales: { x: val, y: catAxis({ offset: true, ticks: { color: CO.ink, autoSkip: false, padding: 8, font: { size: 12 }, callback: function (v) { return wrapLabel(this.getLabelForValue(v), 22); } } }) },
       plugins: { tooltip: { callbacks: { label: c => c.dataset.label + ': ' + fmt(c.raw, d.unit, d.dp) } } }
     }
   };
@@ -320,7 +364,7 @@ CH.stack = (d, o = {}) => {
     borderColor: CO.panel, borderWidth: 2, borderRadius: 2,
     barThickness: o.thickness || 38
   }));
-  const cat = catAxis({ stacked: true, ticks: { color: CO.ink, autoSkip: false, padding: 8, font: { size: 12 }, callback: function (v) { return String(this.getLabelForValue(v)).split('|'); } } });
+  const cat = catAxis({ stacked: true, ticks: { color: CO.ink, autoSkip: false, padding: 8, font: { size: 12 }, callback: function (v) { return wrapLabel(this.getLabelForValue(v), 22); } } });
   const val = { stacked: true, max: 100, grid: { color: CO.grid, drawTicks: false }, border: { display: false }, ticks: { padding: 6, color: CO['ink-3'], callback: axisFmt(d.unit) } };
   return {
     type: 'bar',
@@ -340,7 +384,11 @@ CH.line = (d) => {
     borderColor: seriesColour(i, d.series.length),
     backgroundColor: seriesColour(i, d.series.length),
     borderWidth: i === 0 ? 2.5 : 2, tension: 0.3,
-    pointRadius: 0, pointHoverRadius: 5, pointHitRadius: 14,
+    // show the readings themselves on a short series; a long one would turn into beads
+    pointRadius: d.labels.length <= 12 ? 3.5 : 0,
+    pointBackgroundColor: seriesColour(i, d.series.length),
+    pointBorderColor: CO.panel, pointBorderWidth: 1.5,
+    pointHoverRadius: 5.5, pointHitRadius: 14,
     spanGaps: false
   }));
   if (d.ref !== undefined) ds.push(refLine(d, d.labels.length));
@@ -389,7 +437,7 @@ CH.range = (d, o = {}) => {
       layout: { padding: { right: horizontal ? 96 : 8, top: horizontal ? 0 : 22 } },
       scales: horizontal
         ? { x: { stacked: true, beginAtZero: true, grid: { color: CO.grid, drawTicks: false }, border: { display: false }, ticks: { padding: 6, color: CO['ink-3'], callback: axisFmt(d.unit) } },
-            y: catAxis({ stacked: true, ticks: { color: CO.ink, autoSkip: false, padding: 6, font: { size: 11 }, callback: function (v) { return String(this.getLabelForValue(v)).split('|'); } } }) }
+            y: catAxis({ stacked: true, ticks: { color: CO.ink, autoSkip: false, padding: 6, font: { size: 11 }, callback: function (v) { return wrapLabel(this.getLabelForValue(v), 22); } } }) }
         : { x: catAxis({ stacked: true }),
             y: { stacked: true, beginAtZero: true, grid: { color: CO.grid, drawTicks: false }, border: { display: false }, ticks: { padding: 8, color: CO['ink-3'], callback: axisFmt(d.unit) } } },
       plugins: {
