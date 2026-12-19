@@ -1,0 +1,733 @@
+/* ==========================================================================
+   India Vitals — data
+   One object per exhibit. Shapes:
+     series  { labels:[], series:[{name,data}], unit, dp }
+     points  { points:[{x,y,r,label,group}], xName, yName }
+     rows    { head:[], rows:[[]] , align:[] }     ("num" marks a right-aligned cell)
+     stages  { stages:[{label, value, unit, note}] }
+   Nothing here is computed at runtime: what you see is what the source said.
+   Add a new exhibit by adding a key here, then a card in cards.js.
+   ========================================================================== */
+
+const D = {};
+
+/* ---------------------------------------------------------------- 01 BASE */
+
+D.pyramid = {
+  labels: ['Share of population', 'Share of discretionary spend'],
+  series: [
+    { name: 'India1 · consuming class', data: [10, 66] },
+    { name: 'India2 · aspirant class', data: [23, 31] },
+    { name: 'India3 · subsistence base', data: [67, 3] }
+  ], unit: '%', dp: 0
+};
+
+D.markers = {
+  labels: ['Income tax actually paid', 'Outbound foreign trips / yr', 'Indians who flew (any)',
+    'Credit cards (users)', 'Income-tax returns filed', 'Households with a car', 'Passport holders',
+    'Households with an AC', 'TV + fridge + washing machine', 'Online shoppers (transacting)',
+    'Smartphone users', 'Internet users'],
+  series: [{ name: 'Penetration', data: [2.5, 2, 4, 4.6, 6.7, 8, 9.5, 13, 16, 21, 52, 65] }],
+  // 0 = aspirational discretionary (rust), 1 = transitional (ochre), 2 = cheap utility (context)
+  band: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2],
+  unit: '%', dp: 1
+};
+
+D.tiers = {
+  head: ['Tier', 'Country analogue', 'People', 'Households', 'Per-capita (PPP)', 'Discretionary spend'],
+  align: ['', '', 'num', 'num', 'num', 'num'],
+  rows: [
+    ['India1 — consuming', 'Mexico', '~140M (10%)', '~30M', '~$15,000', '~66%'],
+    ['India2 — aspirant', 'Indonesia', '~300M (23%)', '~70M', '~$3,000', '~31%'],
+    ['India3 — subsistence', 'Sub-Saharan Africa', '~1,000M (67%)', '~205M', '~$1,000', '~3%']
+  ]
+};
+
+D.middleClass = {
+  head: ['Definition', 'Size', 'What it really measures'],
+  align: ['', 'num', ''],
+  rows: [
+    ['Income-tax payers (Govt., 2012)', '~29M', 'Formal-sector salaried + compliant self-employed'],
+    ['McKinsey "Bird of Gold" (2007)', '~50M', 'Household disposable income ₹2L–10L'],
+    ['Blume "India1" / Bijapurkar (2024)', '~140M', 'Households with real discretionary spend'],
+    ['PRICE Report (2021)', '~432M', 'Household income ₹5L–30L (~$17–100/day)'],
+    ['PRICE projection (2031)', '~715M', 'Same band, projected to 47% of population'],
+    ['Krishnan & Hatekar (2016)', '~600M', '$2–10/day per capita — generous floor']
+  ]
+};
+
+D.asymmetry = {
+  labels: ['Population', 'Consumption', 'Income', 'Household surplus'],
+  series: [{ name: 'Share of India-wide total', data: [19, 31, 35, 47] }],
+  baseline: 19, baselineName: 'Population baseline (19%)',
+  unit: '%', dp: 0
+};
+
+D.tierSavings = {
+  labels: ['Big Six', 'Boomtowns', 'Breakout', 'Frontier'],
+  series: [{ name: 'Average household savings', data: [9.7, 4.5, 3.0, 2.8] }],
+  ordinal: 'teal', unit: '₹L', dp: 1
+};
+
+D.tierOver = {
+  labels: ['Big Six', 'Boomtowns', 'Breakout', 'Frontier'],
+  series: [{ name: 'Financially overstretched households', data: [6.0, 10.7, 13.3, 15.0] }],
+  ordinal: 'ochre', unit: '%', dp: 1
+};
+
+D.priceTiers = {
+  head: ['Tier', 'Avg income ₹/yr', 'Avg savings ₹/yr', 'Saves % of income', 'Overstretched HH'],
+  align: ['', 'num', 'num', 'num', 'num'],
+  rows: [
+    ['Big Six (Delhi, Mumbai, Bengaluru, Chennai, Kolkata, Hyderabad)', '23.2 L', '9.7 L', '41.7%', '6.0%'],
+    ['Boomtowns (2.5–10M pop.)', '16.7 L', '4.5 L', '26.9%', '10.7%'],
+    ['Breakout (1–2.5M pop.)', '14.2 L', '3.0 L', '21.4%', '13.3%'],
+    ['Frontier (<1M pop.)', '11.9 L', '2.8 L', '23.9%', '15.0%']
+  ]
+};
+
+D.priceFilter = {
+  labels: ['PRICE headline (2031)|"middle income", ₹6–36L household income',
+    'PRICE mid-tier only|Boomtown households and above',
+    'Real surplus filter|household savings ₹4L+ a year',
+    'Blume "Rule of 30" anchor|independent bottom-up model, 2024'],
+  series: [{ name: 'People', data: [715, 320, 145, 140] }],
+  ordinal: 'rust', unit: 'M', dp: 0
+};
+
+D.demand = {
+  head: ['Indicator', 'Value', 'Reading'],
+  align: ['', 'num', ''],
+  rows: [
+    ['Private final consumption / GDP', '~61.5%', 'High and rising — but shallow in absolute terms'],
+    ['Household net financial savings / GDP', '5.3%', '50-year low (FY23), from ~7.9% in FY16'],
+    ['Household debt / GDP', '~42%', '+640 bps since 2021; ~55% is "lifestyle" borrowing'],
+    ['Passenger-vehicle sales growth, FY25', '+2%', 'vs GDP +6.5%; SUVs now ~65% of the market'],
+    ['Households >₹12L able to buy a ₹10L+ car', '~12%', 'Even the "affluent" tier is thin (Maruti chairman)'],
+    ['Total consumer app spend, 2024', '~$1bn', 'On 24.3bn downloads and 1.13tn hours']
+  ]
+};
+
+/* ------------------------------------------------------- 02 THE COST WEDGE */
+
+D.costTable = {
+  head: ['Parameter', 'India', 'China', 'Vietnam', 'Rich-world', 'Verdict'],
+  align: ['', 'num', 'num', 'num', 'num', ''],
+  rows: [
+    ['Corporate tax (effective)', '25.2% · 17.2%ᵐ', '25%', '20%', 'OECD ~24%', 'ok|Advantage'],
+    ['Labour cost', 'low', 'higher', 'similar', '—', 'ok|Advantage'],
+    ['Standard GST / VAT', '18%', '13%', '8–10%', 'EU ~21%', 'part|Comparable'],
+    ['Industrial power ($/kWh, headline)', '~0.09–0.11', '~0.06–0.08ᵉ', '~0.08', 'DE ~0.20', 'weak|Cost drag'],
+    ['Logistics (% of GDP)', '~8%', '~14%', '—', 'US 8.8%', 'part|Contested'],
+    ['Cost of capital (credit/GDP; rate)', '55% · ~9.1%', '182% · 3.5%', '~130% · 8.0%', 'world 148%', 'weak|Cost drag'],
+    ['Tax on a large car / SUV', '40%', '—', '—', 'varies', 'weak|Cost drag'],
+    ['Fuel — petrol ($/litre)', '~1.01', '~0.92', '~0.72', 'US ~0.80', 'weak|Cost drag'],
+    ['Industrial land ($/m², purchase)', '~95–760', '~40–80ᵈ', '~135–200ˡ', '—', 'weak|Cost drag'],
+    ['Urban land (wealth in real estate)', '77%', '62%', '—', 'US 44%', 'weak|Cost drag']
+  ],
+  foot: 'ᵐ new manufacturing. ᵉ effective rate paid by large industrial users, materially below the headline tariff via subsidies. ᵈ heavily discounted by local governments to attract industry. ˡ 50-year lease, not freehold.'
+};
+
+D.capitalRates = {
+  labels: ['Bank lending|median', 'AAA bond|~5 year', 'A-/BBB bond|mid-cap', 'MSME|loan'],
+  series: [
+    { name: 'India', data: [9.1, 7.8, 11.0, 12.0] },
+    { name: 'Vietnam', data: [8.0, 6.0, 9.0, 11.0] },
+    { name: 'United States', data: [8.3, 5.6, 7.5, 10.5] },
+    { name: 'China', data: [3.5, 2.7, 4.5, 5.5] }
+  ], unit: '%', dp: 1
+};
+
+D.realRates = {
+  head: ['Borrower / instrument', 'India', 'China', 'US', 'Vietnam', 'Reading'],
+  align: ['', 'num', 'num', 'num', 'num', ''],
+  rows: [
+    ['Bank lending rate (median, outstanding)', '~9.1%', '~3.5%', '~8.3%', '~8.0%', 'India 5.6 pts above China'],
+    ['AAA corporate bond (~5-yr)', '~7.5–8.0%', '~2.7%', '~5.6%', '~6.0%', 'Best-rated paper still dear'],
+    ['A-/BBB corporate bond (mid-cap)', '~10.5–13%', '~4.5%', '~6.5–8.5%', '~8–10%', 'Mid-corporate spread huge'],
+    ['MSME loan rate', '~11–13%', '~5–6%', '~9–11%', '~10–12%', 'Smallest firms pay the most'],
+    ['Inflation (CPI, latest)', '~4.1%', '~0.4%', '~2.7%', '~3.5%', 'To strip out for "real"'],
+    ['Real lending rate (ex-inflation)', '~5.0%', '~3.1%', '~5.6%', '~4.5%', 'Real gap vs China is the binding one'],
+    ['Real MSME rate (ex-inflation)', '~7–9%', '~4.6–5.6%', '~6.3–8.3%', '~6.5–8.5%', "India's small firms face a brutal hurdle"]
+  ]
+};
+
+D.power = {
+  labels: ['China|eff. large', 'US', 'Vietnam', 'Karnataka', 'Maharashtra', 'Gujarat', 'Tamil Nadu'],
+  series: [{ name: 'Industrial tariff', data: [5.6, 6.6, 6.8, 7.55, 8.32, 8.98, 9.04] }],
+  india: [false, false, false, true, true, true, true],
+  unit: '₹/kWh', dp: 2
+};
+
+D.indLand = {
+  labels: ['China tier-2', 'China Shanghai', 'Vietnam North', 'Vietnam South',
+    'Tamil Nadu (SIDCO)', 'Karnataka (KIADB)', 'Maharashtra (MIDC)'],
+  ranges: [[40, 80], [80, 120], [130, 145], [175, 200], [95, 295], [45, 295], [190, 760]],
+  india: [false, false, false, false, true, true, true],
+  unit: '$/m²', dp: 0
+};
+
+D.fuel = {
+  labels: ['Vietnam', 'United States', 'China', 'India', 'Germany'],
+  series: [{ name: 'Retail petrol', data: [0.72, 0.80, 0.92, 1.01, 1.85] }],
+  india: [false, false, false, true, false],
+  unit: '$/litre', dp: 2
+};
+
+D.savingsMix = {
+  labels: ['India', 'China', 'United States'],
+  series: [
+    { name: 'Physical (real estate + gold)', data: [71, 40, 25] },
+    { name: 'Financial assets', data: [29, 60, 75] }
+  ], unit: '%', dp: 0
+};
+
+D.capitalPipe = {
+  head: ['Indicator', 'India', 'China', 'Vietnam', 'US', 'Reading'],
+  align: ['', 'num', 'num', 'num', 'num', ''],
+  rows: [
+    ['Gross domestic saving (% of GDP)', '~30%', '~43%', '~30%', '~18%', 'India saves plenty'],
+    ['Household saving share of total', '~60–73%', '~40%', '—', 'small', 'Indian saving is household saving'],
+    ['Household financial-asset allocation', '~29%', '~60%', '~50%', '~75%', 'Rest goes to real estate and gold'],
+    ['Net household financial savings (% of GDP)', '5.3%', '~12–15%', '—', '~4%', 'FY24 — 50-year low'],
+    ['Mutual fund AUM (% of GDP)', '~18%', '~23%', '—', '~125%', 'Channel for retail capital'],
+    ['Bank deposits (% of GDP)', '~75%', '~210%', '~140%', '~80%', "China's deposits are 3× India's"],
+    ['Bank credit to private sector (% of GDP)', '~55%', '~182%', '~130%', '~190%', 'What banks can actually lend'],
+    ['Corporate bond market (% of GDP)', '~3%', '~14%', '~10%', '~64%', 'No deep alternative source']
+  ]
+};
+
+D.perCapita = {
+  labels: ['Bangladesh', 'India', 'Vietnam', 'Indonesia', 'Mexico', 'China'],
+  series: [{ name: 'GDP per capita, PPP', data: [8487, 11000, 14415, 15900, 23400, 25000] }],
+  india: [false, true, false, false, false, false],
+  unit: '$', dp: 0
+};
+
+/* -------------------------------------------------------------- 03 EXPORTS */
+
+D.labourExport = {
+  labels: ['India 2013', 'India 2022', 'Bangladesh 2022', 'Vietnam 2022'],
+  series: [{ name: 'Share of world apparel, textile, leather and footwear exports', data: [4.5, 3.5, 5.1, 5.9] }],
+  india: [true, true, false, false],
+  unit: '%', dp: 1
+};
+
+D.sectorExports = {
+  labels: ['Electronics', 'Apparel', 'Footwear'],
+  series: [
+    { name: 'India', data: [30, 16, 3] },
+    { name: 'Vietnam', data: [130, 44, 27] },
+    { name: 'Bangladesh', data: [null, 38, null] },
+    { name: 'China', data: [900, 165, 50] }
+  ], unit: '$bn', dp: 0, log: true
+};
+
+D.disability = {
+  labels: ['Semiconductors vs ASEAN', 'Electronics vs China/Vietnam',
+    'Apparel vs Bangladesh/Vietnam', 'Footwear vs Vietnam/Indonesia'],
+  ranges: [[8, 9], [10, 20], [10, 15], [15, 20]],
+  unit: '%', dp: 0
+};
+
+D.externalScore = {
+  head: ['Indicator', 'Value', 'Reading'],
+  align: ['', 'num', ''],
+  rows: [
+    ['Share of world merchandise exports', '1.8%', '$443bn, rank 18th — vs China ~14%'],
+    ['Merchandise exports, FY25', '$437bn', 'Essentially flat; goods deficit ~$284bn'],
+    ['Services exports, FY25', '~$387bn', 'Booming; ~$189bn surplus offsets most of the goods gap'],
+    ['Average applied tariff', '~11–14%', 'Highest of any major economy; inverted duties raise input costs'],
+    ['New US tariff on Indian goods (2025)', '~50%', 'vs China 30%, Vietnam 20% — a fresh external blow'],
+    ['Trade openness (trade / GDP)', '~45%', 'Broadly flat-to-down over the past decade despite fast growth']
+  ]
+};
+
+/* ------------------------------------------- 04 INVESTMENT AND DYNAMISM */
+
+D.invest = {
+  labels: ['’04', '’05', '’06', '’07', '’08', '’09', '’10', '’11', '’12', '’13', '’14',
+    '’15', '’16', '’17', '’18', '’19', '’20', '’21', '’22', '’23', '’24'],
+  series: [
+    { name: 'Total GFCF', data: [32.2, 34.3, 35.0, 35.8, 34.3, 34.3, 34.4, 34.3, 33.4, 31.3, 30.1, 30.1, 28.2, 28.5, 30.3, 28.8, 27.3, 30.6, 31.6, 30.8, 30.8] },
+    { name: 'Private corporate', data: [11, 13, 15, 16, 14, 13, 13, 12, 11.5, 11, 11.5, 11.5, 11, 11.5, 11.5, 11, 11, 11.5, 12, 12, 12] }
+  ],
+  ref: 30, refName: '~30% "healthy" threshold',
+  unit: '% of GDP', dp: 1
+};
+
+D.firmsDid = {
+  head: ['Indicator', 'Then', 'Now', 'Implication'],
+  align: ['', 'num', 'num', ''],
+  rows: [
+    ['Total GFCF / GDP', '35.8% (FY08)', '~30–31%', 'Investment cycle never fully recovered'],
+    ['Capacity utilisation above the ~75% trigger', '10 of 53 quarters', '—', 'Little spare-capacity pressure to invest'],
+    ['Financial assets on BSE-500 balance sheets', '~15% (2015)', '~25% (2025)', 'Cash diverted to markets, not plant'],
+    ['Interest-coverage ratio (3,000+ firms)', '2.6 (H1 FY21)', '6.0 (H1 FY26)', 'Deleveraged and cash-rich — yet not building'],
+    ['New private capex plans, Q1 FY25', '20-year low', '—', '"Animal spirits" not translating into capex']
+  ]
+};
+
+D.proxies = {
+  labels: ['02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15',
+    '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26e'],
+  series: [
+    { name: 'Real GDP', data: [4.0, 5.5, 4.0, 8.0, 7.1, 9.3, 9.3, 7.7, 3.1, 7.9, 8.5, 5.2, 5.5, 6.4, 7.4, 8.0, 8.3, 6.8, 4.0, -5.8, 9.1, 7.2, 8.2, 6.5, 7.6] },
+    { name: 'Cement (capex proxy)', data: [8.7, 8.4, 6.2, 10.1, 9.0, 10.3, 8.8, 7.7, 12.7, 4.5, 6.7, 7.1, 3.1, 5.6, 4.6, 6.3, 12.9, 13.3, -0.9, -10.8, 20.8, 8.9, 9.1, 6.3, 8.9] },
+    { name: 'Two-wheelers (consumer proxy)', data: [15.4, 10.2, 11.6, 14.8, 10.9, 11.1, 4.9, 2.6, 25.8, 26.0, 14.2, 2.9, 7.3, 8.1, 3.0, 6.9, 14.8, 4.9, -17.8, -13.2, -10.9, 16.9, 13.3, -8.7, 9.1] },
+    { name: 'Diesel (HSD)', data: [3.5, 4.4, 5.7, 5.4, 3.8, 7.6, 9.6, 7.4, 6.6, 7.8, 6.2, 3.8, 0.6, 3.1, 7.4, 6.6, 6.6, 3.6, -11.3, -9.5, 5.4, 12.1, 4.2, 2.0, 3.2] }
+  ], unit: '%', dp: 1
+};
+
+D.proxyCagr = {
+  head: ['Metric', 'FY01→FY26 (25 yrs)', 'FY11→FY26 (15 yrs)', 'FY15→FY26 (11 yrs)'],
+  align: ['', 'num', 'num', 'num'],
+  rows: [
+    ['Real GDP', '~6.3%', '~6.1%', '~6.0%'],
+    ['Finished steel consumption', '~7.2%', '~6.7%', '~8.2%'],
+    ['Cement production', '~7.4%', '~6.6%', '~6.9%'],
+    ['Refrigerator sales', '~7.0%', '~5.1%', '~4.7%'],
+    ['Electricity consumption', '~5.7%', '~5.4%', '~5.1%'],
+    ['Two-wheeler sales', '~6.8%', '~2.8%', '~1.0%'],
+    ['Diesel (HSD) consumption', '~4.1%', '~2.8%', '~2.5%']
+  ]
+};
+
+D.profitSales = {
+  labels: ['Net sales FY19→23', 'Net profit FY19→23', 'Profits 2024', 'Jobs 2024'],
+  series: [{ name: 'Growth', data: [52, 187, 22.3, 1.5] }],
+  pair: [1, 0, 0, 1], // 0 = profit (rust), 1 = sales/jobs (teal)
+  unit: '%', dp: 1
+};
+
+D.surplus = {
+  head: ['Indicator', 'Value', 'Note'],
+  align: ['', 'num', ''],
+  rows: [
+    ['Corporate profit / GDP, FY24', '4.8%', '15-year high, up from ~2.1%; grew >3× nominal GDP'],
+    ['Net profit growth, FY19→FY23', '+187%', '…on net-sales growth of just +52%'],
+    ['2024: profits vs employment', '+22.3% / +1.5%', 'Employee-cost share fell 17% → 13%'],
+    ['Top-10 IT firms: payout vs R&D', '75% paid out', '$114bn decade profit; R&D/sales under 1%']
+  ]
+};
+
+D.rnd = {
+  labels: ['India', 'China', 'Germany', 'US', 'South Korea', 'Israel'],
+  series: [{ name: 'Gross expenditure on R&D', data: [0.64, 2.43, 3.1, 3.48, 4.91, 5.71] }],
+  india: [true, false, false, false, false, false],
+  ref: 1.5, refName: 'World average ~1.5%',
+  unit: '% of GDP', dp: 2
+};
+
+D.rndScore = {
+  head: ['Indicator', 'India', 'Comparison'],
+  align: ['', 'num', ''],
+  rows: [
+    ['Gross R&D / GDP', '0.64%', 'China 2.43 · US 3.48 · Korea 4.91'],
+    ['Business share of R&D funding', '~36–41%', 'US / China / Korea ~75–79%'],
+    ['Total industrial R&D spend', '~$7bn', 'US $625bn · China $335bn'],
+    ['Top-10 non-financials: % of profit on R&D', '~2%', 'Peers 29–55%'],
+    ['Firms in global top-2,500 R&D investors', '23', '25 single firms each outspend all of India'],
+    ['Researchers per million people', '262', 'Korea ~8,700']
+  ]
+};
+
+D.flywheel = {
+  xName: 'Exports of goods and services (% of GDP)',
+  yName: 'R&D (% of GDP)',
+  points: [
+    { x: 44, y: 4.9, r: 16, label: 'S. Korea', group: 0 },
+    { x: 28, y: 5.7, r: 13, label: 'Israel', group: 0 },
+    { x: 60, y: 3.8, r: 15, label: 'Taiwan', group: 0 },
+    { x: 47, y: 3.1, r: 14, label: 'Germany', group: 0 },
+    { x: 22, y: 3.3, r: 13, label: 'Japan', group: 0 },
+    { x: 20, y: 2.4, r: 15, label: 'China', group: 0 },
+    { x: 11, y: 3.5, r: 15, label: 'USA', group: 1 },
+    { x: 90, y: 0.4, r: 8, label: 'Vietnam', group: 1 },
+    { x: 22, y: 0.64, r: 8, label: 'India', group: 2 }
+  ],
+  groups: ['Export-driven, high R&D', 'Instructive outlier', 'India']
+};
+
+D.indChinaKorea = {
+  head: ['Dimension', 'India', 'China', 'South Korea'],
+  align: ['', 'num', 'num', 'num'],
+  rows: [
+    ['Domestic market', 'Large but thin (~140M consuming)', 'Large and deepening', 'Small (~52M)'],
+    ['Model', 'Domestic + services + protection', 'Home + export + state-led', 'Export-led and forced'],
+    ['Exports (% of GDP)', '~22%*', '~20%', '~44%'],
+    ['World merchandise-export share', '1.8%', '~14%', '~3%'],
+    ['Manufacturing (% of GDP)', '~13–17%', '~26%', '~25%'],
+    ['GERD (% of GDP)', '0.64%', '2.4%', '4.9%'],
+    ['Business share of R&D', '~36–41%', '~77%', '~79%'],
+    ['Competitive pressure on firms', 'Low', 'High', 'High']
+  ],
+  foot: '*services-heavy.'
+};
+
+D.concentration = {
+  labels: ['Share of profits', 'Share of free cash flow'],
+  series: [
+    { name: 'Decade to 2012', data: [40, 23] },
+    { name: 'Decade to 2022', data: [80, 51] }
+  ], unit: '%', dp: 0
+};
+
+D.duopolies = {
+  head: ['Sector', 'Top-2/3 share'],
+  align: ['', 'num'],
+  rows: [
+    ['Passenger cars (Maruti + Hyundai)', '~60%'],
+    ['Telecom (Jio + Airtel)', '>⅔'],
+    ['Domestic aviation (IndiGo + Tata)', '>80%'],
+    ['Smartphones (top 4 brands)', '~70%'],
+    ['Food delivery (Zomato + Swiggy)', '~100%']
+  ]
+};
+
+D.inequality = {
+  labels: ['1922', '1939', '1955', '1970', '1982', '1990', '2000', '2010', '2014', '2020', '2023'],
+  series: [{ name: 'Top 1% share of national income', data: [13, 20.7, 14, 9, 6.2, 11, 15, 20, 21.7, 22, 22.6] }],
+  unit: '%', dp: 1
+};
+
+D.incomeDist = {
+  head: ['Group', 'Income share', 'Wealth share'],
+  align: ['', 'num', 'num'],
+  rows: [['Top 1%', '22.6%', '40.1%'], ['Top 10%', '~57–60%', '~65%'], ['Bottom 50%', '~13–15%', '~6%']]
+};
+
+D.foundations = {
+  head: ['Indicator', 'Value', 'Reading'],
+  align: ['', 'num', ''],
+  rows: [
+    ['Grade 5 children who can read a Grade 2 text', '~50%', 'Near-universal enrolment; foundational learning crisis (ASER 2024)'],
+    ['Grade 5 children who can do basic division', '~45%', 'Largely stagnant for two decades'],
+    ['Average annual hours worked', '~2,383', "Among the world's longest — yet productivity is flat or falling"],
+    ['Industries with falling labour productivity since 2019', '9 of 27', 'The problem is productivity, not effort (RBI KLEMS)'],
+    ['Manufacturing share of GDP', '~13–17%', 'Stuck for decades; structural transformation stalled'],
+    ['Central tax-to-GDP', '~10–11.5%', 'Narrow fiscal space for the state'],
+    ['Manufacturing employers struggling to hire', '75–80%', '10–20% skills gap; graduates jobless more often than the illiterate'],
+    ['Gig-work growth (vs factory jobs)', '~13%/yr', '~₹15–18k/month; may be displacing more-productive jobs']
+  ]
+};
+
+/* ------------------------------------------------------ 05 LABOUR MARKET */
+
+D.lattice = {
+  head: ['Enforceability ↓ / Earnings →', 'T1 >₹1L', 'T2 ₹50k–1L', 'T3 ₹25–50k', 'T4 ₹15–25k', 'T5 ₹10–15k', 'T6 <₹10k'],
+  align: ['', 'num', 'num', 'num', 'num', 'num', 'num'],
+  rows: [
+    ['A · Protected employee — contract >1 yr + social security + paid leave', '2.1', '9.2', '17.8', '13.7', '5.5', '2.6'],
+    ['B · Direct, unprotected — regular salaried, no written contract', '0.1', '1.7', '7.6', '20.5', '29.6', '28.4'],
+    ['C · Intermediated — contract labour via a contractor or staffing firm', '—', '—', '0.3', '1.3', '2.6', '2.4'],
+    ['D · Platform "partner" — no employer in law', '—', '—', '0.4', '3.6', '4.8', '3.2'],
+    ['E · Casual daily wage — 100% no contract', '—', '—', '—', '12.4', '37.3', '70.7'],
+    ['F · Self-employed — own-account, employer, unpaid family helper', '0.7', '2.4', '14.5', '31.2', '45.0', '244.4']
+  ],
+  foot: 'Millions of workers. Totals reconcile to PLFS 2025 employment of 616 million (persons 15+, usual status, principal plus subsidiary). Cell values within a row are estimated; row totals are published.'
+};
+
+D.quantiles = {
+  labels: ['P10', 'P25', 'P50 (median)', 'P75', 'P90'],
+  series: [{ name: 'All regular salaried', data: [7000, 10000, 15000, 25800, 48000] }],
+  ref: 22699, refName: 'Mean (₹22,699)',
+  unit: '₹/month', dp: 0
+};
+
+D.earnLadder = {
+  head: ['Quantile', 'Monthly earnings', 'What it means'],
+  align: ['', 'num', ''],
+  rows: [
+    ['P10', '₹7,000', 'A tenth of regular salaried workers earn less than this'],
+    ['P25', '₹10,000', 'Below most state minimum wages for skilled work'],
+    ['P50 — median', '₹15,000', 'Mean is ₹22,699: a 1.51× skew'],
+    ['P75', '₹25,800', '≈ the top 10% of all Indian earners'],
+    ['P90', '₹48,000', '14.5 million workers above this'],
+    ['Top-1% threshold, all earners', '₹75,000', 'Urban ₹90,000 · rural ₹50,000 (2023-24)']
+  ]
+};
+
+/* The decile-by-decile series is NOT published. What is published is the mean
+   for each status, the count of deciles with positive growth, and the single
+   worst decile. Those are the figures plotted. */
+D.decileSummary = {
+  labels: ['Casual labour', 'Regular wage / salaried', 'Self-employed, deciles 1–2'],
+  series: [{ name: 'Real earnings growth, 2017-18 → 2023-24', data: [1.54, -0.56, -7.2] }],
+  zero: true, unit: '% a year, real', dp: 2,
+  annot: ['Positive in all 10 deciles', 'Negative in 8 of 10; worst decile D7 at −2.15%/yr', 'A real loss of ~36% over six years']
+};
+
+D.thresholds = {
+  labels: ['Bottom-10% threshold', 'Top-10% threshold'],
+  series: [{ name: 'Real change, 2017-18 → 2023-24', data: [-11.3, -6.6] }],
+  zero: true, unit: '%', dp: 1
+};
+
+D.payLadder = {
+  labels: ['CEO pay (Nifty-200 median)', 'Incumbent increment (Aon panel)',
+    'Stock mean, all salaried (PLFS)', 'Factory wages (ASI)', 'IT entry wage (TCS trainee)'],
+  series: [{ name: 'Nominal growth, latest year', data: [13.0, 9.0, 5.8, 5.42, 0.32] }],
+  ordinal: 'rust', unit: '%', dp: 2
+};
+
+D.payReconcile = {
+  head: ['Measurement basis', 'What it measures', 'Nominal', 'Real'],
+  align: ['', '', 'num', 'num'],
+  rows: [
+    ['Incumbent increment (Aon, ~1,400 firms)', 'Raise given to people already inside the firm', '+9.0%', '+4.6%'],
+    ['Stock mean (PLFS, all 145.4M salaried)', 'Mean of the whole stock, entrants included', '+5.8%', '+1.4%'],
+    ['Entry wage (TCS trainee, since 2007)', 'The price of getting in', '+0.32%/yr', '−5.7%/yr'],
+    ['Factory wages per worker (ASI, FY20→FY24)', 'Registered-factory wage bill per worker', '+5.42%/yr', '−0.50%/yr']
+  ],
+  foot: 'Δ(stock mean) = Δ(incumbent pay) − composition drag − entry-wage drag. All three are correct; they measure different things.'
+};
+
+D.firmSize = {
+  labels: ['Fewer than 6 workers', '6 to 19 workers', '20 or more workers'],
+  series: [{ name: 'Share of non-farm workers', data: [66.4, 17.9, 15.7] }],
+  ordinal: 'teal', unit: '%', dp: 1,
+  foot: 'The two end categories are published; the middle band is the residual.'
+};
+
+D.decadeDecomp = {
+  labels: ['Self-employment', 'Regular salaried — unprotected', 'Regular salaried — protected', 'Casual labour'],
+  series: [{ name: 'Net additions 2017-18 → 2023-24', data: [127.7, 8.6, 22.7, 9.1] }],
+  unit: 'million', dp: 1
+};
+
+D.channels = {
+  labels: ['Self-employment', 'Organised manufacturing (persons engaged)', 'Electronics manufacturing'],
+  series: [{ name: 'Decade additions', data: [127.7, 6.4, 2.5] }],
+  ordinal: 'rust', unit: 'million', dp: 1,
+  foot: 'Only the three channels for which a decade change is published. Channels overlap and must not be added. Gig work, IT/BPM and government are published as stocks, not as decade changes, and so are not plotted here.'
+};
+
+D.supply = {
+  labels: ['Protected jobs created', 'Graduates entering', 'Net labour-force growth'],
+  series: [{ name: 'Per year', data: [3.8, 5.0, 7.5] }],
+  unit: 'million a year', dp: 1
+};
+
+/* Endpoints only. The source states plainly that the intermediate years of the
+   pay series "carry no independent information", so they are not drawn. */
+D.lqiVsPay = {
+  labels: ['Job quality (LQI-R)', 'Real monthly earnings'],
+  series: [
+    { name: '2017-18', data: [100, 100] },
+    { name: '2025', data: [114.1, 96.2] }
+  ], unit: 'index, 2017-18 = 100', dp: 1
+};
+
+/* Only the published LQI scores. MoSPI never crosses conditions of employment
+   with occupation or industry, so scores for other groups are not available. */
+D.lqiGroups = {
+  labels: ['Clerical support workers', 'Managers', 'Construction', 'Agriculture', 'Skilled agricultural workers'],
+  series: [{ name: 'Labour Quality Index, 2025', data: [45.5, 21.0, 6.9, 1.4, 0.6] }],
+  ordinal: 'teal', unit: '0–100', dp: 1
+};
+
+D.scissors = {
+  labels: ['Wage share of net value added', 'Profit share (operating surplus)'],
+  series: [
+    { name: '1991', data: [26, 22] },
+    { name: '2023', data: [16, 52] }
+  ], unit: '%', dp: 0,
+  foot: 'Endpoints of the ASI / India-KLEMS series. The crossover is around 1992. Shares do not sum to 100% because of intermediate deductions — taxes, interest and other charges.'
+};
+
+D.profitGdp = {
+  labels: ['FY18', 'FY19', 'FY20', 'FY21', 'FY22', 'FY23', 'FY24', 'FY25', 'FY26'],
+  series: [{ name: 'Nifty-500 corporate profit / GDP', data: [2.8, null, 2.0, null, null, 4.2, 4.8, 5.0, 5.2] }],
+  ref: 3.7, refName: 'Long-period average, 3.7%',
+  unit: '%', dp: 1,
+  foot: 'FY19, FY21 and FY22 are not published in the source and are left blank rather than interpolated.'
+};
+
+D.profWage = {
+  labels: ['Net sales', 'Employee expenses', 'Profit after tax'],
+  series: [
+    { name: 'FY21', data: [-3.3, 4.6, 100] },
+    { name: 'FY24', data: [6.0, 13.0, 31.7] }
+  ],
+  zero: true, unit: '%', dp: 1,
+  foot: 'FY21 profit after tax is reported only as "more than doubled"; it is drawn at +100% and should be read as a floor.'
+};
+
+D.netIncShare = {
+  labels: ['Information technology', 'Non-IT services', 'Manufacturing'],
+  series: [
+    { name: "Labour's share of net corporate income", data: [69.5, 32.0, 27.6] },
+    { name: "Capital's share", data: [30.5, 68.0, 72.4] }
+  ], unit: '%', dp: 1
+};
+
+D.agriShare = {
+  labels: ['2011-12', '2017-18', '2023-24', '2024', '2025'],
+  series: [{ name: "Agriculture's share of employment", data: [48.9, 44.1, 46.1, 44.8, 43.0] }],
+  unit: '%', dp: 1,
+  foot: 'Published annual-report points only. 2011-12 to 2023-24 are July–June; 2024 and 2025 are calendar-year, after the sampling redesign — the series crosses a methodological break.'
+};
+
+D.contractShare = {
+  labels: ['1999-2000', '2013-14', 'FY24'],
+  series: [{ name: 'Contract workers as a share of total workers', data: [20, 34.7, 42.0] }],
+  unit: '%', dp: 1,
+  foot: 'Published points only. The ratio has risen in every year reported since FY20 and is now the highest since 1997-98.'
+};
+
+D.itSplit = {
+  labels: ['Headcount', 'Revenue'],
+  series: [
+    { name: 'FY15', data: [100, 100] },
+    { name: 'FY26', data: [170, 199] }
+  ], unit: 'index, FY15 = 100', dp: 0,
+  foot: 'From the published statement that revenue roughly doubled while headcount rose about 70%. Intermediate years are not drawn.'
+};
+
+D.fresher = {
+  labels: ['Mass campus track (TCS trainee)', 'Specialist tracks'],
+  ranges: [[3.36, 3.36], [6.72, 20.16]],
+  unit: '₹ lakh p.a.', dp: 2,
+  foot: 'The mass track is a published figure (₹3.36 lakh in 2026, ₹3.16 lakh in 2007). The specialist band is the published "2× to 6× the mass track", shown as a range rather than as named packages.'
+};
+
+D.gig = {
+  labels: ['Gross monthly pay', 'Net of own costs', 'Employer social security', 'Paid-leave value'],
+  series: [
+    { name: 'Platform "partner"', data: [26500, 21000, 0, 0] },
+    { name: 'Protected employee', data: [26500, 26500, 3180, 2208] }
+  ], unit: '₹/month', dp: 0
+};
+
+D.corpFinancial = {
+  labels: ['Share of total assets', 'Share of revenues'],
+  series: [
+    { name: '2015', data: [15, 25] },
+    { name: '2025', data: [24, 36] }
+  ], unit: '%', dp: 0,
+  foot: 'BSE 500 companies. Published endpoints. In FY25 financial investments stood at ₹43 lakh crore against capex of ₹11 lakh crore — nearly four times.'
+};
+
+/* ------------------------------------------------------- 06 RISK CAPITAL */
+
+D.savingsFunnel = {
+  labels: ['Gross savings|all forms', 'Financial savings|flow, net of physical',
+    'Household securities|the risk-capital pool', 'Public markets|listed equity and funds',
+    'Private markets|the business-formation pool'],
+  series: [{ name: 'Share of GDP', data: [31, 12, 10, 9.5, 0.5] }],
+  ordinal: 'teal', unit: '%', dp: 1,
+  foot: 'Each stage is a share of GDP, not of the stage above. Physical assets absorb about 13 percentage points of gross savings; deposits take 54% of financial assets.'
+};
+
+D.finAssets = {
+  labels: ['India', 'North America'],
+  series: [
+    { name: 'Deposits', data: [54, 12] },
+    { name: 'Securities', data: [13, 59] },
+    { name: 'Insurance and pensions', data: [33, 29] }
+  ], unit: '%', dp: 0,
+  foot: 'The two regions the source gives in full. India is close to the inverse of North America.'
+};
+
+D.riskCapitalGdp = {
+  labels: ['India', 'United States'],
+  series: [
+    { name: 'Public markets', data: [9.5, 190] },
+    { name: 'Private markets', data: [0.5, 17] }
+  ], unit: '% of GDP', dp: 1, log: true,
+  foot: "India and the United States are the two countries for which the source gives a public/private split. India's household securities pool is ~10% of GDP against ~207% in the US."
+};
+
+D.privateSources = {
+  labels: ['Individuals, HNIs and family offices', 'Government funds of funds',
+    'Corporates and others', 'Insurers', 'EPFO and NPS'],
+  series: [{ name: 'Domestic private risk capital, FY26', data: [126, 24.3, 29.7, 1.0, 0] }],
+  ordinal: 'rust', unit: '₹ thousand crore', dp: 1
+};
+
+D.whoControls = {
+  head: ['Sector', 'Foreign share', 'Control', 'The referee'],
+  align: ['', 'num', '', ''],
+  rows: [
+    ['Leading hospital platforms', '~75–80%', 'Foreign-controlled', 'None'],
+    ['Formal schooling platforms', '~75%', 'Foreign-controlled', 'None'],
+    ['Diagnostics', 'Minority', 'Domestic listed champions', 'Low capital intensity'],
+    ['Banks', '~40–44% owned', 'Domestically controlled', 'RBI 74% cap + fit-and-proper']
+  ],
+  foot: 'The distributional problem is foreign control in the absence of a referee, not foreign capital as such.'
+};
+
+/* --------------------------------------------------------- 07 SYNTHESIS */
+
+D.chain = {
+  demand: [
+    { tier: 'Surface', name: 'Investment strike', note: "Firms won't build capacity at 11–12% of GDP." },
+    { tier: 'Because', name: 'Thin, narrow demand', note: 'Shallow, top-heavy, debt-financed consumption.' },
+    { tier: 'Because', name: 'Too few good jobs', note: 'Stalled industrialisation; gig work over factory work.' },
+    { tier: 'Root', name: 'Human capital and state capacity', note: 'Under-equipped workforce, weak delivery.' }
+  ],
+  cost: [
+    { tier: 'Surface', name: 'Cost disability', note: '10–20% net manufacturing cost gap versus peers.' },
+    { tier: 'Because', name: 'Dear capital, land and power', note: 'Policy-made wedges in fuel, land, power, credit.' },
+    { tier: 'Because', name: 'Shallow capital pipe', note: '77% of wealth in physical assets → 5.3% financial saving → 55% credit/GDP.' },
+    { tier: 'Root', name: 'Human capital and state capacity', note: 'Weak rule of law on land and contracts; thin financial system.' }
+  ]
+};
+
+D.scorecard = {
+  head: ['Claimed constraint', 'Key evidence', 'Verdict'],
+  align: ['', '', ''],
+  rows: [
+    ['Narrow consuming class / pyramid', 'Blume, Bijapurkar, WIL and PRICE-Tata all converge on ~140M', 'strong|Strongly supported'],
+    ['"Aggregate demand problem"', "True — but consumption is 61% of GDP; it's distribution and fragility, not share", 'part|Restate'],
+    ['Muted private investment', 'Flat 11–12% for 15 years; financialisation; capex at a 20-year low', 'strong|Strongly supported'],
+    ['Lack of dynamism / low R&D', '0.64% of GDP; business funds ~⅓; 2% of profit reinvested', 'strong|Strongly supported'],
+    ['Business concentration', 'Real (top-20 = 80% of profit) but largely a result of formalisation', 'part|Symptom > cause'],
+    ['Cost-structure constraint', 'Real in capital, fuel, land and compliance; not in corporate tax, wages or logistics', 'part|Real in parts'],
+    ['Exports a spent force', 'Goods hatch closing; services exports at record highs but do not broaden the base', 'part|Half-right'],
+    ['Wage growth is poor in low-tier jobs only', 'Inverted: real salaried earnings fell in 8 of 10 deciles; casual rose in all 10', 'weak|Tiers inverted'],
+    ['Human capital and state capacity as root', "~50% of Grade 5 can't read Grade 2; productivity flat despite long hours", 'strong|Strongly supported']
+  ]
+};
+
+D.levers = {
+  xName: 'Implementation difficulty  (easier → harder)',
+  yName: 'Breadth and depth of impact  (lower → higher)',
+  points: [
+    { x: 3.0, y: 4.0, label: 'GST rates', group: 0 },
+    { x: 4.0, y: 5.2, label: 'Deregulate', group: 0 },
+    { x: 5.0, y: 5.9, label: 'Bond market', group: 1 },
+    { x: 5.8, y: 6.6, label: 'Tariffs / duties', group: 1 },
+    { x: 8.5, y: 4.4, label: 'Fuel → GST', group: 1 },
+    { x: 8.7, y: 5.9, label: 'Power / DISCOM', group: 1 },
+    { x: 7.6, y: 7.4, label: 'Land / FSI', group: 2 },
+    { x: 6.0, y: 7.6, label: 'R&D + competition', group: 2 },
+    { x: 5.7, y: 9.2, label: 'Foundational learning', group: 2 },
+    { x: 8.4, y: 8.6, label: 'Jobs + female LFPR', group: 2 },
+    { x: 9.8, y: 9.9, label: 'State capacity', group: 2 }
+  ],
+  groups: ['Near-term', 'Medium', 'Structural']
+};
+
+D.leverTable = {
+  head: ['Constraint', 'Policy lever(s)', 'Horizon', 'Key trade-off'],
+  align: ['', '', '', ''],
+  rows: [
+    ['Thin, narrow demand', 'Labour-intensive jobs, urbanisation, female participation, skilling; transfers as a bridge', 'Structural', 'Slow; transfers-vs-investment debate'],
+    ['Cost of capital', 'Deepen the corporate-bond market; banking reform; ease MSME credit', 'Medium', 'Needs institutional depth'],
+    ['Fuel costs', 'Bring petroleum into GST; rationalise excise', 'Medium', 'States guard the revenue'],
+    ['Land valuations', 'Liberalise FSI and zoning; digitise land records; monetise public land', 'Structural', 'Land is a state subject; politically fraught'],
+    ['Power distortion', 'DISCOM reform; unwind cross-subsidy via direct transfers', 'Medium', 'Farm and household tariff politics'],
+    ['Compliance burden', 'Deregulate, decriminalise, scrap size-dependent thresholds', 'Near-term', 'Feasible, but needs a sustained drive'],
+    ['Export competitiveness', 'Cut tariffs, fix inverted duties, trade deals; manage the real exchange rate', 'Medium', 'External tariff walls are exogenous'],
+    ['Muted private investment', 'Revive demand and policy certainty; public capex as a bridge', 'Medium', "Follows demand — can't be ordered up"],
+    ['Jobless profits (K-shape)', 'Formal, labour-intensive job creation; skilling', 'Structural', 'Hard to lever directly'],
+    ['Enforceability gap', 'Extend a wage floor to platform and intermediated work; portable social security', 'Medium', 'Two-thirds of workers sit below any statutory threshold'],
+    ['Low R&D / dynamism', 'R&D incentives, university–industry links, competition and export discipline', 'Structural', 'Needs market size and competition, not just subsidy'],
+    ['Savings and capital pipe', 'Pension reform; let EPFO, NPS and insurers into private markets; deepen the bond market', 'Medium', 'Preference for property and gold is slow to shift'],
+    ['Business concentration', 'Competition-commission vigour; back the missing middle; ease entry and exit', 'Medium', 'Partly a symptom; heavy-handed antitrust is risky'],
+    ['Inequality', 'Progressive taxation; public goods; quality schooling and health', 'Structural', 'Redistribution-vs-growth debate'],
+    ['Human capital and state capacity', 'Foundational learning (FLN/NEP); health; administrative and fiscal-capacity reform', 'Binding', 'The meta-lever — everything above depends on it']
+  ]
+};

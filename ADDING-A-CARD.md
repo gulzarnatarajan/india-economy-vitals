@@ -1,0 +1,167 @@
+# Adding a card
+
+A *card* is one exhibit: a chart or table, its heading, its source line and its
+reading. You write it once; any number of views can show it.
+
+Adding one is always the same four steps, and only the last one is easy to
+forget.
+
+---
+
+## The four steps
+
+### 1. Put the numbers in `js/data.js`
+
+Nothing else in the project holds a number. Add one key:
+
+```js
+D.rndSpend = {
+  labels: ['2010-11', '2015-16', '2020-21', '2023-24'],
+  series: [{ name: 'R&D, % of GDP', data: [0.82, 0.69, 0.66, 0.64] }],
+  unit: '%', dp: 2
+};
+```
+
+If the source publishes 2010 and 2023 but not the years between, give it two
+points. **Do not fill the gap.** If a year genuinely has no figure, write `null`
+and the line will break there rather than draw through it.
+
+### 2. Register the card in `js/cards.js`
+
+```js
+C('rnd-spend', {
+  kind: 'chart', form: 'line', data: 'rndSpend',
+  title: 'R&D spending has drifted down for a decade',
+  sub: 'Gross expenditure on R&D as a share of GDP.',
+  flags: ['PUBLISHED'],
+  source: 'DST, <i>Research and Development Statistics</i> (2024); Economic Survey 2025-26.',
+  read: 'The ratio has fallen in every reading since 2010 even as GDP grew, so the absolute rise in spending has not kept pace with the economy.'
+});
+```
+
+The id (`'rnd-spend'`) is what views refer to, and it is also the deep link:
+`#academia/@rnd-spend` opens that view scrolled to this exhibit.
+
+### 3. Name it in a view in `js/views.js`
+
+Find the view, find the part, add the id to its list:
+
+```js
+['Why the base stays narrow', 'Capability, not just capital.',
+  ['rnd', 'rnd-score', 'rnd-spend']],
+```
+
+Put it in as many views as it belongs in. It is one card either way.
+
+### 4. Run `./bump.sh`
+
+```bash
+./bump.sh
+```
+
+This increments `?v=` on every asset link in `index.html`. Skip it and returning
+visitors — including you, on reload — keep the cached old files and conclude the
+change did not work.
+
+---
+
+## Card kinds
+
+| `kind` | What it is | What it needs |
+|---|---|---|
+| `chart` | a Chart.js exhibit | `form`, `data` |
+| `table` | a table straight from `rows` data | `data`; `shade: true` to heat-shade numbers |
+| `kpis` | a row of headline figures | `items: [{v, l, note}]` |
+| `chain` | the surface → because → root causal strip | `data`, holding `demand` and `cost` arrays |
+| `doors` | the "choose your view" links | `items` |
+| `chips` | the topic links | `items` |
+| `prose` | lead-in and body pairs in a card | `items: [[lead, body], ...]` |
+
+---
+
+## Chart forms
+
+Pick by the job the data does, not by what looks good.
+
+| `form` | Use it for | Data shape |
+|---|---|---|
+| `bar` | magnitude across a few named things | `labels` + one `series` |
+| `hbar` | the same, when labels are long | `labels` + one `series` |
+| `grouped` | 2–4 series compared across categories | `labels` + 2–4 `series` |
+| `stack` | shares that sum to a whole | `labels` + `series` summing to 100 |
+| `line` | change over time | `labels` (periods) + `series` |
+| `area` | one quantity over time, filled | `labels` + one `series` |
+| `range` | a published low–high band | `labels` + `ranges: [[lo, hi]]` |
+| `dots` | values spanning orders of magnitude | `labels` + `series`, `log: true` |
+| `bubble` | position on two axes, sized | `points: [{x, y, r, label, group}]` |
+
+Extras any chart form accepts:
+
+- `ordinal: 'rust' | 'teal' | 'ochre'` — walk a sequential ramp instead of the
+  categorical hues. Use it when bars are steps of one quantity, not separate
+  things.
+- `india: [0, 3]` — indexes to paint in rust, the rest in context grey. The
+  convention for "India against peers".
+- `ref: <number>` — a dashed reference line.
+- `log: true` — on `dots` and `grouped`.
+- `foot: '...'` — a footnote under the exhibit, for a caveat about the data
+  itself.
+
+Card-level extras: `wide: true` spans both columns; `height: 'tall'` (400px) or
+`'xtall'` (520px) for a chart with many rows; `legend: L.cat('A', 'B')` for the
+colour key — omit it for a single series.
+
+---
+
+## Flags
+
+Every card should carry at least one. They are how a reader knows what they are
+looking at.
+
+| Flag | Means |
+|---|---|
+| `PUBLISHED` | the number appears as-is in the cited source |
+| `DERIVED` | computed from published numbers; the method note says how |
+| `ESTIMATED` | a construct or an informed estimate, not a measurement |
+| `INDUSTRY` | an industry or consultancy figure, not an official statistic |
+
+A card can carry two — `['PUBLISHED', 'ESTIMATED']` is right for a table whose
+row totals are published but whose cells are apportioned.
+
+---
+
+## Things that will bite you
+
+**A fifth series.** `charts.js` throws on purpose. There are four categorical
+hues and a fifth would have to be invented, which breaks the one rule that keeps
+colour meaningful across the whole dashboard. Fold the small ones into "Other",
+or split the card in two.
+
+**Two different units on one chart.** There is no dual axis and there will not
+be one. Index both to a common base (= 100 in a chosen year) and say so in `sub`,
+or make two cards.
+
+**A new view.** Add it to `ORDER` *and* `VIEWS` *and* `GAPS` in `views.js`. The
+tabs, the router and the gap block all read from those three.
+
+**Numbers in `cards.js`.** They belong in `data.js`. If a figure is in the card
+definition, nobody can check it against the table view, because the table is
+generated from the data object.
+
+---
+
+## Checking your work
+
+```bash
+ruby -run -e httpd . -p 8777
+```
+
+Then, at <http://127.0.0.1:8777/index.html>:
+
+1. Open the view you added the card to and look at it. Labels collide, long
+   titles overflow — the only way to know is to look.
+2. Click **Show data** and check the table against your source.
+3. Open the browser console (⌥⌘I). A card that silently fails to draw usually
+   logs there.
+4. Narrow the window to phone width. Two columns become one; wide tables should
+   scroll sideways inside their own box, not stretch the page.

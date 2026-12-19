@@ -1,0 +1,688 @@
+/* ==========================================================================
+   India Vitals — card registry
+   A card is written ONCE here and arranged by any number of views.
+   To add one: add its data to data.js, then add an entry below, then put its
+   id in a view's parts in views.js. Nothing else needs to change.
+
+   Fields
+     kind    chart | table | kpis | chain | doors | chips | gaps | prose
+     title   the exhibit's own heading
+     sub     one line on what is plotted
+     flags   PUBLISHED | DERIVED | ESTIMATED | INDUSTRY   (provenance)
+     legend  [[label, colour-token]] — omit for a single series
+     source  the source line, always present
+     read    the reading: what the exhibit says. Optional.
+     wide    true to span both columns
+   ========================================================================== */
+
+const CARDS = {};
+const C = (id, def) => { CARDS[id] = def; };
+
+const L = {  // legend shorthands
+  cat: (...names) => names.map((n, i) => [n, 'c' + (i + 1)]),
+  indiaPeers: [['India', 'c1'], ['Peers', 'ctx']],
+  dash: (n) => [[n, 'dash']]
+};
+
+/* ====================================================== 01 THE NARROW BASE */
+
+C('pyramid', {
+  kind: 'chart', form: 'stack', data: 'pyramid', height: '',
+  title: 'Population and spending power are mirror images',
+  sub: 'Share of population against share of discretionary (non-essential) spending, by income tier.',
+  flags: ['INDUSTRY'],
+  legend: L.cat('India1 · consuming class', 'India2 · aspirant class', 'India3 · subsistence base'),
+  source: 'Blume Ventures, <i>Indus Valley Annual Report 2025</i> (India1/2/3 framework and discretionary-spend shares); Rama Bijapurkar, <i>Lilliput Land</i> (2023) for cross-validation of the income-tier cuts.',
+  read: 'The consuming class that anchors private demand is small and getting <em>deeper</em>, not wider. A tier holding 10% of the population takes two-thirds of discretionary spending; the 67% at the base take 3%.'
+});
+
+C('markers', {
+  kind: 'chart', form: 'hbar', data: 'markers', height: 'xtall', wide: true,
+  title: 'The "Rule of 30" in independent markers',
+  sub: 'Penetration as a share of population, or of households where indicated. Sorted from the deepest constraint upward.',
+  flags: ['PUBLISHED'],
+  legend: [['Aspirational discretionary', 'c1'], ['Transitional', 'c3'], ['Cheap utility — not consuming-class', 'ctx']],
+  source: 'NFHS-5 (household appliances); BEE India Cooling Action Plan 2024 (air conditioners); Bain, <i>How India Shops Online</i> (e-commerce); RBI Payment System Indicators (credit cards); CBDT (income-tax filing and liability); MEA (passports); DGCA (air travel); Ministry of Tourism (outbound trips); DataReportal / Kepios 2025 (digital).',
+  read: 'Whichever marker you pick — cars 8%, air conditioners 13%, passports ~10%, income-tax payers 1.5–3%, credit cards 4.6%, foreign trips 2% — the consuming class lands at about a tenth of households or fewer. Smartphones and the internet are far broader because they are cheap utilities: penetration there does not imply consuming-class membership.'
+});
+
+C('tiers', {
+  kind: 'table', data: 'tiers',
+  title: 'The India1 / India2 / India3 framework',
+  sub: 'Each tier set against the country it resembles on income.',
+  flags: ['INDUSTRY'],
+  source: 'Blume Ventures, <i>Indus Valley Annual Report 2025</i>. Bijapurkar\'s separate cut agrees: 93% of households consume under ~$5,700 a year; nearly 90% have effectively no discretionary budget.'
+});
+
+C('middle-class', {
+  kind: 'table', data: 'middleClass', wide: true,
+  title: 'Why the size of India\'s middle class varies twentyfold',
+  sub: 'Same country, same data, six definitions — and a 20× spread.',
+  flags: ['PUBLISHED'],
+  source: 'Ministry of Finance (income-tax filer data, 2012); McKinsey Global Institute, <i>The Bird of Gold</i> (2007); Blume Ventures, <i>Indus Valley 2025</i>; Rama Bijapurkar, <i>Lilliput Land</i> (2023); PRICE / Tata Sons, <i>The Rise of India\'s Middle Class</i> (2021 and the 2031 projection); Krishnan &amp; Hatekar, <i>EPW</i> (2016).',
+  read: 'Investors, governments and brands are not arguing about facts; they are arguing about definitions — and the choice steers billions of dollars of decisions. The lowest figure defines membership by tax compliance, the highest by daily spend just above poverty. Neither is wrong; they answer different questions.'
+});
+
+C('asymmetry', {
+  kind: 'chart', form: 'hbar', data: 'asymmetry',
+  title: 'The top 100 cities hold a fifth of the people and half the surplus',
+  sub: 'Share of India-wide totals held by the top 100 cities, 2025-26.',
+  flags: ['INDUSTRY'],
+  legend: [['Share of India-wide total', 'c1'], ['Population baseline (19%)', 'dash']],
+  source: 'PRICE / Tata Sons, <i>The Many Urban Indias</i>, July 2026; ICE 360° Household Survey 2025-26; 282 million people covered.',
+  read: 'The standard optimistic case assumes a large middle India outside the top-100 cities waiting to be lifted into the consuming class. PRICE\'s own data shows those cities have already absorbed almost half of national surplus at 19% of the population. The surplus-generating layer is essentially urban, and already fully contained.'
+});
+
+C('tier-savings', {
+  kind: 'chart', form: 'bar', data: 'tierSavings',
+  title: 'Household savings by city tier',
+  sub: 'Average annual household savings, 2025-26.',
+  flags: ['INDUSTRY'],
+  source: 'PRICE / Tata Sons, <i>The Many Urban Indias</i> (July 2026); ICE 360° Household Survey 2025-26.'
+});
+
+C('tier-stress', {
+  kind: 'chart', form: 'bar', data: 'tierOver',
+  title: 'Financially overstretched households',
+  sub: 'Share of each tier\'s households that struggle to meet routine or unexpected costs.',
+  flags: ['INDUSTRY'],
+  source: 'PRICE / Tata Sons, <i>The Many Urban Indias</i> (July 2026). "Overstretched" = households reporting difficulty meeting routine or unexpected costs.',
+  read: 'Note the reversal at the bottom: Frontier cities save marginally more than Breakout cities in percentage terms but carry the highest financial-stress rate. The tier is running close to the edge.'
+});
+
+C('price-tiers', {
+  kind: 'table', data: 'priceTiers', wide: true,
+  title: 'The four urban Indias',
+  sub: 'PRICE\'s own city-tier framework, with the metrics that matter for consumption capacity.',
+  flags: ['INDUSTRY'],
+  source: 'PRICE / Tata Sons, <i>The Many Urban Indias</i> (July 2026); ICE 360° Household Survey 2025-26 (282 million people across 100 cities).',
+  read: 'Even within the Big Six, PRICE reports that 24% of households are still low-income. The consuming class is a stratum <em>within</em> the Big Six, not the Big Six themselves.'
+});
+
+C('price-filter', {
+  kind: 'chart', form: 'hbar', data: 'priceFilter', wide: true,
+  title: 'Tightening the definition collapses 715 million onto 140 million',
+  sub: 'Population count as the definition of "middle income" is tightened, using PRICE\'s own tier data.',
+  flags: ['DERIVED'],
+  source: 'PRICE 2031 projection: ₹6–36 lakh household income band ≈ 170 million households × 4.2 people. PRICE mid-tier only (Boomtowns and above): ~80 million households × 4. Real surplus filter (household savings ₹4 lakh+ a year — the capacity for one car, one flight, one insurance policy): Big Six plus the top half of Boomtowns ≈ 33 million households. Blume Ventures anchor (independent bottom-up model): ~30 million households.',
+  read: 'The two numbers are not in conflict; they answer different questions. PRICE\'s 715 million by 2031 measures how many Indians will earn enough not to be poor. Blume\'s 140 million measures how many can act as a consuming class today — the market a brand can actually sell a car, an air conditioner or a health-insurance policy to. For macro planning, investment sizing and export strategy, the 140 million is the binding one.'
+});
+
+C('demand', {
+  kind: 'table', data: 'demand', wide: true,
+  title: 'Demand, savings and household balance sheets',
+  sub: 'Consumption is 61% of GDP. The problem is its quality, not its share.',
+  flags: ['PUBLISHED'],
+  source: 'World Bank; NSO / MoSPI; RBI; ICRA; Business Standard; FT / Sensor Tower.',
+  read: 'The constraint is not the consumption share of GDP — it is that there are too few middle-income earners to generate broad, income-financed volume. That points policy at jobs, wages and investment, not at "stimulating consumption."'
+});
+
+/* ====================================================== 02 THE COST WEDGE */
+
+C('cost-table', {
+  kind: 'table', data: 'costTable', wide: true,
+  title: 'A rich country\'s costs on a poor country\'s income',
+  sub: 'Each parameter judged against what India\'s income level (~$11k PPP per capita) would predict. Units differ by row and are never summed into an index.',
+  flags: ['PUBLISHED', 'ESTIMATED'],
+  source: 'Tax Foundation; India-Briefing; CSEP; NCAER / DPIIT; EY; OECD; GlobalPetrolPrices; CBRE; Cushman &amp; Wakefield; NBER (China land).',
+  read: '"A developed cost structure" would mean India is high on most parameters. It is not. The honest picture is a <em>wedge</em> — high where policy and institutions make it so (capital, power, fuel, land, compliance), contested on logistics, and a genuine advantage on corporate tax and labour.'
+});
+
+C('capital-rates', {
+  kind: 'chart', form: 'grouped', data: 'capitalRates', wide: true,
+  title: 'Borrowing rates across the credit stack',
+  sub: 'Nominal rates, 2025 to early 2026. The mid-corporate and MSME spreads are the widest.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('India', 'Vietnam', 'United States', 'China'),
+  source: 'RBI (weighted-average lending rate, MCLR); People\'s Bank of China (LPR); US Federal Reserve and Moody\'s (Aaa); ChinaBond; SIDBI and bank disclosures (MSME); State Bank of Vietnam.',
+  read: 'An Indian mid-cap pays roughly two to three times the bond yield a Chinese mid-cap pays, and about 50% more than a US one. After inflation the gap narrows but does not vanish: India\'s real lending rate (~5%) sits about two points above China\'s, and the real MSME rate is among the world\'s highest. Combined with credit availability stuck at 55% of GDP, Indian firms face the worst combination of dear <em>and</em> scarce capital among large economies.'
+});
+
+C('real-rates', {
+  kind: 'table', data: 'realRates', wide: true,
+  title: 'The price of borrowing — nominal and real',
+  sub: 'Inflation deducted to give the real rate, which is what an investment hurdle actually has to clear.',
+  flags: ['PUBLISHED', 'DERIVED'],
+  source: 'RBI Handbook of Statistics 2025; People\'s Bank of China; US Federal Reserve H.15 and Moody\'s; ChinaBond; SIDBI; State Bank of Vietnam. Real rates computed by deducting latest CPI.'
+});
+
+C('power', {
+  kind: 'chart', form: 'bar', data: 'power',
+  title: 'Industrial power tariff',
+  sub: 'Major Indian manufacturing states against peer country averages, converted at about ₹85 to the dollar.',
+  flags: ['PUBLISHED'],
+  legend: L.indiaPeers,
+  source: 'State electricity regulatory commissions (2025); CSEP; India-Briefing. China\'s effective rate for large industry is below its ~$0.088 average after subsidies.',
+  read: 'A typical Indian factory pays 25–60% more for grid power than its Chinese counterpart, before adding 15–25% for diesel back-up against unreliable supply. The price is the cross-subsidy bill: industry overpays so that farms and households can pay near zero.'
+});
+
+C('ind-land', {
+  kind: 'chart', form: 'range', data: 'indLand', height: 'tall',
+  title: 'Industrial land — outright purchase price',
+  sub: 'India shows freehold; China and Vietnam are 50-year land-use rights, with no foreign freehold.',
+  flags: ['PUBLISHED'],
+  legend: L.indiaPeers,
+  source: 'MIDC / KIADB / SIDCO rate cards (2024-25); CBRE; Cushman &amp; Wakefield (Vietnam); He, Nelson &amp; Su (NBER WP 30504) and IECZ rate cards (China).',
+  read: 'The land gap is the largest single piece of the cost wedge: roughly 5–15× a comparable Chinese tier-2 city and 1–4× a Vietnamese peer. It is policy-made. China\'s local governments subsidise industrial land to attract production; India restricts supply through floor-space limits, fragmented titles and slow acquisition, and treats land as a fiscal asset.'
+});
+
+C('fuel', {
+  kind: 'chart', form: 'bar', data: 'fuel',
+  title: 'Petrol price per litre',
+  sub: 'Retail, after tax, early 2026.',
+  flags: ['PUBLISHED'],
+  legend: L.indiaPeers,
+  source: 'GlobalPetrolPrices.com (retail petrol prices, January 2026); PPAC (India daily price series).',
+  read: 'Kept outside GST as a revenue mainstay, petrol and diesel carry stacked central excise plus state VAT — roughly half the pump price is tax. In raw dollars India\'s fuel is dearer than China\'s, Vietnam\'s or America\'s, on a fraction of their incomes. Diesel tax feeds straight into logistics costs.'
+});
+
+C('savings-mix', {
+  kind: 'chart', form: 'stack', data: 'savingsMix',
+  title: 'Where Indians save, and where others do',
+  sub: 'Share of household saving going into physical assets against financial assets.',
+  flags: ['PUBLISHED', 'ESTIMATED'],
+  legend: L.cat('Physical (real estate and gold)', 'Financial assets'),
+  source: 'RBI Handbook of Statistics (India: ₹38.4 lakh crore in physical assets against ₹3.4 lakh crore in net financial assets, FY24); BIS WP 312; Seafarer Funds; Allianz Global Wealth Report. Peer figures are indicative shares of new flow.'
+});
+
+C('capital-pipe', {
+  kind: 'table', data: 'capitalPipe', wide: true,
+  title: 'The leak in the capital pipe',
+  sub: 'India saves at China-comparable rates and channels two-thirds of it into bricks and gold.',
+  flags: ['PUBLISHED'],
+  source: 'World Bank; RBI; People\'s Bank of China; BIS; IMF Article IV reports.',
+  read: 'The causal chain in one line: physical-asset preference (land and gold) → low household financial savings (5.3% of GDP) → shallow bank deposits and bond market → low credit-to-GDP (55%) → dear capital (~9% against ~3.5% in China). The same wealth-allocation pattern that raises land prices raises the cost of capital. It is one mechanism, not two.'
+});
+
+C('per-capita', {
+  kind: 'chart', form: 'bar', data: 'perCapita',
+  title: 'GDP per capita, PPP',
+  sub: 'International dollars, 2024. The US (~$86,000) is omitted for scale.',
+  flags: ['PUBLISHED'],
+  legend: L.indiaPeers,
+  source: 'IMF World Economic Outlook (April 2025); World Bank WDI 2024.',
+  read: 'These costs sit on incomes below regional peers. India\'s per-capita output trails Vietnam and Indonesia and is under half of China\'s. The cost blade is policy-made and therefore actionable; the demand blade can only be widened the slow way, through jobs, wages and productivity.'
+});
+
+/* ========================================================== 03 EXPORTS */
+
+C('labour-export', {
+  kind: 'chart', form: 'bar', data: 'labourExport',
+  title: 'Losing the labour-intensive escape hatch',
+  sub: 'Share of global apparel, textile, leather and footwear exports.',
+  flags: ['PUBLISHED'],
+  legend: L.indiaPeers,
+  source: 'WTO Statistical Review 2024; UN Comtrade (HS 61–64: apparel, textiles, leather, footwear).',
+  read: 'India\'s share fell from 4.5% in 2013 to 3.5% in 2022 while Bangladesh and Vietnam gained. The East Asian escape from thin domestic demand was to sell into rich-country demand instead — and that is the door the cost wedge helps to close.'
+});
+
+C('sector-exports', {
+  kind: 'chart', form: 'dots', data: 'sectorExports', wide: true,
+  title: 'Who took the space India left vacant',
+  sub: 'Latest annual exports. Log scale — each gridline is roughly three times the one below, so position, not bar length, carries the value.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('India', 'Vietnam', 'Bangladesh', 'China'),
+  source: 'WTO; LEFASO; AEPC; ICEA; <i>Business of Fashion</i>.',
+  read: 'Vietnam built a $130bn electronics export base, $44bn in apparel and $27bn in footwear from a far smaller, poorer economy. Vietnam\'s total exports almost match India\'s on about a fourteenth of the population.'
+});
+
+C('disability', {
+  kind: 'chart', form: 'range', data: 'disability',
+  title: 'Net manufacturing cost disability, by sector',
+  sub: 'Composite cost gap including tariffs on inputs, scale, power, logistics and finance. Lower is more competitive.',
+  flags: ['ESTIMATED'],
+  source: 'Blends the 2019 industry-government deep-dive (semiconductors 8–9%); India-Briefing and sector reports (electronics 10–20%); textile-industry tariff-disadvantage estimates; ICRA and DSIR (footwear). Read as central tendencies, not point figures.',
+  read: 'Indian factory wages (~$2.10 an hour) are the lowest in Asia — about two-thirds of Vietnam\'s and a third of China\'s. So if India loses on net cost, the disability is entirely in non-wage factors: capital, power, logistics, scale, tariffs on inputs, and labour productivity. India enters every labour-intensive sector with the world\'s cheapest workers and exits with a 10–20% cost disability.'
+});
+
+C('external', {
+  kind: 'table', data: 'externalScore',
+  title: 'India\'s external scorecard',
+  sub: 'Services keep the current account afloat — but the booming part does not broaden the base.',
+  flags: ['PUBLISHED'],
+  source: 'DGCIS / EXIM Bank; WTO; World Bank; Ministry of Commerce; GTRI.',
+  read: 'Exports are not dead — services exports are at record highs. But they are skill-intensive, employ relatively few, and concentrate income in the top decile, so the part that works deepens the pyramid rather than widening it.'
+});
+
+/* ============================================ 04 INVESTMENT AND DYNAMISM */
+
+C('invest', {
+  kind: 'chart', form: 'line', data: 'invest', wide: true,
+  title: 'A fifteen-year private-investment strike',
+  sub: 'Gross fixed capital formation as a share of GDP, total against private corporate.',
+  flags: ['PUBLISHED', 'ESTIMATED'],
+  legend: [...L.cat('Total GFCF', 'Private corporate'), ['~30% "healthy" threshold', 'dash']],
+  source: 'MoSPI National Accounts Statistics (GFCF back-series); RBI Handbook of Statistics (institutional-sector split). The private corporate series is indicative — the MoSPI split is available annually only from FY12 onward.',
+  read: 'Overall investment slid from a 35.8% peak in 2007-08. Public capex has since surged, but private corporate investment never recovered — flat near 11–12% of GDP. Flush with cash, firms deleveraged and bought financial assets instead of building capacity.'
+});
+
+C('firms-did', {
+  kind: 'table', data: 'firmsDid',
+  title: 'What firms did with the money instead',
+  sub: 'Deleveraged, cash-rich — and still not building.',
+  flags: ['PUBLISHED'],
+  source: 'MoSPI back-series; RBI OBICUS; NIPFP; CMIE. Even the 2019 corporate-tax cut funded debt repayment, not expansion.'
+});
+
+C('proxies', {
+  kind: 'chart', form: 'line', data: 'proxies', height: 'tall', wide: true,
+  title: 'Physical proxies against real GDP',
+  sub: 'Annual percentage change, FY02 to FY26. Volume proxies are compared with real GDP, never nominal.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('Real GDP', 'Cement (capex proxy)', 'Two-wheelers (consumer proxy)', 'Diesel (HSD)'),
+  source: 'MoSPI (real GDP back-series); CMA / IBEF (cement); SIAM (two-wheelers); PPAC (high-speed diesel). Growth rates smoothed where necessary for readability; annual dispersion is real.',
+  read: 'In a healthy, broad-based expansion all major volume proxies should cluster within a couple of points of real GDP. In India they split. Capex-linked commodities beat real GDP; broad consumption proxies fall well below it. The split is the diagnosis — a K-shape at the physical level.'
+});
+
+C('proxy-cagr', {
+  kind: 'table', data: 'proxyCagr', wide: true,
+  title: 'Compound growth over three windows',
+  sub: 'Six physical proxies against real GDP. Ordered from fastest to slowest over the last eleven years.',
+  flags: ['DERIVED'],
+  source: 'Computed from MoSPI, CEA, SIAM, CEAMA, CMA, Joint Plant Committee and PPAC annual series.',
+  read: 'Two-wheelers grew at just 1.0% a year since FY15 and diesel at 2.5% — under half of real GDP growth. Cement and steel outpaced it. The proxy split does not prove GDP is wrong: services genuinely do not burn diesel or pour cement. It does show that growth is real but narrow.'
+});
+
+C('profit-sales', {
+  kind: 'chart', form: 'bar', data: 'profitSales',
+  title: 'Profits race ahead of sales, jobs and pay',
+  sub: 'Left pair: cumulative FY19 to FY23, 5,000+ listed firms. Right pair: single year, 2024.',
+  flags: ['INDUSTRY'],
+  legend: [['Profit', 'c1'], ['Sales and jobs', 'c2']],
+  source: 'Motilal Oswal FY23 corporate-earnings report (5,000+ listed firms, FY19–FY23 cumulative); CMIE Prowess (2024). The profit-versus-sales gap was first flagged in the Economic Survey 2023-24.',
+  read: 'Corporate surpluses are being captured, not recycled into the wages that would create the next tier of consumers. In 2024 the employee-cost share fell from 17% to 13%.'
+});
+
+C('surplus', {
+  kind: 'table', data: 'surplus',
+  title: 'Surplus capture, in figures',
+  sub: 'Record profitability has not deepened the consuming class.',
+  flags: ['PUBLISHED', 'INDUSTRY'],
+  source: 'Motilal Oswal; CMIE; Economic Survey 2024-25; FT.'
+});
+
+C('rnd', {
+  kind: 'chart', form: 'bar', data: 'rnd',
+  title: 'R&D intensity against peers',
+  sub: 'Gross expenditure on R&D as a share of GDP.',
+  flags: ['PUBLISHED'],
+  legend: [['India', 'c1'], ['Comparators', 'ctx'], ['World average ~1.5%', 'dash']],
+  source: 'Economic Survey 2025-26; DST R&D Statistics; OECD Main Science and Technology Indicators.',
+  read: 'India spends 0.64% of GDP on R&D, and its businesses fund barely a third of even that — against three-quarters in the US, China and Korea.'
+});
+
+C('rnd-score', {
+  kind: 'table', data: 'rndScore',
+  title: 'R&D scorecard',
+  sub: 'The supply-side counterpart to weak demand: a corporate culture optimised for cost-cutting over innovation.',
+  flags: ['PUBLISHED'],
+  source: 'Economic Survey 2025-26; DST R&D Statistics; Naushad Forbes / <i>Business Standard</i>; FT.'
+});
+
+C('flywheel', {
+  kind: 'chart', form: 'bubble', data: 'flywheel', height: 'tall', wide: true,
+  opts: { xmax: 100, ymax: 6.5 },
+  title: 'Do major exporters spend more on R&D?',
+  sub: 'R&D intensity against export orientation. Bubble area is indicative only.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('Export-driven, high R&D', 'Instructive outlier', 'India'),
+  source: 'OECD Main Science and Technology Indicators (R&D intensity, latest year); UNESCO UIS.Stat; World Bank WDI (goods and services exports as a share of GDP).',
+  read: 'R&D is a fixed cost that only pays off over a large, contestable market. The economies that out-research the world are either big-and-rich at home (the US) or export-driven (Korea, Germany, Taiwan). India is neither, and sits alone in the low-R&D corner. The outliers define the rule: Vietnam exports assembly, not design.'
+});
+
+C('ind-china-korea', {
+  kind: 'table', data: 'indChinaKorea', wide: true,
+  title: 'India, China and Korea — why the outcomes differ',
+  sub: 'Korea industrialised from a far smaller, poorer market than India\'s and escaped through export discipline.',
+  flags: ['PUBLISHED'],
+  source: 'World Bank; OECD; St. Louis Fed; VoxDev.'
+});
+
+C('concentration', {
+  kind: 'chart', form: 'grouped', data: 'concentration',
+  title: 'The few take more',
+  sub: 'Top-20 firms\' share, decade to 2012 against decade to 2022.',
+  flags: ['INDUSTRY'],
+  legend: L.cat('Decade to 2012', 'Decade to 2022'),
+  source: 'Marcellus Investment Managers, <i>Winner Takes All</i> (2022–24 notes); Viral Acharya\'s Prowess-based analysis of Big-5 group profit share.',
+  read: 'The same forces blamed elsewhere — GST, formalisation, infrastructure, network effects — are what created this dominance. That makes concentration look more like a result of the squeezed small-firm base than an independent cause of stagnation.'
+});
+
+C('duopolies', {
+  kind: 'table', data: 'duopolies',
+  title: 'Duopolies across the economy',
+  sub: 'Top-two or top-three share, by sector.',
+  flags: ['INDUSTRY'],
+  source: 'Marcellus; Viral Acharya (Prowess); <i>Indian Express</i>.'
+});
+
+C('inequality', {
+  kind: 'chart', form: 'area', data: 'inequality', wide: true,
+  title: 'Top 1% share of national income, 1922 to 2023',
+  sub: 'A deep U: high under the Raj, a trough in the early 1980s, then a sharp climb. Indicative reconstruction from World Inequality Lab anchors.',
+  flags: ['ESTIMATED'],
+  source: 'World Inequality Lab (wid.world) India series; Bharti, Chancel, Piketty &amp; Somanchi, "The Rise of the Billionaire Raj — Income and Wealth Inequality in India, 1922–2023" (WIL Working Paper 2024/09).',
+  read: 'The top 1% share has returned to and exceeded its late-colonial peak. The authors stress that Indian data quality is poor and declining, and call their estimates a <em>lower bound</em>.'
+});
+
+C('income-dist', {
+  kind: 'table', data: 'incomeDist',
+  title: 'Income and wealth distribution, 2022-23',
+  sub: 'The top 1% earns about 23 times the average Indian.',
+  flags: ['PUBLISHED'],
+  source: 'Bharti, Chancel, Piketty &amp; Somanchi, "The Rise of the Billionaire Raj" (2024).'
+});
+
+C('foundations', {
+  kind: 'table', data: 'foundations', wide: true,
+  title: 'Human capital and state capacity — the foundation that is missing',
+  sub: 'Beneath demand, investment and dynamism sits the deepest constraint.',
+  flags: ['PUBLISHED'],
+  source: 'ASER 2024 (Pratham); RBI KLEMS; Economic Survey; ILO / Our World in Data; Bloomberg.',
+  read: 'You cannot build a broad consuming class on a workforce the schooling system has under-equipped, or run it through a state that struggles to deliver. India has invested in physical capital and rules, and neglected the two inputs broad-based growth cannot do without.'
+});
+
+/* ==================================================== 05 LABOUR MARKET */
+
+C('lattice', {
+  kind: 'table', data: 'lattice', wide: true, shade: true,
+  title: 'Where India\'s 616 million workers sit',
+  sub: 'Enforceability tier against earnings band, in millions. Rows: who bears the employment risk. Columns: position in the earnings distribution.',
+  flags: ['PUBLISHED', 'ESTIMATED'],
+  source: 'Row totals from PLFS Annual Report 2025 (NSO / MoSPI), Annual Survey of Industries 2023-24 and Economic Survey 2025-26. Cell values within each row are distributed using that tier\'s own earnings distribution where published, and by judgement for tiers C and D.',
+  read: 'Three facts fall straight out. <b>One:</b> tier A — a job with a contract, social security and paid leave — holds about 51 million workers, 8.3% of employment. <b>Two:</b> of the 16.2 million workers earning above ₹50,000 a month, 11.3 million are protected employees; pay and protection are the same phenomenon above the 97th percentile. <b>Three:</b> 244 million self-employed workers earn under ₹10,000 a month — 40% of all Indian employment in a single cell. Any statement about "the Indian labour market" that does not foreground that cell is describing a minority.'
+});
+
+C('quantiles', {
+  kind: 'chart', form: 'bar', data: 'quantiles',
+  title: '₹15,000 is not the bottom. It is the middle.',
+  sub: 'Monthly earnings of regular wage and salaried employees, by quantile.',
+  flags: ['PUBLISHED'],
+  legend: [['Regular salaried earnings', 'c1'], ['Mean (₹22,699)', 'dash']],
+  source: 'PLFS Annual Report 2025, Table 7.8 — quantiles of monthly earnings of regular wage/salaried employees, computed from MoSPI unit-level records.',
+  read: 'The ₹15,000–20,000 band, routinely described as semi-skilled or entry-level pay, sits at the 50th to 63rd percentile of the entire regular-salaried workforce — and at roughly the 55th to 70th percentile of all Indian earners. The tiers in the policy conversation are set two or three rungs too high.'
+});
+
+C('earn-ladder', {
+  kind: 'table', data: 'earnLadder',
+  title: 'The earnings ladder, rung by rung',
+  sub: 'Where each quantile of salaried pay actually sits.',
+  flags: ['PUBLISHED'],
+  source: 'PLFS Annual Report 2025, Table 7.8; all-earner thresholds from Institute for Competitiveness (April 2025).',
+  read: 'A worker on ₹18,000 a month is better paid than roughly 60% of Indians who earn anything at all. The genuine bottom of the market is the 244 million self-employed under ₹10,000 a month and the 71 million casual workers below the same line — and almost none of them are reached by instruments aimed at salaried employment.'
+});
+
+C('decile-growth', {
+  kind: 'chart', form: 'bar', data: 'decileSummary', wide: true,
+  title: 'The wage-growth debate has the tiers upside down',
+  sub: 'Annualised real earnings growth by employment status, 2017-18 to 2023-24. Deflated by CPI-Combined (5.33% a year).',
+  flags: ['DERIVED'],
+  source: 'Decile-wise nominal earnings from Institute for Competitiveness, <i>Income Inequality and Labour Markets in India</i> (April 2025), tabulated from PLFS unit-level records. Deflated using CPI-Combined annual averages (2012=100), MoSPI. The decile-by-decile series is not published; the status means, the count of positive deciles and the single worst decile are.',
+  read: '<b>Regular salaried work lost ground almost everywhere</b> — eight of ten deciles negative, worst at D7 (the ₹17,000–21,000 band: the clerk, the shop supervisor, the junior nurse, the private-school teacher). <b>Casual labour gained in every decile</b>, helped by the construction boom, minimum-wage revisions and MGNREGA as a reservation wage. <b>The genuine collapse was in self-employment\'s bottom two deciles</b> — a real loss of about a third over six years. That is where the 127.7 million net additions of the period went. It is the single most important number here and the least discussed.'
+});
+
+C('thresholds', {
+  kind: 'chart', form: 'bar', data: 'thresholds',
+  title: 'Thresholds, not means',
+  sub: 'Real change in income thresholds, 2017-18 to 2023-24.',
+  flags: ['DERIVED'],
+  source: 'Income thresholds from Institute for Competitiveness (April 2025), PLFS unit-level tabulations. Real rates computed using CPI-Combined, MoSPI.',
+  read: 'A K-shaped account usually locates the upper arm at the top decile. The threshold data locates it an order of magnitude higher. Everyone above ₹32,000 a month — the top 10% of Indian earners — lost real ground over the six years. Only the top 1%, above ₹75,000, gained. The professional middle class is on the lower arm of the K, not the upper one.'
+});
+
+C('pay-ladder', {
+  kind: 'chart', form: 'hbar', data: 'payLadder', wide: true,
+  title: 'The three-speed pay ladder',
+  sub: 'Nominal pay growth, most recent year, by measurement basis.',
+  flags: ['INDUSTRY', 'PUBLISHED'],
+  source: 'EY <i>Future of Pay 2026</i> and Deloitte India <i>Executive Performance and Rewards Survey 2025</i> (CEO); Aon <i>Annual Salary Increase and Turnover Survey</i>, 32nd edition (increments); PLFS Annual Report 2025 (stock means); ASI 2023-24 (factory wages); company annual reports (IT trainee pay).',
+  read: 'The apparent contradiction between "salary increments are 9%" and "real wages are flat" dissolves once incumbent increments, stock averages and entry wages are separated. All three are correct; they measure different things.'
+});
+
+C('pay-reconcile', {
+  kind: 'table', data: 'payReconcile', wide: true,
+  title: 'Why 9% increments coexist with flat real wages',
+  sub: 'Three measurement bases, and what each one is a measure of.',
+  flags: ['DERIVED', 'INDUSTRY'],
+  source: 'Aon 32nd edition; PLFS Annual Report 2025; company disclosures; Institute for Competitiveness (April 2025); EY and Deloitte India. Real figures computed using CPI-Combined, MoSPI.',
+  read: 'The organised sector is raising the pay of people already inside it while holding the price of entry constant for two decades. Aon\'s 9.0% covers perhaps 1–2% of the workforce. PLFS\'s 5.8% is the whole stock, which absorbs two drags: new entrants joining at the bottom, and a shift of salaried employment toward low-paying employer forms. The TCS trainee series is the entry wage, up 0.32% a year in nominal terms since 2007 — a real decline of about 5.7% a year.'
+});
+
+C('firm-size', {
+  kind: 'chart', form: 'bar', data: 'firmSize',
+  title: 'The missing middle, and why labour law does not reach it',
+  sub: 'Workers outside crop farming, by enterprise size.',
+  flags: ['PUBLISHED', 'DERIVED'],
+  source: 'PLFS Annual Report 2025, Table 5.8 — workers outside crop farming by enterprise size.',
+  read: '66.4% of non-farm workers are in enterprises of fewer than six people, where the Factories Act, the Industrial Disputes Act\'s retrenchment provisions, EPF and ESI mostly do not apply. Labour regulation is not the binding constraint on these firms because it does not reach them. Formalisation that works through statute cannot reach two-thirds of the workforce.'
+});
+
+C('decade-decomp', {
+  kind: 'chart', form: 'hbar', data: 'decadeDecomp', wide: true,
+  title: '172 million additions, 23 million protected jobs',
+  sub: 'Net employment additions 2017-18 to 2023-24, by status and protection.',
+  flags: ['DERIVED'],
+  source: 'Totals from RBI India-KLEMS, FY24 update (475.0 million to 643.3 million). Status shares from PLFS as tabulated by the Institute for Competitiveness (April 2025). The protection rate is derived; its defensible range is 31–42%, so the 13.5% headline should always be quoted with it.',
+  read: 'The majority of additions were not merely lower-quality jobs; in the employment-relation sense they were not jobs at all. Three-quarters were self-employment. Protected-job creation runs at about 3.8 million a year against roughly 5 million graduates entering and 7.5 million net labour-force growth. There is a protected tier growing at 3–4 million a year sitting on top of an unprotected mass growing at 25 million a year.'
+});
+
+C('supply', {
+  kind: 'chart', form: 'bar', data: 'supply',
+  title: 'Protected jobs against the inflow they must absorb',
+  sub: 'Annual flows.',
+  flags: ['DERIVED'],
+  source: 'Protected-job creation derived from PLFS and KLEMS as above. Graduate output from AISHE-based estimates. Net labour-force growth derived from roughly 13 million annual growth in the 15+ population at the PLFS 2025 participation rate of 59.3%.'
+});
+
+C('channels', {
+  kind: 'chart', form: 'hbar', data: 'channels',
+  title: 'Decade additions by identifiable channel',
+  sub: 'Only the channels for which a decade change is published. Channels overlap and must not be added.',
+  flags: ['DERIVED', 'INDUSTRY'],
+  source: 'RBI India-KLEMS FY24; PLFS Annual Reports; ASI 2023-24; MeitY and ICEA (electronics, flagged as industry figures that range over a factor of two).'
+});
+
+C('lqi-vs-pay', {
+  kind: 'chart', form: 'grouped', data: 'lqiVsPay',
+  title: 'Job quality and real pay have moved in opposite directions',
+  sub: 'Both measures describe the same workers: regular salaried employees. Published endpoints only.',
+  flags: ['DERIVED', 'PUBLISHED'],
+  legend: L.cat('2017-18', '2025'),
+  source: 'Quality index computed from PLFS Annual Reports 2017-18 to 2025 (written contract, social security, paid-leave eligibility). Nominal earnings anchored on Institute for Competitiveness tabulations (₹16,415 in 2017-18, ₹21,715 in 2023-24), deflated by CPI-Combined. The source states that the intermediate years of the pay series carry no independent information, so they are not drawn.',
+  read: 'Over eight years the three things PLFS measures about the terms of a salaried job all improved — a 14.1% gain on the composite. Over exactly the same period and for exactly the same workers, real monthly earnings fell 3.8%. Formalisation and remuneration have come apart. Contracts and provident-fund coverage have spread; the real value of the pay inside those contracts has not.'
+});
+
+C('lqi-groups', {
+  kind: 'chart', form: 'hbar', data: 'lqiGroups',
+  title: 'Labour quality by group, where it is published',
+  sub: 'A 0–100 index of contractual security, social protection and paid leave. Earnings are deliberately excluded.',
+  flags: ['DERIVED'],
+  source: 'PLFS Annual Report 2025, Tables 5.3, 5.5 and 6.1–6.4. MoSPI never crosses conditions of employment with industry or occupation, so only the groups the source names are shown.',
+  read: 'Managers are the best-paid occupation in India and score 21 on quality — pay without protection, because the division bundles salaried executives with own-account proprietors. Clerical support workers are the mirror image: the highest-quality occupation in the country at 45.5, on under half a manager\'s pay. Earnings are a poor proxy for job quality in India, and job quality a poor proxy for earnings.'
+});
+
+C('scissors', {
+  kind: 'chart', form: 'grouped', data: 'scissors',
+  title: 'The classic scissors',
+  sub: 'Wage share and profit share in net value added, organised manufacturing.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('1991', '2023'),
+  source: 'Annual Survey of Industries, MoSPI, and India-KLEMS (RBI / Centre for Development Economics), as compiled in Dasgupta &amp; Kar, <i>The labor market in India since the 1990s</i>, IZA World of Labor 425 (2025 update).',
+  read: 'Over the period in which India\'s registered factories roughly quadrupled their real output, the proportion of that output reaching the people who made it fell by more than a third. In 1991 profits were 0.84 times the wage bill; by 2023 they were 3.08 times it.'
+});
+
+C('profit-gdp', {
+  kind: 'chart', form: 'line', data: 'profitGdp',
+  title: 'Corporate profit as a share of GDP',
+  sub: 'Nifty-500 universe. Unpublished years are left blank rather than interpolated.',
+  flags: ['INDUSTRY'],
+  legend: [['Nifty-500 profit / GDP', 'c1'], ['Long-period average, 3.7%', 'dash']],
+  source: 'Motilal Oswal Financial Services, <i>India Strategy: Corporate profit-to-GDP</i>, FY24 to FY26 editions; nominal GDP from MoSPI National Accounts.',
+  read: 'Listed-company profit has risen from 2.0% of GDP in FY20 to 5.2% in FY26 — an all-time high, 2.6 times the FY20 level. Five sectors — banking and financial services, oil and gas, automobiles, metals and technology — account for 76% of the total.'
+});
+
+C('prof-wage', {
+  kind: 'chart', form: 'grouped', data: 'profWage',
+  title: 'Sales, wages and profit in two revealing years',
+  sub: 'Around 4,000 listed companies.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('FY21', 'FY24'),
+  source: 'SBI Research analysis of approximately 4,000 listed companies, as cited in the Economic Survey 2024-25. Corporate employment growth of 1.5% in FY24 from the same source.',
+  read: 'In FY21 net sales fell 3.3% while profit after tax more than doubled and the wage bill rose 4.6%. In FY24 sales rose 6%, profit 31.7%, the wage bill 13% — against corporate employment growth of 1.5%.'
+});
+
+C('net-income-share', {
+  kind: 'chart', form: 'stack', data: 'netIncShare',
+  title: 'Labour\'s share of net corporate income, by sector',
+  sub: 'Net corporate income here is staff cost plus operating profit — the pool available to the two factors.',
+  flags: ['DERIVED'],
+  legend: L.cat('Labour\'s share', 'Capital\'s share'),
+  source: 'Computed from RBI, <i>Performance of the Private Corporate Business Sector</i> — listed non-government non-financial companies, FY2025-26 annual and Q4:2025-26 releases, and the RBI Bulletin of October 2025 for the IT staff-cost ratio. This is a construct, not a published statistic.',
+  read: 'This joins the two halves of the dashboard. In listed manufacturing labour takes 27.6% of the distributable surplus; in IT it takes 69.5%. But IT employs 0.97% of Indian workers. The scissors is not simply that capital is taking more — it is that the sectors which absorb labour have a low and falling labour share, while the sector with a high labour share absorbs almost no labour.'
+});
+
+C('agri-share', {
+  kind: 'chart', form: 'line', data: 'agriShare',
+  title: 'The reverse structural shift',
+  sub: 'Agriculture\'s share of employment. Published annual-report points only.',
+  flags: ['PUBLISHED'],
+  source: 'NSS Employment-Unemployment Survey 2011-12; PLFS Annual Reports 2017-18 through 2025, NSO / MoSPI.',
+  read: 'The share fell to 2017-18, then rose for six years, then fell again. In absolute terms agriculture added tens of millions of workers after 2017-18 — the first sustained reversal of structural transformation in India\'s post-reform history. The surge is overwhelmingly female and overwhelmingly unpaid: helpers in household enterprises are now 15.6% of all employment.'
+});
+
+C('contract-share', {
+  kind: 'chart', form: 'bar', data: 'contractShare',
+  title: 'Contractualisation in registered factories',
+  sub: 'Contract workers as a share of total workers.',
+  flags: ['PUBLISHED'],
+  source: 'Annual Survey of Industries, MoSPI. FY24 from the ASI 2023-24 press note (27 August 2025); earlier points from published ASI rounds.',
+  read: 'Organised manufacturing did add about 6.4 million persons engaged over the decade — the fastest expansion in two decades. But roughly 55% of the growth in the worker category was contract labour, taking the contract share to a record 42%, while the emoluments share of value added fell four points in four years. Contractualisation is how firms expanded headcount without expanding the wage bill proportionally.'
+});
+
+C('it-split', {
+  kind: 'chart', form: 'grouped', data: 'itSplit',
+  title: 'IT revenue doubled; headcount did not',
+  sub: 'Tech-industry direct employment and revenue, indexed.',
+  flags: ['INDUSTRY'],
+  legend: L.cat('FY15', 'FY26'),
+  source: 'NASSCOM <i>Strategic Review</i>, annual editions through FY26.',
+  read: 'IT/BPM employs 0.97% of Indian workers but, with a median employee package around ₹8 lakh at the largest firm, plausibly accounts for about a fifth of all Indian jobs paying above ₹50,000 a month. It is simultaneously a trivial employer and the single largest source of top-decile salaried income.'
+});
+
+C('fresher', {
+  kind: 'chart', form: 'range', data: 'fresher',
+  title: 'The bifurcated entry market',
+  sub: 'Fresher compensation tracks, 2026.',
+  flags: ['INDUSTRY'],
+  source: 'Company disclosures and press reports on entry-level packages (TCS trainee 2007 and 2026; Infosys specialist tracks); Moneycontrol analysis of median fresher pay at large IT firms over a decade.',
+  read: 'The mass campus track has been nominally static for nearly two decades: ₹3.16 lakh in 2007, ₹3.36 lakh in 2026. In the same firms over the same decade, median fresher pay rose 45% while CEO pay rose 835%. Both are disclosed in the same annual reports and governed by the same board. Whatever constrains entry wages in Indian IT services, it is not the sector\'s capacity to pay.'
+});
+
+C('gig', {
+  kind: 'chart', form: 'grouped', data: 'gig', wide: true,
+  title: 'Platform work against protected employment at the same gross pay',
+  sub: 'Both columns gross about ₹26,500 a month. The comparison holds gross pay constant and varies only the employment relation.',
+  flags: ['DERIVED'],
+  legend: L.cat('Platform "partner"', 'Protected employee'),
+  source: 'Gross earnings and cost ratio from platform-operator public statements. Employer social security computed at the statutory 12% EPF rate; paid-leave value at one month\'s pay divided by twelve.',
+  read: 'Platform work is not a low-wage tier; it is a <em>no-relation</em> tier. On gross pay a full-time delivery partner sits above the 77th percentile of the salaried distribution. Net of fuel and vehicle costs, around the 68th. Adjusted for the 208–260 hours required, roughly the 40th. On total compensation the comparison is not close. The same ₹26,500 means something structurally different depending on which tier produces it.'
+});
+
+/* ====================================================== 06 RISK CAPITAL */
+
+C('savings-funnel', {
+  kind: 'chart', form: 'hbar', data: 'savingsFunnel', wide: true,
+  title: 'The savings funnel: from gross savings to risk capital',
+  sub: 'India does not lack savings. At each stage of the funnel it loses more than its peers.',
+  flags: ['ESTIMATED'],
+  source: '"India\'s Risk Capital", compiled September 2026, from RBI, SEBI, AMFI, EPFO and NPS disclosures. Figures are approximate; the public/private split is an estimate.',
+  read: 'Gross savings of ~31% of GDP exceed the US and match Germany. But physical assets absorb ~13 points, deposits take 54% of financial assets, and private markets — the business-formation pool — receive about 0.5% of GDP, against ~17% in the US. The US private-market slice alone exceeds India\'s entire household securities pool.'
+});
+
+C('fin-assets', {
+  kind: 'chart', form: 'stack', data: 'finAssets',
+  title: 'India\'s household portfolio is close to the inverse of North America\'s',
+  sub: 'Composition of household financial assets.',
+  flags: ['ESTIMATED'],
+  legend: L.cat('Deposits', 'Securities', 'Insurance and pensions'),
+  source: '"India\'s Risk Capital" (September 2026), from RBI household balance-sheet data and comparable regional aggregates.',
+  read: 'Indian households are not risk-averse so much as liquidity-preferring. The insurance and pension pools — about 26% of GDP, and the natural anchor for private markets everywhere else — are barred from them.'
+});
+
+C('risk-capital-gdp', {
+  kind: 'chart', form: 'dots', data: 'riskCapitalGdp',
+  title: 'Public and private risk capital',
+  sub: 'Log scale, so position carries the value. The two countries for which the source gives a split.',
+  flags: ['ESTIMATED'],
+  legend: L.cat('Public markets', 'Private markets'),
+  source: '"India\'s Risk Capital" (September 2026).',
+  read: 'Domestic money floods public equity — a record ₹8.5 lakh crore of inflows in FY26, powered by systematic investment plans — while domestic private risk capital runs at about ₹1.8 lakh crore.'
+});
+
+C('private-sources', {
+  kind: 'chart', form: 'hbar', data: 'privateSources', wide: true,
+  title: 'The private-capital gap: individuals, not institutions',
+  sub: 'Where India\'s ₹1.8 lakh crore of domestic private risk capital comes from.',
+  flags: ['DERIVED'],
+  source: 'Government funds of funds (₹24,293 crore) and the ~70% individual share are published; the corporate residual is derived. EPFO and NPS hold ₹0 in alternative investment funds against ₹39 lakh crore of assets; insurers use under 1% of their permitted limit.',
+  read: 'With no institutional anchor, the largest Indian private-equity fund is about 85% foreign-funded. India\'s ~15% private allocation trails the ~45% of global family offices, and skews to credit and real estate rather than private equity and venture capital.'
+});
+
+C('who-controls', {
+  kind: 'table', data: 'whoControls', wide: true,
+  title: 'Who controls the assets',
+  sub: 'The foreign takeover is real but sector-specific — and the decisive variable is the presence of a referee.',
+  flags: ['ESTIMATED'],
+  source: '"India\'s Risk Capital" (September 2026), from company filings and sector reports.',
+  read: 'Banks are 40–44% foreign-owned and domestically controlled, because the RBI\'s 74% cap and fit-and-proper screening are the referee that hospitals and schools lack. The distributional problem is foreign control in the absence of a referee, not foreign capital as such.'
+});
+
+C('corp-financial', {
+  kind: 'chart', form: 'grouped', data: 'corpFinancial',
+  title: 'Corporate savings: where does the profit go?',
+  sub: 'BSE 500 companies\' financial investments. Published endpoints.',
+  flags: ['INDUSTRY'],
+  legend: L.cat('2015', '2025'),
+  source: '"India\'s Risk Capital" (September 2026), from BSE 500 company balance sheets.',
+  read: 'Corporate India\'s savings tell the same story as household savings. Financial investments reached ₹43 lakh crore in FY25 against capex of ₹11 lakh crore — nearly four times — driven partly by the Nifty 50 outperforming corporate returns in most years since FY11. The capital that could replace foreign money in private markets is being parked in liquid public-market instruments instead.'
+});
+
+/* ========================================================= 07 SYNTHESIS */
+
+C('chain', {
+  kind: 'chain', data: 'chain', wide: true,
+  title: 'How it all links up',
+  sub: 'Two parallel chains — the demand side and the cost side — meeting at the same root.',
+  source: 'Author\'s synthesis of the diagnoses in the exhibits above.'
+});
+
+C('scorecard', {
+  kind: 'table', data: 'scorecard', wide: true,
+  title: 'Scorecard: how each claim holds up',
+  sub: 'The architecture of the hypothesis survives scrutiny. A few links need restating; one needs demoting from cause to symptom.',
+  source: 'Assessment against the exhibits in this dashboard and the sources cited in each.',
+  read: 'Accept the architecture. The central judgment — that growth is bounded by the narrowness of India\'s productive-and-consuming base, and by the human-capital and state-capacity foundations beneath it — is well supported.'
+});
+
+C('levers', {
+  kind: 'chart', form: 'bubble', data: 'levers', height: 'tall', wide: true,
+  opts: { xmax: 11, ymax: 11, ticks: false, pct: false },
+  title: 'The reform map: impact against difficulty',
+  sub: 'Indicative positioning. Colour marks the horizon.',
+  flags: ['ESTIMATED'],
+  legend: L.cat('Near-term', 'Medium', 'Structural'),
+  source: 'Author\'s synthesis of the reform levers discussed in the sources cited throughout this dashboard, positioned by institutional and political difficulty against expected impact on the narrow base.',
+  read: 'The uncomfortable shape: the highest-impact levers — state capacity, broad job creation, foundational learning — are also the hardest and slowest. The easy wins are real but modest. Pulling the easy cost levers without widening the demand base treats symptoms while the disease persists.'
+});
+
+C('lever-table', {
+  kind: 'table', data: 'leverTable', wide: true,
+  title: 'Constraints and the levers that address them',
+  sub: 'A menu of options and their trade-offs, not prescriptions.',
+  source: 'Drawn from the diagnoses above and the reform debate in the sources cited throughout.'
+});
+
+/* =================================================== navigation furniture */
+
+C('doors', { kind: 'doors', wide: true });
+C('topics', { kind: 'chips', wide: true });

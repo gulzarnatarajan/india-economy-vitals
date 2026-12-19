@@ -1,0 +1,224 @@
+/* ==========================================================================
+   India Vitals — design system
+   Palette inherited from "The Narrow Base" (warm paper, rust / teal / ochre).
+   The four categorical series hues are validated: they pass the OKLab
+   lightness band, chroma floor, all-pairs CVD separation (worst dE 9.3),
+   the normal-vision floor (15.2) and 3:1 contrast against --panel.
+   Series order is FIXED. A 5th series folds into "Other" or a small multiple.
+   ========================================================================== */
+
+:root{
+  /* surfaces */
+  --paper:#F1EBDC; --paper-2:#EAE2CF; --panel:#F7F2E7; --gold-bg:#EFE3C6;
+  /* text inks — values, labels and legends wear these, never a series colour */
+  --ink:#221A12; --ink-2:#5B4F3D; --ink-3:#86795F;
+  /* rules */
+  --line:#D7CBB1; --line-2:#C8BA9B;
+
+  /* categorical series, in fixed order */
+  --c1:#B23A1C;  /* rust   */
+  --c2:#007A5E;  /* teal   */
+  --c3:#B07C12;  /* ochre  */
+  --c4:#6E4B9E;  /* violet */
+  /* context, never a series */
+  --ctx:#86795F; --ctx-2:#C8BA9B;
+
+  /* sequential ramps, light -> dark, one hue each */
+  --rust-1:#E7C9BD; --rust-2:#D9A18F; --rust-3:#C06A4A; --rust-4:#B23A1C; --rust-5:#7C2810;
+  --teal-1:#BFD6CE; --teal-2:#8FB8AC; --teal-3:#4E9280; --teal-4:#007A5E; --teal-5:#00543F;
+  --ochre-1:#EBD9AE; --ochre-2:#D8B564; --ochre-3:#B07C12; --ochre-4:#8F6110;
+
+  /* status — reserved, never reused as a series */
+  --ok:#2C6657; --warn:#B07C12; --bad:#B23A1C;
+
+  --maxw:1180px;
+  --serif:"Newsreader",Georgia,serif;
+  --display:"Fraunces",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--serif); font-size:17px; line-height:1.55;
+  font-variant-numeric:tabular-nums;
+}
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 22px}
+a{color:var(--c1)}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:12px;top:12px;z-index:50;background:var(--panel);padding:8px 14px;border:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--c1); outline-offset:2px}
+
+/* ---------- header ---------- */
+.top{background:var(--paper-2); border-bottom:1px solid var(--line-2); position:sticky; top:0; z-index:30}
+.top-in{padding-top:14px}
+.mark{display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink)}
+.mark-rule{width:26px;height:3px;background:var(--c1);display:block;border-radius:2px}
+.mark-text{font-family:var(--display); font-weight:600; font-size:21px; letter-spacing:-.01em}
+.mark-sub{margin:2px 0 10px 36px; font-family:var(--mono); font-size:11px; letter-spacing:.09em;
+  text-transform:uppercase; color:var(--ink-3)}
+
+.tabs{margin:0 -22px; overflow-x:auto; scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs-in{display:flex; gap:4px; padding-bottom:0; white-space:nowrap}
+.tabs-in a{
+  font-family:var(--mono); font-size:12.5px; letter-spacing:.02em; text-decoration:none;
+  color:var(--ink-2); padding:9px 13px 8px; border-bottom:2px solid transparent; flex:0 0 auto;
+}
+.tabs-in a:hover{color:var(--ink); background:var(--panel)}
+.tabs-in a[aria-current="page"]{color:var(--c1); border-bottom-color:var(--c1); font-weight:600}
+
+/* ---------- lede ---------- */
+.lede-block{padding:40px 22px 10px; max-width:860px}
+.eyebrow{margin:0 0 10px; font-family:var(--mono); font-size:11px; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--c1)}
+h1{font-family:var(--display); font-weight:600; font-size:clamp(28px,4.6vw,44px);
+  line-height:1.1; letter-spacing:-.018em; margin:0 0 14px}
+.lede{font-size:19px; line-height:1.5; color:var(--ink-2); margin:0}
+
+/* ---------- parts ---------- */
+.part{padding:38px 0 6px; border-top:1px solid var(--line); margin-top:34px}
+.part:first-child{border-top:0; margin-top:8px}
+.part > h2{font-family:var(--display); font-weight:600; font-size:25px; letter-spacing:-.012em;
+  margin:0 0 6px; max-width:760px}
+.part > .sub{margin:0 0 22px; color:var(--ink-2); font-size:16.5px; max-width:720px}
+.part-no{font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--ink-3); display:block; margin-bottom:8px}
+
+.grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px}
+@media (max-width:860px){ .grid{grid-template-columns:minmax(0,1fr)} }
+.grid > .wide{grid-column:1 / -1}
+
+/* ---------- card ---------- */
+.card{
+  margin:0; min-width:0; background:var(--panel); border:1px solid var(--line);
+  border-radius:4px; padding:18px 18px 14px; display:flex; flex-direction:column;
+}
+.card h3{font-family:var(--display); font-weight:600; font-size:17.5px; line-height:1.25;
+  letter-spacing:-.008em; margin:0 0 5px}
+.card .sub{margin:0 0 12px; font-size:14.5px; line-height:1.45; color:var(--ink-2)}
+.card figcaption{display:block}
+
+.flags{display:flex; flex-wrap:wrap; gap:5px; margin:0 0 9px; padding:0; list-style:none}
+.flag{font-family:var(--mono); font-size:9.5px; letter-spacing:.1em; text-transform:uppercase;
+  padding:2px 6px; border-radius:2px; border:1px solid var(--line-2); color:var(--ink-3); background:var(--paper)}
+.flag.published{color:var(--teal-5); border-color:var(--teal-2)}
+.flag.derived{color:var(--ochre-4); border-color:var(--ochre-2)}
+.flag.estimated,.flag.industry{color:var(--rust-5); border-color:var(--rust-2)}
+
+.legend{display:flex; flex-wrap:wrap; gap:4px 16px; margin:0 0 12px; padding:0; list-style:none}
+.legend li{font-family:var(--mono); font-size:11.5px; color:var(--ink-2); display:flex; align-items:center; gap:7px}
+.legend i{width:11px; height:11px; border-radius:2px; display:block; flex:0 0 auto}
+.legend i.dash{height:0; border-top:2px dashed currentColor; border-radius:0; width:14px}
+
+.plot{position:relative; height:290px; margin-bottom:10px}
+.plot.tall{height:400px}
+.plot.xtall{height:520px}
+@media (max-width:560px){ .plot{height:260px} .plot.tall{height:340px} .plot.xtall{height:430px} }
+
+.src{margin:0; font-size:12.5px; line-height:1.45; color:var(--ink-3); border-top:1px solid var(--line);
+  padding-top:9px}
+.src b{font-weight:600; color:var(--ink-2)}
+
+.read{margin:12px 0 0; padding:12px 14px; background:var(--gold-bg); border-left:3px solid var(--c3);
+  font-size:15px; line-height:1.5}
+.read b{font-family:var(--display); font-weight:600}
+.read.flag-rust{background:var(--rust-1); border-left-color:var(--c1)}
+.read.flag-teal{background:var(--teal-1); border-left-color:var(--c2)}
+
+.tbl-btn{align-self:flex-start; margin:10px 0 0; font-family:var(--mono); font-size:11px;
+  letter-spacing:.06em; text-transform:uppercase; background:none; border:1px solid var(--line-2);
+  color:var(--ink-2); padding:4px 9px; border-radius:2px; cursor:pointer}
+.tbl-btn:hover{background:var(--paper); color:var(--ink)}
+.tbl-wrap{display:none; margin-top:10px; overflow-x:auto; -webkit-overflow-scrolling:touch}
+.tbl-wrap.on{display:block}
+
+/* ---------- tables ---------- */
+table{border-collapse:collapse; width:100%; font-size:14px}
+/* below ~560px the table scrolls sideways rather than crushing its columns */
+.tbl-wrap table{min-width:min(560px,100%)}
+@media (max-width:620px){ .tbl-wrap table{min-width:560px} }
+th.num,td.num{white-space:nowrap}
+caption{text-align:left; font-family:var(--mono); font-size:11px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--ink-3); padding-bottom:7px}
+th,td{text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top}
+thead th{font-family:var(--mono); font-size:11px; letter-spacing:.05em; text-transform:uppercase;
+  color:var(--ink-3); font-weight:500; border-bottom:1px solid var(--line-2)}
+tbody tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right; font-family:var(--mono); font-size:13px}
+tbody tr.total td{font-weight:600; border-top:1px solid var(--line-2)}
+.cell-hi{color:var(--c1); font-weight:600}
+
+/* ---------- KPI tiles ---------- */
+.kpis{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1px; background:var(--line);
+  border:1px solid var(--line); border-radius:4px; overflow:hidden}
+@media (max-width:860px){ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:420px){ .kpis{grid-template-columns:1fr} }
+.kpi{background:var(--panel); padding:16px 16px 15px}
+.kpi b{display:block; font-family:var(--display); font-weight:600; font-size:28px; line-height:1.05;
+  letter-spacing:-.02em; color:var(--c1); margin-bottom:6px}
+.kpi.teal b{color:var(--teal-5)} .kpi.ochre b{color:var(--ochre-4)} .kpi.ink b{color:var(--ink)}
+.kpi span{display:block; font-size:14px; line-height:1.4; color:var(--ink-2)}
+.kpi em{display:block; font-family:var(--mono); font-size:11px; font-style:normal; color:var(--ink-3);
+  margin-top:6px; line-height:1.4}
+
+/* ---------- doors (view chooser) ---------- */
+.doors{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px}
+@media (max-width:760px){ .doors{grid-template-columns:1fr} }
+.door{display:block; text-decoration:none; background:var(--panel); border:1px solid var(--line);
+  border-left:3px solid var(--c1); border-radius:4px; padding:16px 18px; color:var(--ink)}
+.door:hover{background:var(--gold-bg)}
+.door b{display:block; font-family:var(--display); font-weight:600; font-size:18px; margin-bottom:4px}
+.door span{display:block; font-size:14.5px; color:var(--ink-2); line-height:1.45}
+.door em{display:block; font-family:var(--mono); font-size:11px; font-style:normal;
+  color:var(--ink-3); margin-top:8px; letter-spacing:.04em}
+
+/* ---------- topic chips ---------- */
+.chips{display:flex; flex-wrap:wrap; gap:7px; margin:0; padding:0; list-style:none}
+.chips a{font-family:var(--mono); font-size:12px; text-decoration:none; color:var(--ink-2);
+  background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:5px 12px; display:block}
+.chips a:hover{border-color:var(--c1); color:var(--c1)}
+
+/* ---------- chain ---------- */
+.chain{display:grid; gap:10px}
+.chain-row{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px}
+@media (max-width:860px){ .chain-row{grid-template-columns:1fr} }
+.link{background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:13px 14px}
+.link u{display:block; font-family:var(--mono); font-size:10px; letter-spacing:.12em;
+  text-transform:uppercase; text-decoration:none; color:var(--ink-3); margin-bottom:6px}
+.link b{display:block; font-family:var(--display); font-weight:600; font-size:16px; margin-bottom:4px}
+.link span{display:block; font-size:14px; color:var(--ink-2); line-height:1.4}
+.link.root{border-left:3px solid var(--c1)}
+.link.surface{border-left:3px solid var(--c3)}
+
+/* ---------- gaps ---------- */
+.gaps{display:grid; gap:12px}
+.gap{background:var(--paper-2); border:1px dashed var(--line-2); border-radius:4px; padding:14px 16px}
+.gap b{display:block; font-family:var(--display); font-weight:600; font-size:16px; margin-bottom:4px}
+.gap span{display:block; font-size:14.5px; color:var(--ink-2); line-height:1.45}
+
+/* ---------- verdict pills ---------- */
+.pill{font-family:var(--mono); font-size:11px; letter-spacing:.04em; padding:2px 8px;
+  border-radius:999px; white-space:nowrap; display:inline-block}
+.pill.strong{background:var(--teal-1); color:var(--teal-5)}
+.pill.part{background:var(--ochre-1); color:var(--ochre-4)}
+.pill.weak{background:var(--rust-1); color:var(--rust-5)}
+
+/* ---------- method ---------- */
+.method h3{font-family:var(--display); font-weight:600; font-size:18px; margin:22px 0 6px}
+.method p,.method li{font-size:15.5px; line-height:1.55; color:var(--ink-2)}
+.method ul{padding-left:20px}
+
+/* ---------- footer ---------- */
+.foot{margin-top:56px; border-top:1px solid var(--line-2); background:var(--paper-2); padding:26px 0 44px}
+.foot p{margin:0 0 8px; font-size:14.5px; color:var(--ink-2)}
+.fine{font-family:var(--mono); font-size:11.5px; color:var(--ink-3); line-height:1.6}
+
+/* ---------- print & forced colours ---------- */
+@media print{
+  .top,.tabs,.tbl-btn{display:none}
+  body{background:#fff} .card{break-inside:avoid; background:#fff}
+  .tbl-wrap{display:block !important}
+}
+@media (prefers-reduced-motion:reduce){ *{animation:none !important; transition:none !important} }

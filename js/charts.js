@@ -1,0 +1,485 @@
+/* ==========================================================================
+   India Vitals — chart engine
+   One builder per form. Every chart gets the same defaults, so a new card
+   inherits the house style without restating it.
+   Rules enforced here: fixed categorical order, never a second y-axis,
+   recessive grid, 4px rounded data-ends, 2px lines, >=8px markers,
+   2px surface gap between stacked segments.
+   ========================================================================== */
+
+const CSSV = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+const CO = {};            // colour tokens, read once from CSS
+const RAMP = {};
+
+function initColours() {
+  ['ink', 'ink-2', 'ink-3', 'line', 'line-2', 'panel', 'paper', 'ctx', 'ctx-2',
+    'c1', 'c2', 'c3', 'c4'].forEach(n => CO[n] = CSSV('--' + n));
+  CO.grid = 'rgba(134,121,95,.22)';
+  RAMP.rust = [1, 2, 3, 4, 5].map(i => CSSV('--rust-' + i));
+  RAMP.teal = [1, 2, 3, 4, 5].map(i => CSSV('--teal-' + i));
+  RAMP.ochre = [1, 2, 3, 4].map(i => CSSV('--ochre-' + i));
+}
+
+/* The categorical order. Never cycled: a 5th series is a data-modelling
+   decision, not a colour decision. */
+const CAT = () => [CO.c1, CO.c2, CO.c3, CO.c4];
+
+function seriesColour(i, n) {
+  const c = CAT();
+  if (i < c.length) return c[i];
+  throw new Error('India Vitals: ' + n + ' series — fold the extras into "Other" or split the card.');
+}
+
+/* An ordered ramp reads dark-to-light down a sorted bar list. */
+function rampColours(name, n) {
+  const r = RAMP[name] || RAMP.rust;
+  if (n === 1) return [r[3]];
+  // walk from the darkest usable step outward so the first (largest) bar is darkest
+  const idx = [];
+  for (let i = 0; i < n; i++) idx.push(Math.round((r.length - 1) - i * (r.length - 2) / Math.max(1, n - 1)));
+  return idx.map(i => r[Math.max(0, Math.min(r.length - 1, i))]);
+}
+
+function applyDefaults() {
+  const C = Chart.defaults;
+  C.font.family = "'IBM Plex Mono', monospace";
+  C.font.size = 11.5;
+  C.color = CO['ink-2'];
+  C.borderColor = CO.line;
+  C.maintainAspectRatio = false;
+  C.responsive = true;
+  C.animation = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 320 };
+  C.plugins.legend.display = false;          // legends are rendered in HTML
+  const t = C.plugins.tooltip;
+  t.backgroundColor = CO.ink; t.titleColor = CO.paper; t.bodyColor = '#E8DFCB';
+  t.padding = 10; t.cornerRadius = 3; t.displayColors = false;
+  t.titleFont = { family: "'IBM Plex Mono', monospace", size: 11.5, weight: '600' };
+  t.bodyFont = { family: "'IBM Plex Mono', monospace", size: 12 };
+}
+
+/* ---------- formatting ---------- */
+function fmt(v, unit, dp) {
+  if (v === null || v === undefined) return '—';
+  const u = unit || '';
+  const n = Number(v);
+  const s = Math.abs(n) >= 10000 ? n.toLocaleString('en-IN') : n.toFixed(dp ?? 1).replace(/\.0+$/, '');
+  if (u === '%') return s + '%';
+  if (u.startsWith('%')) return s + '%' + u.slice(1);
+  if (u.startsWith('$')) return '$' + s + u.slice(1);
+  if (u.startsWith('₹')) return '₹' + s + u.slice(1);
+  return u ? s + ' ' + u : s;
+}
+const axisFmt = (unit) => (v) => {
+  if (unit === '%') return v + '%';
+  if (unit === '$') return '$' + (Math.abs(v) >= 1000 ? (v / 1000) + 'k' : v);
+  if (unit === '$bn') return '$' + v + 'bn';
+  if (unit === '$/m²' || unit === '$/litre') return '$' + v;
+  if (unit === '₹/kWh') return '₹' + v;
+  if (unit === '₹/month') return '₹' + (v / 1000) + 'k';
+  if (unit === '₹L') return '₹' + v + 'L';
+  return v;
+};
+
+/* ---------- axes ---------- */
+const gx = (unit, extra = {}) => Object.assign({
+  grid: { color: CO.grid, drawTicks: false },
+  border: { display: false },
+  ticks: { padding: 6, color: CO['ink-3'], callback: function (v) { return axisFmt(unit)(this.getLabelForValue ? this.getLabelForValue(v) : v); } }
+}, extra);
+
+const gy = (unit, extra = {}) => Object.assign({
+  grid: { color: CO.grid, drawTicks: false },
+  border: { display: false },
+  ticks: { padding: 8, color: CO['ink-3'], callback: axisFmt(unit) }
+}, extra);
+
+const catAxis = (extra = {}) => Object.assign({
+  grid: { display: false }, border: { color: CO.line },
+  ticks: {
+    padding: 6, color: CO.ink, autoSkip: false, maxRotation: 0,
+    callback: function (v) { return String(this.getLabelForValue(v)).split('|'); }
+  }
+}, extra);
+
+/* ---------- a dashed reference line, as a dataset so it shares the scale ---- */
+function refLine(d, n) {
+  return {
+    type: 'line', label: d.refName || 'reference', data: new Array(n).fill(d.ref),
+    borderColor: CO['ink-3'], borderDash: [5, 5], borderWidth: 1.2,
+    pointRadius: 0, pointHitRadius: 0, fill: false, tension: 0, order: 99
+  };
+}
+
+/* ---------- value labels on bars (selective, never every point) ---------- */
+const valueLabels = (unit, dp, horizontal) => ({
+  id: 'valueLabels',
+  afterDatasetsDraw(c) {
+    const ctx = c.ctx;
+    c.data.datasets.forEach((ds, di) => {
+      if (ds.type === 'line' || ds._noLabel) return;
+      c.getDatasetMeta(di).data.forEach((bar, i) => {
+        const v = ds.data[i]; if (v === null || v === undefined) return;
+        ctx.save();
+        ctx.font = "600 11px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = CO['ink-2'];           // text ink, never the series colour
+        const txt = fmt(v, unit, dp);
+        if (horizontal) {
+          ctx.textAlign = v < 0 ? 'right' : 'left'; ctx.textBaseline = 'middle';
+          ctx.fillText(txt, bar.x + (v < 0 ? -7 : 7), bar.y);
+        } else {
+          ctx.textAlign = 'center';
+          ctx.textBaseline = v < 0 ? 'top' : 'bottom';
+          ctx.fillText(txt, bar.x, bar.y + (v < 0 ? 6 : -6));
+        }
+        ctx.restore();
+      });
+    });
+  }
+});
+
+/* ---------- collision-aware point labels for scatter / bubble ---------- */
+const pointLabels = {
+  id: 'pointLabels',
+  afterDatasetsDraw(c) {
+    const ctx = c.ctx; ctx.save();
+    ctx.font = "600 10.5px 'IBM Plex Mono', monospace";
+    ctx.fillStyle = CO.ink;
+    const pts = c.data.datasets.map((d, i) => {
+      const m = c.getDatasetMeta(i).data[0];
+      return m ? { label: d.label, bx: m.x, by: m.y, r: m.options.radius || 7 } : null;
+    }).filter(Boolean);
+    const placed = [];
+    const hit = (a, b) => !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
+    pts.forEach(p => {
+      const w = ctx.measureText(p.label).width, h = 11, gap = p.r + 5;
+      const cands = [
+        { dx: gap, dy: 3, al: 'left' }, { dx: -gap, dy: 3, al: 'right' },
+        { dx: 0, dy: -gap - 2, al: 'center' }, { dx: 0, dy: gap + h - 1, al: 'center' },
+        { dx: gap, dy: -gap - 2, al: 'left' }, { dx: -gap, dy: -gap - 2, al: 'right' }
+      ];
+      let got = null;
+      for (const k of cands) {
+        const tx = p.bx + k.dx, ty = p.by + k.dy;
+        const x1 = k.al === 'left' ? tx : k.al === 'right' ? tx - w : tx - w / 2;
+        const rect = { x1: x1 - 2, x2: x1 + w + 2, y1: ty - h, y2: ty + 3 };
+        const onBubble = pts.some(q => q !== p &&
+          Math.hypot((rect.x1 + rect.x2) / 2 - q.bx, (rect.y1 + rect.y2) / 2 - q.by) < q.r + 4);
+        if (!onBubble && !placed.some(r => hit(rect, r))) { got = { ...k, rect, tx, ty }; break; }
+      }
+      if (!got) {
+        const k = cands[0], tx = p.bx + k.dx, ty = p.by + k.dy;
+        got = { ...k, tx, ty, rect: { x1: tx - 2, x2: tx + w + 2, y1: ty - h, y2: ty + 3 } };
+      }
+      ctx.textAlign = got.al; ctx.fillText(p.label, got.tx, got.ty); placed.push(got.rect);
+    });
+    ctx.restore();
+  }
+};
+
+/* ==========================================================================
+   Builders — each returns a Chart.js config for one exhibit key
+   ========================================================================== */
+const CH = {};
+
+/* Vertical bars, one series. `india` or `band` tints individual bars. */
+CH.bar = (d, o = {}) => {
+  const n = d.labels.length;
+  let colours;
+  if (d.ordinal) colours = rampColours(d.ordinal, n);
+  else if (d.india) colours = d.india.map(f => f ? CO.c1 : CO.ctx);
+  else if (d.band) colours = d.band.map(b => [CO.c1, CO.c3, CO.ctx][b]);
+  else if (d.pair) colours = d.pair.map(b => b ? CO.c2 : CO.c1);
+  else colours = new Array(n).fill(CO.c1);
+  const ds = [{
+    data: d.series[0].data, backgroundColor: colours,
+    borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: 'bottom',
+    barPercentage: 0.66, categoryPercentage: 0.8
+  }];
+  if (d.ref !== undefined) ds.push(refLine(d, n));
+  return {
+    type: 'bar',
+    data: { labels: d.labels, datasets: ds },
+    options: {
+      layout: { padding: { top: 22, right: 8, bottom: d.zero ? 14 : 0 } },
+      scales: {
+        x: catAxis(),
+        y: gy(d.unit, Object.assign({
+          beginAtZero: true,
+          grid: { color: (c) => c.tick.value === 0 ? CO['ink-3'] : CO.grid, drawTicks: false }
+        }, o.y))
+      },
+      plugins: { tooltip: { callbacks: { label: c => fmt(c.raw, d.unit, d.dp) } } }
+    },
+    plugins: [valueLabels(d.unit, d.dp, false)]
+  };
+};
+
+/* Horizontal bars — for long category names or a ranked list. */
+CH.hbar = (d) => {
+  const n = d.labels.length;
+  let colours;
+  if (d.ordinal) colours = rampColours(d.ordinal, n);
+  else if (d.band) colours = d.band.map(b => [CO.c1, CO.c3, CO.ctx][b]);
+  else if (d.india) colours = d.india.map(f => f ? CO.c1 : CO.ctx);
+  else colours = new Array(n).fill(CO.c1);
+  const ds = [{
+    data: d.series[0].data, backgroundColor: colours,
+    borderRadius: { topRight: 4, bottomRight: 4 }, borderSkipped: 'left',
+    barPercentage: 0.72, categoryPercentage: 0.84
+  }];
+  if (d.baseline !== undefined) {
+    ds.unshift({
+      type: 'line', label: d.baselineName, data: new Array(n).fill(d.baseline),
+      borderColor: CO['ink-3'], borderDash: [5, 5], borderWidth: 1.2, pointRadius: 0, order: 99
+    });
+  }
+  const maxv = Math.max(...d.series[0].data.filter(v => v != null));
+  return {
+    type: 'bar',
+    data: { labels: d.labels, datasets: ds },
+    options: {
+      indexAxis: 'y',
+      layout: { padding: { right: 54 } },
+      scales: {
+        x: { display: false, beginAtZero: true, max: maxv * 1.16, grid: { display: false } },
+        y: catAxis({ ticks: { color: CO.ink, autoSkip: false, padding: 6, font: { size: 11 }, callback: function (v) { return String(this.getLabelForValue(v)).split('|'); } } })
+      },
+      plugins: { tooltip: { callbacks: { label: c => fmt(c.raw, d.unit, d.dp) } } }
+    },
+    plugins: [valueLabels(d.unit, d.dp, true)]
+  };
+};
+
+/* Grouped bars — up to four series, fixed colour order. */
+CH.grouped = (d, o = {}) => {
+  const ds = d.series.map((s, i) => ({
+    label: s.name, data: s.data, backgroundColor: seriesColour(i, d.series.length),
+    borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: 'bottom',
+    borderColor: CO.panel, borderWidth: { top: 0, left: 1, right: 1, bottom: 0 },
+    barPercentage: 0.8, categoryPercentage: 0.74
+  }));
+  const log = d.log;
+  return {
+    type: 'bar',
+    data: { labels: d.labels, datasets: ds },
+    options: {
+      layout: { padding: { top: 10, right: 8 } },
+      scales: {
+        x: catAxis(),
+        y: gy(d.unit, Object.assign(log
+          ? { type: 'logarithmic', min: 0.1, ticks: { color: CO['ink-3'], padding: 8, callback: v => [0.1, 0.3, 1, 3, 10, 30, 100, 300, 1000].includes(v) ? axisFmt(d.unit)(v) : '' } }
+          : { beginAtZero: !d.zero,
+              grid: { color: (c) => c.tick.value === 0 ? CO['ink-3'] : CO.grid, drawTicks: false } }, o.y))
+      },
+      plugins: { tooltip: { callbacks: { label: c => c.dataset.label + ': ' + fmt(c.raw, d.unit, d.dp) } } }
+    }
+  };
+};
+
+/* Dot plot — the right form when values span orders of magnitude. Position,
+   not length, carries the value, so a log axis is legitimate here (it is not
+   for bars, whose length would no longer encode the number). */
+CH.dots = (d) => {
+  const ds = d.series.map((s, i) => ({
+    label: s.name, data: s.data, showLine: false,
+    borderColor: seriesColour(i, d.series.length),
+    backgroundColor: seriesColour(i, d.series.length),
+    pointStyle: 'circle', pointRadius: 6, pointHoverRadius: 8, pointHitRadius: 16,
+    pointBorderColor: CO.panel, pointBorderWidth: 2
+  }));
+  const DECADE = [0.1, 1, 10, 100, 1000];
+  const shown = (v) => !d.log || DECADE.includes(v);
+  const val = {
+    type: d.log ? 'logarithmic' : 'linear',
+    min: d.log ? 0.1 : 0,
+    grid: { color: (c) => shown(c.tick.value) ? CO.grid : 'transparent', drawTicks: false },
+    border: { display: false },
+    ticks: {
+      padding: 6, color: CO['ink-3'], maxRotation: 0, autoSkip: false,
+      callback: v => shown(v) ? axisFmt(d.unit)(v) : ''
+    }
+  };
+  return {
+    type: 'line',
+    data: { labels: d.labels, datasets: ds },
+    options: {
+      indexAxis: 'y',
+      layout: { padding: { right: 16, left: 4 } },
+      scales: { x: val, y: catAxis({ offset: true, ticks: { color: CO.ink, autoSkip: false, padding: 8, font: { size: 12 }, callback: function (v) { return String(this.getLabelForValue(v)).split('|'); } } }) },
+      plugins: { tooltip: { callbacks: { label: c => c.dataset.label + ': ' + fmt(c.raw, d.unit, d.dp) } } }
+    }
+  };
+};
+
+/* Stacked bars — shares that sum to a whole. 2px surface gap between segments. */
+CH.stack = (d, o = {}) => {
+  const horizontal = o.horizontal !== false;
+  const ds = d.series.map((s, i) => ({
+    label: s.name, data: s.data, backgroundColor: seriesColour(i, d.series.length),
+    borderColor: CO.panel, borderWidth: 2, borderRadius: 2,
+    barThickness: o.thickness || 38
+  }));
+  const cat = catAxis({ stacked: true, ticks: { color: CO.ink, autoSkip: false, padding: 8, font: { size: 12 }, callback: function (v) { return String(this.getLabelForValue(v)).split('|'); } } });
+  const val = { stacked: true, max: 100, grid: { color: CO.grid, drawTicks: false }, border: { display: false }, ticks: { padding: 6, color: CO['ink-3'], callback: axisFmt(d.unit) } };
+  return {
+    type: 'bar',
+    data: { labels: d.labels, datasets: ds },
+    options: {
+      indexAxis: horizontal ? 'y' : 'x',
+      scales: horizontal ? { x: val, y: cat } : { x: cat, y: val },
+      plugins: { tooltip: { callbacks: { label: c => c.dataset.label + ': ' + fmt(c.raw, d.unit, d.dp) } } }
+    }
+  };
+};
+
+/* Lines over time. */
+CH.line = (d) => {
+  const ds = d.series.map((s, i) => ({
+    label: s.name, data: s.data,
+    borderColor: seriesColour(i, d.series.length),
+    backgroundColor: seriesColour(i, d.series.length),
+    borderWidth: i === 0 ? 2.5 : 2, tension: 0.3,
+    pointRadius: 0, pointHoverRadius: 5, pointHitRadius: 14,
+    spanGaps: false
+  }));
+  if (d.ref !== undefined) ds.push(refLine(d, d.labels.length));
+  return {
+    type: 'line',
+    data: { labels: d.labels, datasets: ds },
+    options: {
+      interaction: { mode: 'index', intersect: false },
+      scales: {
+        x: Object.assign(gx(), { ticks: { padding: 6, color: CO['ink-3'], maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } }),
+        y: gy(d.unit, { grid: { color: (c) => c.tick.value === 0 ? CO['ink-3'] : CO.grid, drawTicks: false } })
+      },
+      plugins: { tooltip: { callbacks: { label: c => c.dataset.label + ': ' + fmt(c.raw, d.unit, d.dp) } } }
+    }
+  };
+};
+
+/* Area under one line — for a single share series. */
+CH.area = (d) => {
+  const cfg = CH.line(d);
+  cfg.data.datasets[0].fill = true;
+  cfg.data.datasets[0].backgroundColor = 'rgba(178,58,28,.10)';
+  cfg.data.datasets[0].pointRadius = 3;
+  return cfg;
+};
+
+/* Range bars — a low-to-high band per category. */
+CH.range = (d, o = {}) => {
+  const horizontal = o.horizontal !== false;
+  const colours = d.india ? d.india.map(f => f ? CO.c1 : CO.ctx) : new Array(d.labels.length).fill(CO.c1);
+  // a zero-width range is a single published value: give it a visible tick
+  const top = Math.max(...d.ranges.map(r => r[1]));
+  const lo = d.ranges.map(r => r[0]);
+  const span = d.ranges.map(r => Math.max(r[1] - r[0], top * 0.006));
+  return {
+    type: 'bar',
+    data: {
+      labels: d.labels,
+      datasets: [
+        { label: 'min', data: lo, backgroundColor: 'transparent', borderWidth: 0, stack: 's', _noLabel: true },
+        { label: 'range', data: span, backgroundColor: colours, borderRadius: 4, stack: 's', barPercentage: 0.62, _noLabel: true }
+      ]
+    },
+    options: {
+      indexAxis: horizontal ? 'y' : 'x',
+      layout: { padding: { right: horizontal ? 96 : 8, top: horizontal ? 0 : 22 } },
+      scales: horizontal
+        ? { x: { stacked: true, beginAtZero: true, grid: { color: CO.grid, drawTicks: false }, border: { display: false }, ticks: { padding: 6, color: CO['ink-3'], callback: axisFmt(d.unit) } },
+            y: catAxis({ stacked: true, ticks: { color: CO.ink, autoSkip: false, padding: 6, font: { size: 11 }, callback: function (v) { return String(this.getLabelForValue(v)).split('|'); } } }) }
+        : { x: catAxis({ stacked: true }),
+            y: { stacked: true, beginAtZero: true, grid: { color: CO.grid, drawTicks: false }, border: { display: false }, ticks: { padding: 8, color: CO['ink-3'], callback: axisFmt(d.unit) } } },
+      plugins: {
+        tooltip: {
+          filter: c => c.dataset.label !== 'min',
+          callbacks: { label: c => fmt(d.ranges[c.dataIndex][0], d.unit, d.dp) + ' – ' + fmt(d.ranges[c.dataIndex][1], d.unit, d.dp) }
+        }
+      }
+    },
+    plugins: [{
+      id: 'rangeEnds',
+      afterDatasetsDraw(c) {
+        const ctx = c.ctx; ctx.save();
+        ctx.font = "600 11px 'IBM Plex Mono', monospace"; ctx.fillStyle = CO['ink-2'];
+        // the unit is on the axis; show it once on the low end only
+        const bare = (v) => fmt(v, d.unit, d.dp).replace(/\s?(\/m²|\/litre|\/kWh|lakh p\.a\.|%|bn)$/, '');
+        c.getDatasetMeta(1).data.forEach((bar, i) => {
+          const r = d.ranges[i];
+          const txt = r[0] === r[1] ? bare(r[0]) : bare(r[0]) + '–' + bare(r[1]).replace(/^[$₹]/, '');
+          if (horizontal) { ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, bar.x + 7, bar.y); }
+          else { ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(txt, bar.x, bar.y - 6); }
+        });
+        ctx.restore();
+      }
+    }]
+  };
+};
+
+/* Bubble / scatter with direct labels. At most three groups. */
+CH.bubble = (d, o = {}) => {
+  const ds = d.points.map(p => {
+    const col = seriesColour(p.group, 3);
+    return {
+      label: p.label, data: [{ x: p.x, y: p.y }],
+      backgroundColor: col + 'cc', borderColor: CO.panel, borderWidth: 2,
+      radius: p.r || 8, hoverRadius: (p.r || 8) + 2
+    };
+  });
+  return {
+    type: 'bubble',
+    data: { datasets: ds },
+    options: {
+      layout: { padding: { right: 96, top: 14, left: 8, bottom: 4 } },
+      scales: {
+        x: {
+          title: { display: true, text: d.xName, color: CO['ink-2'], font: { size: 10.5 } },
+          min: o.xmin ?? 0, max: o.xmax, grid: { color: CO.grid }, border: { display: false },
+          ticks: { color: CO['ink-3'], display: o.ticks !== false, callback: v => o.pct === false ? v : v + '%' }
+        },
+        y: {
+          title: { display: true, text: d.yName, color: CO['ink-2'], font: { size: 10.5 } },
+          min: o.ymin ?? 0, max: o.ymax, grid: { color: CO.grid }, border: { display: false },
+          ticks: { color: CO['ink-3'], display: o.ticks !== false, callback: v => o.pct === false ? v : v + '%' }
+        }
+      },
+      plugins: {
+        tooltip: {
+          callbacks: {
+            title: it => it[0].dataset.label,
+            label: c => o.pct === false ? '' : [d.yName.split('(')[0].trim() + ': ' + c.raw.y + '%', d.xName.split('(')[0].trim() + ': ' + c.raw.x + '%']
+          }
+        }
+      }
+    },
+    plugins: [pointLabels]
+  };
+};
+
+/* ==========================================================================
+   Table view — the accessible twin of every chart, generated from the data
+   ========================================================================== */
+function tableFromData(d, title) {
+  const esc = (s) => String(s).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
+  let head, body;
+  if (d.ranges) {
+    head = ['Category', 'Low', 'High'];
+    body = d.labels.map((l, i) => [esc(l).replace(/\|/g, ' '), fmt(d.ranges[i][0], d.unit, d.dp), fmt(d.ranges[i][1], d.unit, d.dp)]);
+  } else if (d.points) {
+    head = ['Item', d.xName, d.yName];
+    body = d.points.map(p => [esc(p.label), p.x, p.y]);
+  } else if (d.stages) {
+    head = ['Stage', d.unit];
+    body = d.stages.map(s => [esc(s.label), fmt(s.value, '', d.dp)]);
+  } else {
+    head = ['Category', ...d.series.map(s => s.name)];
+    body = d.labels.map((l, i) => [esc(l).replace(/\|/g, ' '), ...d.series.map(s => fmt(s.data[i], d.unit, d.dp))]);
+  }
+  return '<table><caption>' + esc(title) + ' — data</caption><thead><tr>'
+    + head.map((h, i) => '<th' + (i ? ' class="num"' : '') + '>' + esc(h) + '</th>').join('')
+    + '</tr></thead><tbody>'
+    + body.map(r => '<tr>' + r.map((c, i) => '<t' + (i ? 'd class="num"' : 'd') + '>' + c + '</td>').join('') + '</tr>').join('')
+    + '</tbody></table>';
+}
