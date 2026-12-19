@@ -434,10 +434,16 @@ CH.dots = (d) => {
 /* Stacked bars — shares that sum to a whole. 2px surface gap between segments. */
 CH.stack = (d, o = {}) => {
   const horizontal = o.horizontal !== false;
+  // A fixed bar thickness suits the handful of rows these usually have. A
+  // ranking of all 36 states is not that, so past a dozen rows the bars size
+  // themselves to the plot instead of overflowing it.
+  const many = d.labels.length > 12;
+  const thickness = many ? undefined : (o.thickness || 38);
   const ds = d.series.map((s, i) => ({
     label: s.name, data: s.data, backgroundColor: seriesColour(i, d.series.length),
     borderColor: CO.panel, borderWidth: 2, borderRadius: 2,
-    barThickness: o.thickness || 38
+    barThickness: thickness,
+    barPercentage: many ? 0.78 : undefined, categoryPercentage: many ? 0.86 : undefined
   }));
   const cat = catAxis({ stacked: true, ticks: { color: CO.ink, autoSkip: false, padding: 8, font: { size: 12 }, callback: function (v) { return fitLabel(this, this.getLabelForValue(v)); } } });
   const val = { stacked: true, max: 100, grid: { color: CO.grid, drawTicks: false }, border: { display: false }, ticks: { padding: 6, color: CO['ink-3'], callback: axisFmt(d.unit) } };

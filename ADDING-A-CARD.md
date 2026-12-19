@@ -114,6 +114,12 @@ Three traps, all of which have already produced a wrong number here:
   are all `all` and `weekly_status` is `PS+SS`.
 - **HCES publishes every figure twice,** with and without imputation. MoSPI
   quotes the "Without Imputation" one.
+- **PLFS indicator 4 (the employment mix) speaks a different dialect:** its
+  years are calendar rounds ("PLFS 2025", not "2023-24"), it takes no age or
+  education filter, and every query returns a row per industry division beside
+  the all-industry row. Keep only the row whose `industry` is null. Its three
+  status categories must sum to 100 in every state; `validate.rb` checks that,
+  because a sum that is not 100 means a breakdown row crept in.
 
 ---
 

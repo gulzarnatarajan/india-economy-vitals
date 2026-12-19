@@ -19,7 +19,7 @@ Nine views over one body of evidence, each a theme rather than an audience:
 | Capital | Where does household saving go, and how much of it reaches risk? |
 | Corporate sector | Are profits turning into capability — R&D, exports, competition? |
 | Costs and exports | What does it cost to produce here, and which costs are policy-made? |
-| States | Where in the country does each of these sit? |
+| States | Where in the country does each of these sit? All thirty-six, ranked. |
 | What follows | The diagnosis, claim by claim, and the levers. |
 
 The same exhibits appear in more than one view. **A card is written once and
@@ -31,7 +31,7 @@ the questions the evidence does not reach. Keep that honest as you add material.
 
 ## Live data
 
-Ten exhibits read from **MoSPI's eSankhyiki API** (`api.mospi.gov.in`) — an open
+Twelve exhibits read from **MoSPI's eSankhyiki API** (`api.mospi.gov.in`) — an open
 API, no key and no account — and carry a pulsing `LIVE` flag with the date they
 were last read. A GitHub Action re-fetches them every Monday, validates the
 result and commits `data/live.json`, saying in the commit subject whether a

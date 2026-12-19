@@ -187,6 +187,39 @@ if DEEP
   end
 
   begin
+    # Worker population ratio: the all-India figure, which the state ranking
+    # deliberately leaves out, has to sit inside the range of the states kept.
+    year = series.dig('wprStates', 'asof')
+    mine = series.dig('wprStates', 'series', 0, 'data') || []
+    rows = MoSPI.plfs(frequency_code: 1, year_type_code: 1, gender_code: 3, age_code: 1,
+                      sector_code: 3, education_code: 0, indicator_code: 2,
+                      year: year, state_code: MoSPI::ALL_INDIA)
+    ai = rows.find { |r| r['weekly_status'] == 'PS+SS' && r['religion'].to_s.downcase == 'all' &&
+                         r['socialGroup'].to_s.downcase == 'all' && r['General_Education'].to_s.downcase == 'all' }
+    v = ai && ai['value'].to_f
+    check(v && !mine.empty? && v >= mine.min && v <= mine.max,
+          "all-India worker population ratio #{v} sits inside the state range #{mine.min}–#{mine.max}", fails)
+  rescue StandardError => e
+    fails << "worker population ratio re-query failed: #{e.message}"
+    say(false, "worker population ratio re-query failed: #{e.message}")
+  end
+
+  begin
+    # Employment mix: the three statuses are the whole of employment, so each
+    # state must sum to 100. Anything else means a breakdown row crept in.
+    mix = series['statusStates']
+    labels = mix && mix['labels'] || []
+    sums = labels.each_index.map { |i| mix['series'].sum { |s| s['data'][i].to_f } }
+    off = labels.each_index.select { |i| (sums[i] - 100).abs > 0.5 }
+    check(!labels.empty? && off.empty?,
+          off.empty? ? "employment mix sums to 100 in all #{labels.length} states (#{sums.min.round(1)}–#{sums.max.round(1)})" :
+                       "employment mix does not sum to 100: #{off.map { |i| labels[i] }.join(', ')}", fails)
+  rescue StandardError => e
+    fails << "employment mix check failed: #{e.message}"
+    say(false, "employment mix check failed: #{e.message}")
+  end
+
+  begin
     # Consumption: the all-India figure the fetcher deliberately excludes should
     # sit inside the range of the states it kept.
     rows = MoSPI.hces(indicator_code: 'Average monthly per capita consumption expenditure (MPCE)', sector_code: '2')
@@ -216,7 +249,7 @@ end
 
 puts
 if fails.empty?
-  puts "PASS — #{checks} series checked#{DEEP ? ', four figures confirmed against a second query' : ''}."
+  puts "PASS — #{checks} series checked#{DEEP ? ", six figures confirmed against a second query" : ''}."
   puts "#{warns.length} note(s): #{warns.join('; ')}" unless warns.empty?
   exit 0
 else

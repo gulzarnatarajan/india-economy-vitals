@@ -351,6 +351,73 @@ build('earnStates', 'Regular salaried earnings by state', series, log, previous)
   }
 end
 
+build('wprStates', 'Worker population ratio by state', series, log, previous) do
+  year = plfs_latest_annual_year(2)
+  by = plfs_by_state(2, year)
+  raise 'no states' if by.empty?
+
+  pairs = by.sort_by { |_, v| -v }
+  {
+    'labels' => pairs.map { |k, _| MoSPI.short(k) },
+    'series' => [{ 'name' => "Worker population ratio, #{year}", 'data' => pairs.map { |_, v| v } }],
+    'unit' => '%', 'dp' => 1, 'ordinal' => 'teal',
+    'asof' => year,
+    'source' => "MoSPI Periodic Labour Force Survey #{year}, worker population ratio, usual status, aged 15 and above, rural and urban together. The ratio counts anyone who worked at all, on any terms, so a high reading means widespread work rather than good work — read it against the employment mix and the earnings ranking."
+  }
+end
+
+# Indicator 4 speaks a different dialect from the rate indicators: its years are
+# calendar rounds ("PLFS 2025"), it takes no age or education filter, and every
+# query returns one row per industry division alongside the all-industry row.
+# Only the row with no industry set is the state's own figure.
+STATUS_CODES = { 3 => 'Self-employed', 4 => 'Regular wage', 5 => 'Casual labour' }.freeze
+
+def plfs_status_year
+  f = MoSPI.get('/api/plfs/getFilterByIndicatorId', indicator_code: 4, frequency_code: 1)
+  years = (f.dig('data', 'year') || []).map { |h| h['year'] }.grep(/\APLFS \d{4}\z/)
+  raise 'no calendar rounds listed' if years.empty?
+
+  years.max_by { |y| y[/\d{4}/].to_i }
+end
+
+def plfs_status_by_state(code, year)
+  rows = MoSPI.plfs(indicator_code: 4, year: year, frequency_code: 1, gender_code: 3,
+                    sector_code: 3, weekly_status_code: 1,
+                    broad_status_employment_code: code,
+                    state_code: MoSPI::STATE_CODES.join(','))
+  out = {}
+  rows.each do |r|
+    next unless r['industry'].nil?
+
+    v = num(r['value'])
+    out[r['state']] = v if v
+  end
+  out.reject { |k, _| k.to_s =~ /All India/i }
+end
+
+build('statusStates', 'Employment mix by state', series, log, previous) do
+  year = plfs_status_year
+  got = {}
+  STATUS_CODES.each { |code, name| got[name] = plfs_status_by_state(code, year) }
+  names = STATUS_CODES.values.map { |n| got[n].keys }.reduce(:&).sort_by { |k| -got['Regular wage'][k] }
+  raise 'no states' if names.empty?
+
+  # The three categories are the whole of employment, so they must sum to 100.
+  # A state that does not is a sign the query picked up a breakdown row.
+  names.each do |k|
+    total = STATUS_CODES.values.sum { |n| got[n][k] }
+    raise "#{k} sums to #{total.round(1)}, not 100" if (total - 100).abs > 0.5
+  end
+
+  {
+    'labels' => names.map { |k| MoSPI.short(k) },
+    'series' => STATUS_CODES.values.map { |n| { 'name' => n, 'data' => names.map { |k| got[n][k] } } },
+    'unit' => '%', 'dp' => 1,
+    'asof' => year.sub('PLFS ', ''),
+    'source' => "MoSPI Periodic Labour Force Survey, #{year} calendar round, percentage distribution of workers by broad status in employment, usual status, persons, rural and urban together. Self-employment here includes unpaid helpers in a household enterprise. Ranked by the regular wage share, which is the thing in short supply."
+  }
+end
+
 build('plfsTrend', 'Participation, employment and unemployment, all India', series, log, previous) do
   rows = {}
   [[1, 'Labour force participation'], [2, 'Worker population ratio'], [3, 'Unemployment rate']].each do |code, name|

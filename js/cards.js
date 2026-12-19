@@ -755,6 +755,25 @@ C('ur-states', {
   read: 'The ranking is close to the inverse of what most people expect. The states at the top of this list are among the richest and best-educated; the states at the bottom are among the poorest. Where there is no unemployment insurance and no savings to live on, not working is not an option — so low measured unemployment reads as an absence of choice rather than an abundance of jobs.'
 });
 
+C('wpr-states', {
+  kind: 'chart', form: 'hbar', data: 'wprStates', live: true, wide: true, height: 'states',
+  title: 'How much of the adult population is working at all',
+  sub: 'Worker population ratio on usual status, persons aged 15 and above, rural and urban together.',
+  flags: ['PUBLISHED'],
+  source: 'MoSPI Periodic Labour Force Survey, via the eSankhyiki open API.',
+  read: 'This is the one labour number that cannot be gamed by definition: the share of working-age people doing any work at all. It runs from the low forties to the mid-seventies, and it moves almost opposite to income. The states at the top are poor ones where everyone works because nobody can afford not to; the states at the bottom include Delhi and Goa, where more of the adult population is studying, retired, or out of the labour force by choice. Read on its own it says nothing about whether the work is worth having — the next exhibit does.'
+});
+
+C('status-states', {
+  kind: 'chart', form: 'stack', data: 'statusStates', live: true, wide: true, height: 'states',
+  title: 'What kind of work each state has',
+  sub: 'Workers by broad status in employment, usual status, persons, rural and urban together. Ranked by the regular wage share.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('Self-employed', 'Regular wage', 'Casual labour'),
+  source: 'MoSPI Periodic Labour Force Survey, via the eSankhyiki open API.',
+  read: 'This is the narrow base drawn as a map. A regular wage job — the kind that comes with a payslip, a provident fund number and the ability to borrow — reaches most workers only in a few small, almost entirely urban territories. In Bihar it reaches about one worker in eight, and nationally it is under a quarter. Everywhere else the majority are self-employed, a category running from a software contractor down to an unpaid helper in a family shop, which the survey counts the same way. Note that the states with the highest worker population ratios sit mostly at this end: a great deal of work, very little of it waged. The ranking is rebuilt from the latest survey round each time, so the order can shift between rounds while the shape does not.'
+});
+
 C('lfpr-states', {
   kind: 'chart', form: 'dots', data: 'lfprStates', live: true, wide: true, height: 'states',
   title: 'Who is in the labour force, and the gap for women',

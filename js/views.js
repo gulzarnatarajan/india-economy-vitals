@@ -195,7 +195,7 @@ const VIEWS = {
     parts: [
       ['Where things stand', 'Four figures on pay and its direction.', ['vitals-labour']],
       ['The headline rates, refreshed from the source', 'Participation, employment and unemployment as the survey now reports them.', ['plfs-trend']],
-      ['The structure of employment', 'How 616 million people are distributed across kinds of work, and how secure each is.', ['lattice', 'decade-decomp', 'firm-size', 'contract-share', 'agri-share']],
+      ['The structure of employment', 'How 616 million people are distributed across kinds of work, and how secure each is.', ['lattice', 'status-states', 'decade-decomp', 'firm-size', 'contract-share', 'agri-share']],
       ['What work pays', 'The distribution, and the many bases on which pay can be measured.', ['quantiles', 'earn-ladder', 'pay-ladder', 'pay-reconcile', 'earn-states']],
       ['Who gained and who did not', 'The headline correction: the tiers in the wage debate are inverted.', ['decile-growth', 'thresholds', 'scissors']],
       ['Quality against pay', 'Formalisation spread. Real pay inside the formal jobs fell.', ['lqi-vs-pay', 'lqi-groups']],
@@ -278,12 +278,12 @@ const VIEWS = {
     name: 'States',
     eyebrow: 'The same questions, geography by geography',
     h1: 'How different is one India from another?',
-    lede: 'The first six exhibits are read straight from MoSPI\'s open API and cover all thirty-six states and union territories; the two cost exhibits at the end are compiled, and say so. The spread from top to bottom on income per head is roughly tenfold — which is why every national average elsewhere on this dashboard is an average across that spread.',
+    lede: 'The first eight exhibits are read straight from MoSPI\'s open API and cover all thirty-six states and union territories; the two cost exhibits at the end are compiled, and say so. The spread from top to bottom on income per head is roughly tenfold — which is why every national average elsewhere on this dashboard is an average across that spread.',
     parts: [
       ['Income', 'What the state produces per person.', ['nsdp-states']],
       ['Spending', 'What a person in it actually spends in a month, and how unevenly.', ['mpce-states', 'gini-states']],
-      ['Work', 'Who is in the labour force, and what happens to those looking for it.', ['lfpr-states', 'ur-states']],
-      ['Pay', 'What a salaried job pays, state by state.', ['earn-states']],
+      ['Work', 'Who is in the labour force, how many are working, and what happens to those looking.', ['lfpr-states', 'wpr-states', 'ur-states']],
+      ['The kind of work, and what it pays', 'A regular wage job is the scarce thing, and the scarcity is uneven.', ['status-states', 'earn-states']],
       ['Costs that differ by state', 'The two cost cuts that go below the national figure.', ['power', 'ind-land']],
       [GAP, '', ['gaps']]
     ]
