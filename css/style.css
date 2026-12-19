@@ -106,6 +106,14 @@ h1{font-family:var(--display); font-weight:600; font-size:clamp(28px,4.6vw,44px)
 .flag.published{color:var(--teal-5); border-color:var(--teal-2)}
 .flag.derived{color:var(--ochre-4); border-color:var(--ochre-2)}
 .flag.estimated,.flag.industry{color:var(--rust-5); border-color:var(--rust-2)}
+/* A live exhibit is read from an API rather than typed in; the dot is the only
+   moving part on the page, and it stops moving for anyone who asked it to. */
+.flag.live{color:var(--teal-5); border-color:var(--c2); background:var(--teal-1);
+  display:inline-flex; align-items:center; gap:5px}
+.flag.live::before{content:""; width:5px; height:5px; border-radius:50%; background:var(--c2);
+  animation:livepulse 2.4s ease-in-out infinite}
+@keyframes livepulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.flag.live::before{animation:none}}
 
 .legend{display:flex; flex-wrap:wrap; gap:4px 16px; margin:0 0 12px; padding:0; list-style:none}
 .legend li{font-family:var(--mono); font-size:11.5px; color:var(--ink-2); display:flex; align-items:center; gap:7px}
@@ -115,7 +123,13 @@ h1{font-family:var(--display); font-weight:600; font-size:clamp(28px,4.6vw,44px)
 .plot{position:relative; height:290px; margin-bottom:10px}
 .plot.tall{height:400px}
 .plot.xtall{height:520px}
-@media (max-width:560px){ .plot{height:260px} .plot.tall{height:340px} .plot.xtall{height:430px} }
+/* A ranking of all 36 states and union territories needs about 23px a row
+   before the names start to collide; nothing shorter is readable. */
+.plot.states{height:840px}
+@media (max-width:560px){ .plot{height:260px} .plot.tall{height:340px} .plot.xtall{height:430px}
+  /* taller, not shorter, on a phone: the axis is narrow there, so the longer
+     state names wrap to two lines and each row needs the room for both */
+  .plot.states{height:1120px} }
 
 .src{margin:0; font-size:12.5px; line-height:1.45; color:var(--ink-3); border-top:1px solid var(--line);
   padding-top:9px}
@@ -193,6 +207,14 @@ tbody tr.total td{font-weight:600; border-top:1px solid var(--line-2)}
 .link.surface{border-left:3px solid var(--c3)}
 
 /* ---------- gaps ---------- */
+/* The one card that argues rather than plots: body text, measured for reading
+   rather than scanning, so it sits at a narrower column than a chart. */
+.essay{max-width:70ch}
+.essay p{margin:0 0 13px; font-size:16.5px; line-height:1.62; color:var(--ink)}
+.essay p:first-child{font-size:18px; line-height:1.56}
+.essay p:last-child{margin-bottom:4px}
+.essay .flag{vertical-align:1px}
+
 .gaps{display:grid; gap:12px}
 .gap{background:var(--paper-2); border:1px dashed var(--line-2); border-radius:4px; padding:14px 16px}
 .gap b{display:block; font-family:var(--display); font-weight:600; font-size:16px; margin-bottom:4px}

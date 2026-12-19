@@ -40,7 +40,7 @@ C('rnd-spend', {
 ```
 
 The id (`'rnd-spend'`) is what views refer to, and it is also the deep link:
-`#academia/@rnd-spend` opens that view scrolled to this exhibit.
+`#corporate/@rnd-spend` opens that view scrolled to this exhibit.
 
 ### 3. Name it in a view in `js/views.js`
 
@@ -76,6 +76,44 @@ change did not work.
 | `doors` | the "choose your view" links | `items` |
 | `chips` | the topic links | `items` |
 | `prose` | lead-in and body pairs in a card | `items: [[lead, body], ...]` |
+| `essay` | running paragraphs, for an argument | `paras: ['...', '...']` |
+
+---
+
+## Adding a card that updates itself
+
+If MoSPI's API publishes the series, the card can read it rather than carry a
+frozen copy.
+
+1. **Build the series in `tools/fetch-live.rb`.** Add a `grab 'myKey' do … end`
+   block that returns the same shape `data.js` uses — `labels`, `series`, `unit`,
+   `dp`, plus `source` and `asof`. `tools/mospi.rb` has helpers for the three
+   datasets in use (`MoSPI.plfs`, `MoSPI.nas`, `MoSPI.hces`) and for shortening
+   state names.
+2. **Register the card with `live: true`** and `data: 'myKey'`. Leave a
+   plausible frozen copy in `data.js` under the same key: it is what renders if
+   the feed is ever unreachable.
+3. **Run the scripts.**
+
+   ```bash
+   ruby tools/fetch-live.rb && ruby tools/validate.rb --deep
+   ```
+
+   `validate.rb` refuses a series with fewer than two labels, duplicate labels, a
+   value outside the plausible range for its unit, or a `live: true` card whose
+   key the feed does not contain. Fix what it names; do not loosen the bound.
+4. **Commit `data/live.json` with the change.** The weekly Action rewrites it,
+   but the file has to exist for the first render.
+
+Three traps, all of which have already produced a wrong number here:
+
+- **National Accounts publish an economy-wide row *and* one row per
+  institutional sector.** Take the total, or gross saving reads 1.4% of GDP.
+- **PLFS returns the headline row alongside religion, social-group and
+  education splits** for the same state and year. Filter to the row where those
+  are all `all` and `weekly_status` is `PS+SS`.
+- **HCES publishes every figure twice,** with and without imputation. MoSPI
+  quotes the "Without Imputation" one.
 
 ---
 
@@ -112,9 +150,16 @@ fit the slot, and never rotates them. To choose the break yourself, put a `|`
 where you want it: `'China|eff. large'`. If a chart still looks cramped, give the
 card `wide: true` rather than shortening the label into something vague.
 
-Card-level extras: `wide: true` spans both columns; `height: 'tall'` (400px) or
-`'xtall'` (520px) for a chart with many rows; `legend: L.cat('A', 'B')` for the
-colour key — omit it for a single series.
+Card-level extras: `wide: true` spans both columns; `height: 'tall'` (400px),
+`'xtall'` (520px) or `'states'` (840px, sized for a ranking of all 36 states and
+union territories) for a chart with many rows; `legend: L.cat('A', 'B')` for the
+colour key — omit it for a single series; `live: true` to read the series from
+`data/live.json` and wear the `LIVE` flag.
+
+Hover is already handled. Every chart reads at the hovered position — all series
+at once, with a crosshair on line charts — and reference lines are kept out of
+the box. You do not configure it per card; if a tooltip needs different wording,
+change the `tip()` call in that builder in `charts.js`, not the card.
 
 ---
 
@@ -129,6 +174,7 @@ looking at.
 | `DERIVED` | computed from published numbers; the method note says how |
 | `ESTIMATED` | a construct or an informed estimate, not a measurement |
 | `INDUSTRY` | an industry or consultancy figure, not an official statistic |
+| `LIVE` | added by the renderer, never by hand: the number was fetched from an API, and the card says when |
 
 A card can carry two — `['PUBLISHED', 'ESTIMATED']` is right for a table whose
 row totals are published but whose cells are apportioned.
@@ -166,7 +212,18 @@ Then, at <http://127.0.0.1:8777/index.html>:
 1. Open the view you added the card to and look at it. Labels collide, long
    titles overflow — the only way to know is to look.
 2. Click **Show data** and check the table against your source.
-3. Open the browser console (⌥⌘I). A card that silently fails to draw usually
+3. Hover across it. Every position should read, with every series in the box
+   and no reference line in it.
+4. Open the browser console (⌥⌘I). A card that silently fails to draw usually
    logs there.
-4. Narrow the window to phone width. Two columns become one; wide tables should
-   scroll sideways inside their own box, not stretch the page.
+5. Narrow the window to phone width. Two columns become one; wide tables should
+   scroll sideways inside their own box, not stretch the page; long category
+   labels wrap to two lines rather than being clipped.
+
+If you touched a live series or the palette, run the scripts too — they catch
+what looking cannot:
+
+```bash
+ruby tools/validate.rb --deep
+ruby tools/validate-palette.rb "#B23A1C,#007A5E,#B07C12,#6E4B9E" light "#F7F2E7"
+```

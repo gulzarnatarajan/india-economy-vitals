@@ -195,7 +195,7 @@ C('capital-pipe', {
 });
 
 C('per-capita', {
-  kind: 'chart', form: 'bar', data: 'perCapita',
+  kind: 'chart', form: 'bar', data: 'perCapita', wide: true,
   title: 'GDP per capita, PPP',
   sub: 'International dollars, 2024. The US (~$86,000) is omitted for scale.',
   flags: ['PUBLISHED'],
@@ -432,7 +432,7 @@ C('thresholds', {
 });
 
 C('pay-ladder', {
-  kind: 'chart', form: 'hbar', data: 'payLadder', wide: true, height: 'tall',
+  kind: 'chart', form: 'hbar', data: 'payLadder', wide: true, height: 'xtall',
   title: 'The three-speed pay ladder',
   sub: 'Nominal pay growth, most recent year, by measurement basis.',
   flags: ['INDUSTRY', 'PUBLISHED'],
@@ -687,3 +687,109 @@ C('lever-table', {
 
 C('doors', { kind: 'doors', wide: true });
 C('topics', { kind: 'chips', wide: true });
+
+/* ====================================================== 08 LIVE FROM THE API
+   Every card below is built from data/live.json, which tools/fetch-live.rb
+   rewrites from MoSPI's open API. Their source lines are written by the
+   fetcher from the API's own metadata, so they name the year that actually
+   arrived; the `source` field here is the fallback if the feed is unreachable.
+   ========================================================================== */
+
+C('invest-live', {
+  kind: 'chart', form: 'line', data: 'investLive', live: true, wide: true,
+  title: 'The investment strike, as the national accounts now report it',
+  sub: 'Gross fixed capital formation as a share of GDP, at current prices. Private corporate is non-financial plus financial private corporations.',
+  flags: ['PUBLISHED'],
+  legend: [['Total GFCF', 'c1'], ['Private corporate', 'c2'], ['~30% "healthy" threshold', 'dash']],
+  source: 'MoSPI National Accounts Statistics, via the eSankhyiki open API.',
+  read: 'Total investment has recovered to about 31% of GDP. Private corporate investment has not: it has sat in a band around 10–12% for more than a decade, and the recovery in the headline has come from households and the government rather than from companies. This is the exhibit that most needs watching, and now it updates itself.'
+});
+
+C('invest-owner', {
+  kind: 'chart', form: 'line', data: 'investOwner', live: true, wide: true,
+  title: 'Who is actually doing the investing',
+  sub: 'Gross fixed capital formation by institutional sector, as a share of GDP at current prices.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('Private corporate', 'Households', 'General government', 'Public corporate'),
+  source: 'MoSPI National Accounts Statistics, via the eSankhyiki open API.',
+  read: 'Households — which in the national accounts include unincorporated businesses, so this is dwellings plus small-enterprise capital — carry the largest single share. General government and public corporations together are steady at about 6.5% of GDP. The private corporate line is the one that was supposed to take over from public capital expenditure, and has not.'
+});
+
+C('saving-demand', {
+  kind: 'chart', form: 'line', data: 'savingDemand', live: true, wide: true,
+  title: 'Saving and consumption, as shares of GDP',
+  sub: 'Gross saving and private final consumption expenditure, at current prices.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('Gross saving', 'Private final consumption'),
+  source: 'MoSPI National Accounts Statistics, via the eSankhyiki open API.',
+  read: 'Saving has drifted down by about four percentage points of GDP since 2011-12 while consumption has risen by five. The savings pool that the risk-capital exhibits trace is not growing relative to the economy; what has changed is where inside it the money sits.'
+});
+
+C('plfs-trend', {
+  kind: 'chart', form: 'line', data: 'plfsTrend', live: true, wide: true,
+  title: 'Participation, employment and unemployment',
+  sub: 'Usual status (principal plus subsidiary), persons aged 15 and above, rural and urban together.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('Labour force participation', 'Worker population ratio', 'Unemployment rate'),
+  source: 'MoSPI Periodic Labour Force Survey, via the eSankhyiki open API.',
+  read: 'Participation has risen by about ten percentage points in six years and measured unemployment has halved. Read it with the earnings exhibits rather than alone: the same period in which participation rose is the period in which real regular-salaried pay fell. More people are counted as working; the work pays less.'
+});
+
+/* ---------------------------------------------------- geography: by state */
+
+C('nsdp-states', {
+  kind: 'chart', form: 'hbar', data: 'nsdpStates', live: true, wide: true, height: 'states',
+  title: 'Income per head, state by state',
+  sub: 'Per-capita net state domestic product at current prices. States that have not yet reported the latest year are left out rather than back-filled.',
+  flags: ['PUBLISHED'],
+  source: 'MoSPI National Accounts Statistics, state series, via the eSankhyiki open API.',
+  read: 'The spread from the top of this list to the bottom is roughly tenfold. Any national average on this dashboard is an average across that spread, which is why a single "Indian consumer" is a modelling convenience rather than a fact.'
+});
+
+C('ur-states', {
+  kind: 'chart', form: 'hbar', data: 'urStates', live: true, wide: true, height: 'states',
+  title: 'Unemployment, state by state',
+  sub: 'Unemployment rate on usual status, persons aged 15 and above, rural and urban together.',
+  flags: ['PUBLISHED'],
+  source: 'MoSPI Periodic Labour Force Survey, via the eSankhyiki open API.',
+  read: 'The ranking is close to the inverse of what most people expect. The states at the top of this list are among the richest and best-educated; the states at the bottom are among the poorest. Where there is no unemployment insurance and no savings to live on, not working is not an option — so low measured unemployment reads as an absence of choice rather than an abundance of jobs.'
+});
+
+C('lfpr-states', {
+  kind: 'chart', form: 'dots', data: 'lfprStates', live: true, wide: true, height: 'states',
+  title: 'Who is in the labour force, and the gap for women',
+  sub: 'Labour force participation rate, all persons against women, usual status, aged 15 and above. Sorted by the all-persons rate.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('All persons', 'Women'),
+  source: 'MoSPI Periodic Labour Force Survey, via the eSankhyiki open API.',
+  read: 'The distance between the two dots on each row is the female participation gap, and it varies far more across states than the headline rate does. In the north-eastern states and the hills the two dots nearly touch; across much of the northern plains they are twenty-five points or more apart.'
+});
+
+C('earn-states', {
+  kind: 'chart', form: 'hbar', data: 'earnStates', live: true, wide: true, height: 'states',
+  title: 'What a salaried job pays, state by state',
+  sub: 'Average wage or salary earnings in the preceding month from regular wage or salaried employment. These are means, not medians.',
+  flags: ['PUBLISHED'],
+  source: 'MoSPI Periodic Labour Force Survey, via the eSankhyiki open API.',
+  read: 'Read this against the median on the labour exhibits, not as a substitute for it. A mean sits well above the median wherever pay is skewed, and the small states and union territories at the top of this list are small samples of mostly government employment rather than high-wage labour markets.'
+});
+
+C('mpce-states', {
+  kind: 'chart', form: 'dots', data: 'mpceStates', live: true, wide: true, height: 'states',
+  title: 'What a person actually spends in a month',
+  sub: 'Average monthly per-capita consumption expenditure, urban against rural, without imputation for goods received free under welfare programmes. Sorted by the urban figure.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('Urban', 'Rural'),
+  source: 'MoSPI Household Consumption Expenditure Survey, via the eSankhyiki open API.',
+  read: 'This is the demand blade measured directly. Per-capita monthly spending in most states sits in four figures, not five — which is the arithmetic behind the narrow base, and the reason the consuming class is counted in tens of millions rather than hundreds.'
+});
+
+C('gini-states', {
+  kind: 'chart', form: 'dots', data: 'giniStates', live: true, wide: true, height: 'states',
+  title: 'How unevenly that spending is spread',
+  sub: 'Gini coefficient of per-capita consumption expenditure, urban against rural. Higher means more unequal. Sorted by the urban figure.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('Urban', 'Rural'),
+  source: 'MoSPI Household Consumption Expenditure Survey, via the eSankhyiki open API.',
+  read: 'Consumption Ginis are low everywhere — around 0.25 to 0.30 in towns and lower in villages — and they are not a contradiction of the wealth figures elsewhere on this dashboard. People at the top of the distribution cannot eat proportionally more; they save and invest instead. Consumption inequality understates income inequality by construction, and both understate wealth inequality.'
+});

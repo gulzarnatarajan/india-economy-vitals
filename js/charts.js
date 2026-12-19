@@ -51,12 +51,59 @@ function applyDefaults() {
   C.responsive = true;
   C.animation = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 320 };
   C.plugins.legend.display = false;          // legends are rendered in HTML
+
+  /* Hovering anywhere in a category's column or row brings up its readings.
+     The default — nearest mark, cursor must intersect it — means a 6px bar or a
+     2px line only answers when hit exactly, which reads as a chart that does
+     nothing. Bubble charts opt back out: there, each mark is its own dataset. */
+  C.interaction = { mode: 'index', intersect: false, axis: 'xy' };
+  C.hover = { mode: 'index', intersect: false };
+  C.onHover = (_e, els, chart) => {
+    chart.canvas.style.cursor = els.length ? 'crosshair' : 'default';
+  };
+
   const t = C.plugins.tooltip;
   t.backgroundColor = CO.ink; t.titleColor = CO.paper; t.bodyColor = '#E8DFCB';
   t.padding = 10; t.cornerRadius = 3; t.displayColors = false;
+  t.borderColor = 'rgba(247,242,231,.20)'; t.borderWidth = 1;
+  t.position = 'nearest'; t.caretPadding = 8; t.caretSize = 5;
+  t.titleMarginBottom = 6; t.boxWidth = 8; t.boxHeight = 8; t.boxPadding = 5;
+  t.usePointStyle = true;
   t.titleFont = { family: "'IBM Plex Mono', monospace", size: 11.5, weight: '600' };
   t.bodyFont = { family: "'IBM Plex Mono', monospace", size: 12 };
+  // '|' is the dashboard's line-break marker for axis labels; a tooltip has one line.
+  t.callbacks.title = (items) => (items.length ? String(items[0].label || '').replace(/\|/g, ' ') : '');
 }
+
+/* One tooltip config. A swatch appears only when more than one series shares
+   the box, since with a single series it would say nothing the title does not. */
+function tip(d, label, extra) {
+  const multi = (d.series || []).length > 1;
+  return Object.assign({
+    displayColors: multi,
+    // A reference line is context, not a reading: it carries order 99 and is
+    // kept out of the box, where it would otherwise repeat its own value at
+    // every point on the chart.
+    filter: (c) => c.dataset.order !== 99,
+    callbacks: { label: label }
+  }, extra || {});
+}
+
+/* A dashed rule down the hovered reading, so the eye can carry a value on a
+   long series back to its year without drifting between the lines. */
+const crosshair = {
+  id: 'crosshair',
+  afterDatasetsDraw(c) {
+    const act = (c.tooltip && c.tooltip.getActiveElements) ? c.tooltip.getActiveElements() : [];
+    if (!act.length) return;
+    const x = act[0].element.x;
+    const ctx = c.ctx;
+    ctx.save();
+    ctx.strokeStyle = CO['ink-3']; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(x, c.chartArea.top); ctx.lineTo(x, c.chartArea.bottom); ctx.stroke();
+    ctx.restore();
+  }
+};
 
 /* ---------- formatting ---------- */
 function fmt(v, unit, dp) {
@@ -112,6 +159,15 @@ function wrapLabel(text, maxChars) {
     if (line) out.push(line);
   });
   return out;
+}
+
+/* A category label on a horizontal axis gets only the width that axis is
+   allowed — about a third of the chart, which on a phone is 100px. A fixed
+   wrap point therefore reads fine on a laptop and arrives clipped to
+   "imachal Pradesh" on a handset, so the wrap follows the layout instead. */
+function fitLabel(scale, text) {
+  const room = Math.max(56, (scale.maxWidth || scale.width || 160) - 10);
+  return wrapLabel(text, Math.max(8, Math.min(24, Math.floor(room / 6.9))));
 }
 
 const catAxis = (extra = {}) => Object.assign({
@@ -237,7 +293,7 @@ CH.bar = (d, o = {}) => {
           grid: { color: (c) => c.tick.value === 0 ? CO['ink-3'] : CO.grid, drawTicks: false }
         }, o.y))
       },
-      plugins: { tooltip: { callbacks: { label: c => fmt(c.raw, d.unit, d.dp) } } }
+      plugins: { tooltip: tip(d, c => fmt(c.raw, d.unit, d.dp)) }
     },
     plugins: [valueLabels(d.unit, d.dp, false)]
   };
@@ -287,9 +343,9 @@ CH.hbar = (d) => {
             ? { display: true, color: (c) => c.tick.value === 0 ? CO['ink-3'] : 'transparent', drawTicks: false }
             : { display: false }
         },
-        y: catAxis({ ticks: { color: CO.ink, autoSkip: false, padding: 6, font: { size: 11 }, callback: function (v) { return wrapLabel(this.getLabelForValue(v), 22); } } })
+        y: catAxis({ ticks: { color: CO.ink, autoSkip: false, padding: 6, font: { size: 11 }, callback: function (v) { return fitLabel(this, this.getLabelForValue(v)); } } })
       },
-      plugins: { tooltip: { callbacks: { label: c => fmt(c.raw, d.unit, d.dp) } } }
+      plugins: { tooltip: tip(d, c => fmt(c.raw, d.unit, d.dp)) }
     },
     plugins: [valueLabels(d.unit, d.dp, true)]
   };
@@ -316,7 +372,7 @@ CH.grouped = (d, o = {}) => {
           : { beginAtZero: !d.zero,
               grid: { color: (c) => c.tick.value === 0 ? CO['ink-3'] : CO.grid, drawTicks: false } }, o.y))
       },
-      plugins: { tooltip: { callbacks: { label: c => c.dataset.label + ': ' + fmt(c.raw, d.unit, d.dp) } } }
+      plugins: { tooltip: tip(d, c => c.dataset.label + ': ' + fmt(c.raw, d.unit, d.dp)) }
     }
   };
 };
@@ -344,14 +400,33 @@ CH.dots = (d) => {
       callback: v => shown(v) ? axisFmt(d.unit)(v) : ''
     }
   };
+  const scales = {
+    x: val,
+    y: catAxis({ offset: true, ticks: { color: CO.ink, autoSkip: false, padding: 8, font: { size: 12 }, callback: function (v) { return fitLabel(this, this.getLabelForValue(v)); } } })
+  };
+  // A ranking of every state runs well past a screen, and a scale that sits
+  // only at the foot of it cannot be read from the top. Repeat it above — with
+  // both axes pinned to the same explicit bounds, or the empty one would pick
+  // its own and the two would disagree.
+  if (d.labels.length > 18) {
+    const all = d.series.reduce((a, s) => a.concat(s.data), []).filter(v => v != null);
+    const hi = Math.max.apply(null, all);
+    // Round the bound up to a half-decade so the last tick reads 0.35 or 15,000
+    // rather than whatever the largest state happens to be.
+    const step = Math.pow(10, Math.floor(Math.log10(hi))) / 2;
+    val.min = d.log ? 0.1 : 0;
+    // ...and round the product, or binary floating point hands back 0.35000000000000003
+    val.max = Number((Math.ceil(hi / step) * step).toPrecision(12));
+    scales.x2 = Object.assign({}, val, { position: 'top', grid: { display: false } });
+  }
   return {
     type: 'line',
     data: { labels: d.labels, datasets: ds },
     options: {
       indexAxis: 'y',
       layout: { padding: { right: 16, left: 4 } },
-      scales: { x: val, y: catAxis({ offset: true, ticks: { color: CO.ink, autoSkip: false, padding: 8, font: { size: 12 }, callback: function (v) { return wrapLabel(this.getLabelForValue(v), 22); } } }) },
-      plugins: { tooltip: { callbacks: { label: c => c.dataset.label + ': ' + fmt(c.raw, d.unit, d.dp) } } }
+      scales: scales,
+      plugins: { tooltip: tip(d, c => c.dataset.label + ': ' + fmt(c.raw, d.unit, d.dp)) }
     }
   };
 };
@@ -364,7 +439,7 @@ CH.stack = (d, o = {}) => {
     borderColor: CO.panel, borderWidth: 2, borderRadius: 2,
     barThickness: o.thickness || 38
   }));
-  const cat = catAxis({ stacked: true, ticks: { color: CO.ink, autoSkip: false, padding: 8, font: { size: 12 }, callback: function (v) { return wrapLabel(this.getLabelForValue(v), 22); } } });
+  const cat = catAxis({ stacked: true, ticks: { color: CO.ink, autoSkip: false, padding: 8, font: { size: 12 }, callback: function (v) { return fitLabel(this, this.getLabelForValue(v)); } } });
   const val = { stacked: true, max: 100, grid: { color: CO.grid, drawTicks: false }, border: { display: false }, ticks: { padding: 6, color: CO['ink-3'], callback: axisFmt(d.unit) } };
   return {
     type: 'bar',
@@ -372,7 +447,7 @@ CH.stack = (d, o = {}) => {
     options: {
       indexAxis: horizontal ? 'y' : 'x',
       scales: horizontal ? { x: val, y: cat } : { x: cat, y: val },
-      plugins: { tooltip: { callbacks: { label: c => c.dataset.label + ': ' + fmt(c.raw, d.unit, d.dp) } } }
+      plugins: { tooltip: tip(d, c => c.dataset.label + ': ' + fmt(c.raw, d.unit, d.dp)) }
     }
   };
 };
@@ -401,8 +476,9 @@ CH.line = (d) => {
         x: Object.assign(gx(), { ticks: { padding: 6, color: CO['ink-3'], maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } }),
         y: gy(d.unit, { grid: { color: (c) => c.tick.value === 0 ? CO['ink-3'] : CO.grid, drawTicks: false } })
       },
-      plugins: { tooltip: { callbacks: { label: c => c.dataset.label + ': ' + fmt(c.raw, d.unit, d.dp) } } }
-    }
+      plugins: { tooltip: tip(d, c => c.dataset.label + ': ' + fmt(c.raw, d.unit, d.dp)) }
+    },
+    plugins: [crosshair]
   };
 };
 
@@ -437,7 +513,7 @@ CH.range = (d, o = {}) => {
       layout: { padding: { right: horizontal ? 96 : 8, top: horizontal ? 0 : 22 } },
       scales: horizontal
         ? { x: { stacked: true, beginAtZero: true, grid: { color: CO.grid, drawTicks: false }, border: { display: false }, ticks: { padding: 6, color: CO['ink-3'], callback: axisFmt(d.unit) } },
-            y: catAxis({ stacked: true, ticks: { color: CO.ink, autoSkip: false, padding: 6, font: { size: 11 }, callback: function (v) { return wrapLabel(this.getLabelForValue(v), 22); } } }) }
+            y: catAxis({ stacked: true, ticks: { color: CO.ink, autoSkip: false, padding: 6, font: { size: 11 }, callback: function (v) { return fitLabel(this, this.getLabelForValue(v)); } } }) }
         : { x: catAxis({ stacked: true }),
             y: { stacked: true, beginAtZero: true, grid: { color: CO.grid, drawTicks: false }, border: { display: false }, ticks: { padding: 8, color: CO['ink-3'], callback: axisFmt(d.unit) } } },
       plugins: {
@@ -480,6 +556,10 @@ CH.bubble = (d, o = {}) => {
     type: 'bubble',
     data: { datasets: ds },
     options: {
+      // Every mark here is a dataset of one point, so the house default of
+      // "all datasets at this index" would answer with the whole chart.
+      interaction: { mode: 'nearest', intersect: true },
+      hover: { mode: 'nearest', intersect: true },
       layout: { padding: { right: 96, top: 14, left: 8, bottom: 4 } },
       scales: {
         x: {

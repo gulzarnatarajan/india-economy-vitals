@@ -1,0 +1,62 @@
+# Rebuilds data/live.json from MoSPI's eSankhyiki open API and commits it if
+# anything moved. This is what makes the exhibits marked "live" live: nobody has
+# to notice that a new year was published.
+#
+# The API needs no key and no account, so this workflow needs no secrets.
+#
+# Run it by hand from the Actions tab at any time ("Run workflow"); it is
+# otherwise on a weekly schedule, which is far more often than India's annual
+# statistical releases change, and cheap enough not to matter.
+
+name: Refresh live data
+
+on:
+  schedule:
+    # 02:17 UTC on Mondays. An odd minute on purpose: GitHub's shared schedulers
+    # are busiest on the hour, and a job queued then can be dropped.
+    - cron: '17 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: Read the API
+        run: ruby tools/fetch-live.rb
+
+      - name: Validate before publishing
+        # Structure, shape and plausible ranges, then four headline figures
+        # re-queried by a different route. A failure here stops the commit, so
+        # the site keeps the last good data rather than publishing a bad fetch.
+        run: ruby tools/validate.rb --deep
+
+      - name: Commit if the source moved
+        run: |
+          if git diff --quiet -- data/live.json; then
+            echo "Nothing changed at the source."
+            exit 0
+          fi
+          asof=$(ruby -rjson -e 'd=JSON.parse(File.read("data/live.json"));
+            puts d["series"].map { |k, v| "#{k} #{v["asof"]}" }.join(", ")')
+          git config user.name  'india-vitals data bot'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add data/live.json
+          git commit -m "Refresh live data from MoSPI" -m "$asof"
+          git push
+
+      - name: Say what happened
+        if: always()
+        run: ruby tools/validate.rb || true

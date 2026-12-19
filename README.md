@@ -1,22 +1,26 @@
 # India Vitals
 
-A dashboard of the constraints on India's growth, in numbers, arranged for four
-kinds of reader. Built as a static site — no framework, no build step, no
-dependencies beyond Chart.js from a CDN. Open `index.html` and it works.
+A dashboard of the constraints on India's growth, in numbers, arranged by theme.
+Built as a static site — no framework, no build step, no dependencies beyond
+Chart.js from a CDN. Open `index.html` and it works.
 
 **Live:** <https://gulzarnatarajan.github.io/india-economy-vitals/>
 
 ## What it is
 
-Five views over one body of evidence:
+Nine views over one body of evidence, each a theme rather than an audience:
 
-| View | Question it answers | Who it is for |
-|---|---|---|
-| Overview | Is India's growth broad-based? | anyone arriving cold |
-| Senior government | What is the binding constraint, and what can I say about it? | a review meeting |
-| Think tanks | What is the story, and which numbers carry it? | a brief or an op-ed |
-| Academia | Is the trend real, and what drives it? | citation |
-| Private sector | Where is demand, what does labour cost, and where is the capital? | sizing and siting |
+| View | Question it answers |
+|---|---|
+| Overview | Is India's growth broad-based? The argument, stated before any of it is plotted. |
+| Labour | How many good jobs are there, who holds them, and what do they pay? |
+| Consumption | How many people can actually buy things, and how much? |
+| Investment | Who is building capacity, and who stopped? |
+| Capital | Where does household saving go, and how much of it reaches risk? |
+| Corporate sector | Are profits turning into capability — R&D, exports, competition? |
+| Costs and exports | What does it cost to produce here, and which costs are policy-made? |
+| States | Where in the country does each of these sit? |
+| What follows | The diagnosis, claim by claim, and the levers. |
 
 The same exhibits appear in more than one view. **A card is written once and
 arranged many times** — that is the whole architecture, and it is why adding
@@ -24,6 +28,39 @@ something is cheap.
 
 Each view ends with *"What this view cannot answer yet"* — an explicit list of
 the questions the evidence does not reach. Keep that honest as you add material.
+
+## Live data
+
+Ten exhibits read from **MoSPI's eSankhyiki API** (`api.mospi.gov.in`) — an open
+API, no key and no account — and carry a pulsing `LIVE` flag with the date they
+were last read. A GitHub Action re-fetches them every Monday, validates the
+result, and commits `data/live.json` only if a number actually changed.
+
+```
+tools/mospi.rb       a stdlib-only client for the API (pagination, retries)
+tools/fetch-live.rb  rebuilds data/live.json
+tools/validate.rb    checks the feed and the wiring; --deep re-queries headlines
+tools/validate-palette.rb   the six colour checks, run rather than eyeballed
+data/live.json       the committed artefact the page reads
+.github/workflows/refresh-data.yml   the weekly job
+```
+
+Refresh by hand, from the project root:
+
+```bash
+ruby tools/fetch-live.rb && ruby tools/validate.rb --deep
+```
+
+`fetch-live.rb` keeps the previous value on any failure and records what failed,
+so a bad fetch degrades to stale rather than to blank. `validate.rb` exits
+non-zero if a series is empty, mislabelled, out of plausible bounds, or wired to
+a card that no longer exists — the workflow will not commit past it.
+
+What is **not** live is everything with no machine-readable feed: PRICE, Blume,
+Bain, the Institute for Competitiveness, company filings. Those are marked
+`PUBLISHED` or `INDUSTRY` and dated, never `LIVE`. The method note on the site
+spells out the distinction, and warns that a changed figure can be a statistical
+revision rather than an economic event.
 
 ## Running it locally
 
@@ -45,14 +82,18 @@ index.html        the shell: fonts, nav, the empty containers the page fills
 bump.sh           bumps the ?v= on every asset so browsers fetch your changes
 css/style.css     the whole design system — colours, type, every component
 js/data.js        the numbers. One object per exhibit. Nothing else.
-js/charts.js      the chart engine: builders, colour rules, the table twin
+js/live.js        loads data/live.json and merges it over data.js at boot
+js/charts.js      the chart engine: builders, colour rules, hover, the table twin
 js/cards.js       the registry: one entry per exhibit (title, source, reading)
-js/views.js       the five views, the gap lists, the topic links, the method note
+js/views.js       the nine views, the gap lists, the topic links, the method note
 js/page.js        the router and the renderers. You will rarely touch this.
+data/live.json    the fetched series, committed; rewritten by the weekly job
+tools/            the Ruby fetch-and-validate scripts
 ```
 
-The split matters. **Numbers live in `data.js` and nowhere else.** A chart never
-contains a literal. That is what makes the sources checkable.
+The split matters. **Numbers live in `data.js` (or arrive in `live.json`) and
+nowhere else.** A chart never contains a literal. That is what makes the sources
+checkable.
 
 ## Adding to it
 
@@ -76,7 +117,8 @@ files untouched rather than running them through Jekyll.
 
 **Always run `./bump.sh` before pushing.** It increments the `?v=` on every CSS
 and JS link in `index.html`. Without it, returning visitors keep the cached old
-files and your change appears not to have happened.
+files and your change appears not to have happened. `data/live.json` is exempt —
+it is fetched with a timestamp and `no-store`, so the weekly job needs no bump.
 
 ## The rules the dashboard holds itself to
 
@@ -93,14 +135,24 @@ These are not style preferences. Breaking one makes a figure misleading.
 3. **Colour follows the entity, never its rank.** The four series hues are fixed
    in order and never cycled. A fifth series means folding the extras into
    "Other" or splitting the card — `charts.js` throws rather than invent a hue.
-4. **Every chart has a table.** "Show data" under each exhibit prints the same
-   numbers, generated from the same object, for screen readers and for anyone
-   who wants to check the figure.
+4. **Every chart has a table and a tooltip.** "Show data" prints the same
+   numbers, generated from the same object. Hovering reads every series at that
+   position, so a reader never has to estimate a value off the axis.
 5. **Every exhibit carries its own source line.** No exceptions, including the
    ones that are only an author's synthesis — those say so.
 6. **The two employment yardsticks are never mixed.** PLFS (usual status, 616M)
    and EPFO (formal payroll) count different things; the method note explains
    which is which and the January 2025 PLFS break is marked where it matters.
+7. **`LIVE` means fetched, not merely recent.** A card wears the flag only if
+   the number on screen came from an API this week. Everything else is dated and
+   left alone.
+
+## Geography
+
+State exhibits are **ranked bars and dot plots, not a map**. A choropleth of 36
+states hides exactly what matters here — the spread between the top and the
+bottom — behind area, and would force a boundary judgement the data does not
+need. The reference dashboard this one follows does the same.
 
 ## Colours
 
@@ -116,6 +168,12 @@ normal-vision separation and contrast:
 | `--c4` | `#6E4B9E` | violet |
 | `--ctx` | `#86795F` | context only — thresholds, peers, never a series |
 
+Re-run the checks after any palette change:
+
+```bash
+ruby tools/validate-palette.rb "#B23A1C,#007A5E,#B07C12,#6E4B9E" light "#F7F2E7"
+```
+
 The palette is the one from the Narrow Base dashboard, with one change: teal was
 raised from `#2C6657` to `#007A5E` to clear the chroma floor, and a fourth slot
 was added. Sequential ramps (`--rust-1..5`, `--teal-1..5`, `--ochre-1..4`) run
@@ -125,7 +183,8 @@ light to dark with monotone lightness.
 
 Compiled from three pieces of prior work — a structural diagnostic of the narrow
 base, a risk-capital study, and a segmentation of the labour market — and
-cross-checked against MoSPI, RBI, the Economic Survey, the World Inequality Lab,
-ASER, Blume Ventures and PRICE / Tata Sons. Every exhibit names its own source.
+cross-checked against MoSPI (National Accounts, PLFS, HCES), RBI, the Economic
+Survey, the World Inequality Lab, ASER, Blume Ventures and PRICE / Tata Sons.
+Every exhibit names its own source.
 
 Primary hypothesis: *Urbanomics*.

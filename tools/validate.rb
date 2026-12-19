@@ -1,0 +1,226 @@
+# frozen_string_literal: true
+#
+# Checks data/live.json before it is allowed anywhere near the site.
+#
+#   ruby tools/validate.rb          # structure, shape and plausible ranges
+#   ruby tools/validate.rb --deep   # the above, plus an independent re-query
+#                                   # of four headline figures against the API
+#
+# Exits non-zero on any failure, so the scheduled job can refuse to commit a
+# bad fetch rather than publishing it.
+#
+# What this cannot do: tell you a number is *true*. It can tell you the feed
+# answered, that every series is the shape the charts expect, that no value is
+# outside the range its unit allows, and that asking the API a second time by a
+# different route gives the same answer. Everything beyond that is reading the
+# source.
+
+require 'json'
+require 'time'
+require_relative 'mospi'
+
+ROOT = File.expand_path('..', __dir__)
+DEEP = ARGV.include?('--deep')
+
+fails = []
+warns = []
+checks = 0
+
+def say(ok, msg)
+  puts "  #{ok ? 'ok  ' : 'FAIL'}  #{msg}"
+end
+
+def check(cond, msg, fails)
+  if cond
+    say(true, msg)
+  else
+    say(false, msg)
+    fails << msg
+  end
+  cond
+end
+
+path = File.join(ROOT, 'data', 'live.json')
+unless File.exist?(path)
+  warn "data/live.json is missing — run tools/fetch-live.rb first."
+  exit 1
+end
+
+doc = JSON.parse(File.read(path, encoding: 'UTF-8'))
+series = doc['series'] || {}
+
+puts "data/live.json — fetched #{doc['fetched']}, #{series.length} series"
+puts
+
+# --- the fetch itself ------------------------------------------------------
+
+failed = (doc['log'] || []).select { |l| l['status'] == 'failed' }
+kept   = (doc['log'] || []).select { |l| l['status'] == 'kept-previous' }
+check(failed.empty?,
+      failed.empty? ? 'every series answered from the API' : "no answer for: #{failed.map { |l| l['key'] }.join(', ')}",
+      fails)
+unless kept.empty?
+  warns << "kept previous values for: #{kept.map { |l| l['key'] }.join(', ')}"
+  say(true, "note: kept previous values for #{kept.map { |l| l['key'] }.join(', ')}")
+end
+
+age_days = ((Time.now - Time.parse(doc['fetched'])) / 86_400).round rescue nil
+if age_days && age_days > 45
+  warns << "the feed was last read #{age_days} days ago"
+  say(true, "note: the feed was last read #{age_days} days ago")
+end
+
+# --- the shape every card expects -----------------------------------------
+
+# Plausible bounds by unit. Anything outside these is a bug in the fetcher or a
+# change at the source, never a fact about India.
+BOUNDS = {
+  '%' => [-100.0, 100.0],
+  '% of GDP' => [0.0, 100.0],
+  '₹/month' => [0.0, 500_000.0],
+  '₹' => [0.0, 10_000_000.0],
+  '' => [0.0, 1.0] # the only unitless live series is a Gini coefficient
+}.freeze
+
+puts
+series.each do |key, d|
+  problems = []
+  labels = d['labels']
+  problems << 'no labels' unless labels.is_a?(Array) && labels.length >= 2
+  problems << 'duplicate labels' if labels.is_a?(Array) && labels.uniq.length != labels.length
+  problems << 'a label still carries a | break' if labels.is_a?(Array) && labels.any? { |l| l.to_s.include?('|') }
+  problems << 'no source line' if d['source'].to_s.length < 40
+  problems << 'no asof' if d['asof'].to_s.empty?
+
+  (d['series'] || []).each do |s|
+    problems << "#{s['name']}: length #{(s['data'] || []).length} against #{labels.length} labels" if labels.is_a?(Array) && (s['data'] || []).length != labels.length
+    problems << "#{s['name']}: no name" if s['name'].to_s.empty?
+    vals = (s['data'] || []).compact
+    problems << "#{s['name']}: every value is null" if vals.empty?
+    nonnum = vals.reject { |v| v.is_a?(Numeric) && v.to_f.finite? }
+    problems << "#{s['name']}: #{nonnum.length} values are not finite numbers" unless nonnum.empty?
+    lo, hi = BOUNDS[d['unit'].to_s]
+    if lo
+      out = vals.select { |v| v.is_a?(Numeric) && (v < lo || v > hi) }
+      problems << "#{s['name']}: #{out.length} values outside #{lo}–#{hi} for unit #{d['unit'].inspect} (#{out.first(3).inspect})" unless out.empty?
+    end
+  end
+  problems << "more than four series (#{(d['series'] || []).length}) — the categorical palette has four slots" if (d['series'] || []).length > 4
+
+  checks += 1
+  if problems.empty?
+    say(true, "#{key}: #{labels.length} categories x #{(d['series'] || []).length} series")
+  else
+    problems.each { |p| say(false, "#{key}: #{p}") }
+    fails.concat(problems.map { |p| "#{key}: #{p}" })
+  end
+end
+
+# --- every card that claims to be live has a series to draw ---------------
+
+puts
+cards = File.read(File.join(ROOT, 'js', 'cards.js'), encoding: 'UTF-8')
+live_cards = []
+# Split the registry at each C('id', — a card's body is everything up to the
+# next one. Matching a brace-balanced block with a regex quietly swallows the
+# one-line cards and attributes the next card's data to them.
+starts = []
+cards.scan(/^C\('([^']+)',/) { starts << [Regexp.last_match.begin(0), Regexp.last_match(1)] }
+starts.each_with_index do |(pos, id), i|
+  body = cards[pos...(i + 1 < starts.length ? starts[i + 1][0] : cards.length)]
+  next unless body.include?('live: true')
+
+  live_cards << [id, body[/data:\s*'([^']+)'/, 1]]
+end
+check(!live_cards.empty?, "found #{live_cards.length} cards marked live", fails)
+live_cards.each do |id, key|
+  check(series.key?(key), "card #{id} draws live series #{key.inspect}", fails)
+end
+orphan_series = series.keys - live_cards.map(&:last)
+unless orphan_series.empty?
+  warns << "fetched but not drawn: #{orphan_series.join(', ')}"
+  say(true, "note: fetched but not drawn anywhere: #{orphan_series.join(', ')}")
+end
+
+# --- an independent second opinion from the API ---------------------------
+
+if DEEP
+  puts
+  puts 'Re-querying the API by a different route:'
+
+  begin
+    # Unemployment: ask for one year and one state only, where the fetcher asked
+    # for every year and every state at once.
+    year = series.dig('plfsTrend', 'labels')&.last
+    want = series.dig('plfsTrend', 'series')&.find { |s| s['name'].to_s.start_with?('Unemployment') }
+    mine = want && want['data'].last
+    rows = MoSPI.plfs(frequency_code: 1, year_type_code: 1, gender_code: 3, age_code: 1,
+                      sector_code: 3, education_code: 0, indicator_code: 3,
+                      year: year, state_code: MoSPI::ALL_INDIA)
+    theirs = rows.find { |r| r['weekly_status'] == 'PS+SS' && r['religion'].to_s.downcase == 'all' &&
+                             r['socialGroup'].to_s.downcase == 'all' && r['General_Education'].to_s.downcase == 'all' }
+    check(theirs && mine && (theirs['value'].to_f - mine).abs < 0.05,
+          "all-India unemployment #{year}: dashboard #{mine}, API #{theirs && theirs['value']}", fails)
+  rescue StandardError => e
+    fails << "unemployment re-query failed: #{e.message}"
+    say(false, "unemployment re-query failed: #{e.message}")
+  end
+
+  begin
+    # Investment: recompute the latest GFCF share from a fresh pair of queries.
+    labels = series.dig('investLive', 'labels')
+    mine = series.dig('investLive', 'series', 0, 'data')&.last
+    gfcf = MoSPI.nas(base_year: '2011-12', series: 'Current', frequency_code: 1, indicator_code: 9)
+    gdp  = MoSPI.nas(base_year: '2011-12', series: 'Current', frequency_code: 1, indicator_code: 5)
+    year = gfcf.map { |r| r['year'] }.uniq.select { |y| labels.include?(y.sub(/\A\d{2}/, '')) }.max
+    pick = lambda do |rows, y|
+      cand = rows.select { |r| r['year'] == y && r['institutional_sector'].to_s.start_with?('Total') }
+      cand = rows.select { |r| r['year'] == y && r['institutional_sector'].nil? } if cand.empty?
+      cand.map { |r| r['current_price'].to_f }.max
+    end
+    share = (pick.call(gfcf, year) / pick.call(gdp, year) * 100).round(1)
+    check((share - mine).abs <= 0.2,
+          "gross fixed capital formation #{year}: dashboard #{mine}% of GDP, recomputed #{share}%", fails)
+  rescue StandardError => e
+    fails << "investment re-query failed: #{e.message}"
+    say(false, "investment re-query failed: #{e.message}")
+  end
+
+  begin
+    # Consumption: the all-India figure the fetcher deliberately excludes should
+    # sit inside the range of the states it kept.
+    rows = MoSPI.hces(indicator_code: 'Average monthly per capita consumption expenditure (MPCE)', sector_code: '2')
+    all_india = rows.select { |r| r['state'].to_s =~ /All India/i && r['imputation_type'] == 'Without Imputation' }
+                    .max_by { |r| r['year'].to_s }
+    urban = series.dig('mpceStates', 'series', 0, 'data')
+    nat = all_india && all_india['value'].to_f
+    check(nat && urban && nat > urban.min && nat < urban.max,
+          "all-India urban consumption #{nat} sits inside the state range #{urban && urban.min}–#{urban && urban.max}", fails)
+  rescue StandardError => e
+    fails << "consumption re-query failed: #{e.message}"
+    say(false, "consumption re-query failed: #{e.message}")
+  end
+
+  begin
+    # Geography: the number of states should match what the metadata lists.
+    f = MoSPI.get('/api/plfs/getFilterByIndicatorId', indicator_code: 3, frequency_code: 1)
+    listed = (f.dig('data', 'state') || []).reject { |s| s['state_code'] == MoSPI::ALL_INDIA }.length
+    got = series.dig('urStates', 'labels')&.length
+    check(got && got.between?(30, listed),
+          "unemployment covers #{got} states, of #{listed} the metadata lists (older boundaries included)", fails)
+  rescue StandardError => e
+    fails << "state-count re-query failed: #{e.message}"
+    say(false, "state-count re-query failed: #{e.message}")
+  end
+end
+
+puts
+if fails.empty?
+  puts "PASS — #{checks} series checked#{DEEP ? ', four figures confirmed against a second query' : ''}."
+  puts "#{warns.length} note(s): #{warns.join('; ')}" unless warns.empty?
+  exit 0
+else
+  puts "FAIL — #{fails.length} problem(s):"
+  fails.each { |f| puts "  - #{f}" }
+  exit 1
+end

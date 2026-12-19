@@ -76,6 +76,13 @@ function renderChain(def) {
   return box;
 }
 
+/* Running prose, for the one card that argues rather than plots. */
+function renderEssay(def) {
+  const box = H('div', 'essay');
+  def.paras.forEach(p => box.append(H('p', '', p)));
+  return box;
+}
+
 function renderProse(def) {
   const box = H('div', 'gaps');
   def.items.forEach(([t, b]) => {
@@ -184,9 +191,14 @@ function renderCard(id, viewKey) {
   fig.id = 'c-' + id;
 
   const cap = H('figcaption');
-  if (def.flags) {
+  // A live card is flagged as live only once the feed has actually answered;
+  // when it has not, the card is whatever js/data.js last recorded.
+  const isLive = Boolean(def.live) && LIVE.keys.indexOf(def.data) !== -1;
+  const flags = (def.flags || []).slice();
+  if (isLive) flags.unshift('LIVE');
+  if (flags.length) {
     const ul = H('ul', 'flags');
-    def.flags.forEach(f => ul.append(H('li', 'flag ' + f.toLowerCase(), f)));
+    flags.forEach(f => ul.append(H('li', 'flag ' + f.toLowerCase(), f)));
     cap.append(ul);
   }
   if (def.title) cap.append(H('h3', '', def.title));
@@ -208,7 +220,15 @@ function renderCard(id, viewKey) {
   if (def.kind === 'chart') {
     const { plot, btn, tv } = renderChart(def, id);
     fig.append(plot);
-    if (def.source) fig.append(H('p', 'src', '<b>Source.</b> ' + def.source));
+    // A live exhibit's source line is written by the fetcher from the API's own
+    // metadata, so it names the year that arrived rather than the year someone
+    // typed. The card's own source line is the fallback and the attribution.
+    const src = (isLive && liveSource(def.data)) || def.source;
+    if (src) fig.append(H('p', 'src', '<b>Source.</b> ' + src));
+    if (isLive && liveStamp()) {
+      fig.append(H('p', 'src', '<b>Updated.</b> Read from the API on ' + liveStamp()
+        + '. This exhibit refreshes itself when the source publishes; no one has to retype it.'));
+    }
     if (D[def.data] && D[def.data].foot) fig.append(H('p', 'src', D[def.data].foot));
     if (def.read) fig.append(H('div', 'read', '<b>Reading.</b> ' + def.read));
     fig.append(btn, tv);
@@ -223,6 +243,9 @@ function renderCard(id, viewKey) {
     if (def.source) fig.append(H('p', 'src', '<b>Source.</b> ' + def.source));
   } else if (def.kind === 'prose') {
     fig.append(renderProse(def));
+  } else if (def.kind === 'essay') {
+    fig.append(renderEssay(def));
+    if (def.source) fig.append(H('p', 'src', '<b>Source.</b> ' + def.source));
   }
 
   return fig;
@@ -237,7 +260,9 @@ function show() {
   const key = VIEWS[k0] ? k0 : 'overview';
   const V = VIEWS[key];
 
-  while (live.length) { try { live.pop().destroy(); } catch { /* already gone */ } }
+  // stop first: a chart torn down mid-animation keeps a frame queued, and the
+  // animator then runs it against an instance that no longer has its callbacks
+  while (live.length) { const ch = live.pop(); try { ch.stop(); ch.destroy(); } catch { /* already gone */ } }
 
   $('eyebrow').textContent = V.eyebrow;
   $('h1').textContent = V.h1;
@@ -282,11 +307,21 @@ function show() {
 
 /* ----------------------------------------------------------------- boot */
 
-function boot() {
+async function boot() {
   initColours();
   applyDefaults();
+  // The live series must be merged into D before the first card is built,
+  // otherwise a live exhibit would draw twice: once stale, once fresh.
+  await loadLive();
   $('method-body').innerHTML = METHOD;
-  $('foot-line').innerHTML = 'India Vitals · compiled from work dated June 2026 (structural diagnostic), '
+
+  const freshness = LIVE.ok
+    ? 'The exhibits marked <span class="flag live">live</span> are read straight from MoSPI\'s open API — '
+      + LIVE.keys.length + ' of them, last refreshed on ' + (liveStamp() || 'an unrecorded date') + '. '
+    : 'The live feed could not be read just now, so every exhibit below is the last published figure on record. ';
+
+  $('foot-line').innerHTML = 'India Vitals · ' + freshness
+    + 'Everything else is compiled from work dated June 2026 (structural diagnostic), '
     + 'September 2026 (risk capital) and November 2026 (labour market). '
     + 'Primary hypothesis: <i>Urbanomics</i>. Cross-checked against MoSPI, RBI, the Economic Survey, '
     + 'the World Inequality Lab, ASER, Blume Ventures, PRICE / Tata Sons and the sources named on each exhibit.';

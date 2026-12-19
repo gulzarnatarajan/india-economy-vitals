@@ -1,0 +1,470 @@
+# frozen_string_literal: true
+#
+# Rebuilds data/live.json from MoSPI's eSankhyiki open API.
+#
+#   ruby tools/fetch-live.rb            # fetch and write
+#   ruby tools/fetch-live.rb --dry-run  # fetch and print, write nothing
+#
+# Every series here comes straight from the official API, so when MoSPI
+# releases a new year the dashboard picks it up on the next run with no edit to
+# any file. Exhibits whose sources are reports rather than feeds stay in
+# js/data.js and are not touched by this script.
+#
+# A series that fails to fetch keeps the value already in data/live.json and is
+# recorded in the run log, so one bad response never blanks a chart.
+
+require 'json'
+require 'time'
+require_relative 'mospi'
+
+ROOT = File.expand_path('..', __dir__)
+OUT  = File.join(ROOT, 'data', 'live.json')
+DRY  = ARGV.include?('--dry-run')
+
+previous = File.exist?(OUT) ? JSON.parse(File.read(OUT)) : { 'series' => {} }
+series = {}
+log = []
+
+def num(v)
+  return nil if v.nil? || v.to_s.strip.empty? || v.to_s.strip == '-'
+
+  Float(v.to_s.delete(',')) rescue nil
+end
+
+# Builds one series, and keeps the last good value if the fetch fails.
+def build(key, label, series, log, previous)
+  t = Time.now
+  value = yield
+  raise 'builder returned nothing' if value.nil?
+
+  series[key] = value
+  log << { 'key' => key, 'what' => label, 'status' => 'ok', 'seconds' => (Time.now - t).round(1) }
+  warn "  ok    #{key}"
+rescue StandardError => e
+  kept = previous.dig('series', key)
+  series[key] = kept if kept
+  log << { 'key' => key, 'what' => label, 'status' => kept ? 'kept-previous' : 'failed',
+           'error' => "#{e.class}: #{e.message}"[0, 300] }
+  warn "  FAIL  #{key} — #{e.message}"
+end
+
+# ---------------------------------------------------------------------------
+# National Accounts: the investment and saving picture
+# ---------------------------------------------------------------------------
+
+# One pull of GDP at current prices, keyed by year, so every ratio below shares
+# a denominator and nothing has to be divided twice.
+GDP = {}
+NAS_REV = {}
+
+def nas_series(indicator, extra = {})
+  MoSPI.nas({ base_year: '2011-12', series: 'Current', frequency_code: 1,
+              indicator_code: indicator }.merge(extra))
+end
+
+# MoSPI publishes several vintages of the same year (Advance, Provisional,
+# Revised, Final). Only one row per year may survive, and it must be the most
+# settled estimate available — otherwise a revision would read as a change in
+# the economy.
+REVISION_RANK = ['Final Estimates', 'Third Revised Estimates', 'Second Revised Estimates',
+                 'First Revised Estimates', 'Provisional Estimates',
+                 'Second Advance Estimates', 'First Advance Estimates'].freeze
+
+def best_by_year(rows, field = 'current_price')
+  out = {}
+  rows.each do |r|
+    y = r['year']
+    v = num(r[field])
+    next if y.nil? || v.nil?
+
+    rank = REVISION_RANK.index(r['revision']) || 99
+    cur = out[y]
+    out[y] = { v: v, rank: rank, revision: r['revision'] } if cur.nil? || rank < cur[:rank]
+  end
+  out
+end
+
+def fy_label(y)
+  y.to_s.sub(/\A(\d{2})(\d{2})-(\d{2})\z/, '\2-\3')
+end
+
+# Several National Accounts indicators are published once for the economy and
+# again for each institutional sector, as sibling rows of one query. Summing or
+# sampling those together is how a 30%-of-GDP saving rate turns into 1.4%, so the
+# economy-wide row is picked explicitly: the one the API labels "Total ...",
+# falling back to the rows that carry no sector at all.
+def total_rows(rows)
+  totals = rows.select { |r| r['institutional_sector'].to_s.start_with?('Total') }
+  return totals unless totals.empty?
+
+  bare = rows.select { |r| r['institutional_sector'].nil? }
+  raise 'no economy-wide rows: every row carries an institutional sector' if bare.empty?
+
+  bare
+end
+
+begin
+  GDP.replace(best_by_year(total_rows(nas_series(5))))
+  NAS_REV.replace(GDP.transform_values { |h| h[:revision] })
+  warn "  ok    GDP denominator: #{GDP.keys.length} years"
+rescue StandardError => e
+  warn "  FAIL  GDP denominator — #{e.message}"
+end
+
+def share_of_gdp(rows_by_year, years)
+  years.map do |y|
+    g = GDP[y]
+    v = rows_by_year[y]
+    g && v ? (v[:v] / g[:v] * 100).round(1) : nil
+  end
+end
+
+# Years common to the GDP series and whatever is being divided by it.
+def common_years(*maps)
+  ys = maps.map(&:keys).reduce(:&) & GDP.keys
+  ys.sort_by { |y| y.to_s[0, 4].to_i }
+end
+
+build('investOwner', 'GFCF by institutional sector, % of GDP', series, log, previous) do
+  rows = nas_series(9)
+  by = Hash.new { |h, k| h[k] = {} }
+  rows.each do |r|
+    sec = r['institutional_sector']
+    next if sec.nil?
+
+    by[sec][r['year']] = r
+  end
+  pick = lambda do |*sectors|
+    totals = Hash.new(0.0)
+    sectors.each do |s|
+      best_by_year(by[s].values).each { |y, h| totals[y] += h[:v] }
+    end
+    out = {}
+    totals.each { |y, v| out[y] = { v: v } }
+    out
+  end
+  priv = pick.call('Private Non-Financial Corporations', 'Private Financial Corporations')
+  hh   = pick.call('Household Sector')
+  gov  = pick.call('General Government')
+  pub  = pick.call('Public Non-Financial Corporations', 'Public Financial Corporations')
+  years = common_years(priv, hh, gov, pub)
+  raise 'no overlapping years' if years.empty?
+
+  {
+    'labels' => years.map { |y| fy_label(y) },
+    'series' => [
+      { 'name' => 'Private corporate', 'data' => share_of_gdp(priv, years) },
+      { 'name' => 'Households', 'data' => share_of_gdp(hh, years) },
+      { 'name' => 'General government', 'data' => share_of_gdp(gov, years) },
+      { 'name' => 'Public corporate', 'data' => share_of_gdp(pub, years) }
+    ],
+    'unit' => '% of GDP', 'dp' => 1,
+    'asof' => years.last,
+    'source' => "MoSPI National Accounts Statistics, gross fixed capital formation by institutional sector, over GDP at current prices. Latest year #{fy_label(years.last)} (#{NAS_REV[years.last]}). Private corporate is non-financial plus financial private corporations."
+  }
+end
+
+build('investLive', 'Total and private corporate GFCF, % of GDP', series, log, previous) do
+  rows = nas_series(9)
+  tot = best_by_year(total_rows(rows))
+  privrows = rows.select { |r| ['Private Non-Financial Corporations', 'Private Financial Corporations'].include?(r['institutional_sector']) }
+  priv = Hash.new(0.0)
+  best_nf = best_by_year(privrows.select { |r| r['institutional_sector'] == 'Private Non-Financial Corporations' })
+  best_f  = best_by_year(privrows.select { |r| r['institutional_sector'] == 'Private Financial Corporations' })
+  (best_nf.keys & best_f.keys).each { |y| priv[y] = { v: best_nf[y][:v] + best_f[y][:v] } }
+  years = common_years(tot, priv)
+  raise 'no overlapping years' if years.empty?
+
+  {
+    'labels' => years.map { |y| fy_label(y) },
+    'series' => [
+      { 'name' => 'Total GFCF', 'data' => share_of_gdp(tot, years) },
+      { 'name' => 'Private corporate', 'data' => share_of_gdp(priv, years) }
+    ],
+    'ref' => 30, 'refName' => '~30% "healthy" threshold',
+    'unit' => '% of GDP', 'dp' => 1,
+    'asof' => years.last,
+    'source' => "MoSPI National Accounts Statistics, gross fixed capital formation over GDP at current prices. Latest year #{fy_label(years.last)} (#{NAS_REV[years.last]})."
+  }
+end
+
+build('savingDemand', 'Gross saving and private consumption, % of GDP', series, log, previous) do
+  sav = best_by_year(total_rows(nas_series(20)))
+  pfce = best_by_year(total_rows(nas_series(10)))
+  years = common_years(sav, pfce)
+  raise 'no overlapping years' if years.empty?
+
+  {
+    'labels' => years.map { |y| fy_label(y) },
+    'series' => [
+      { 'name' => 'Gross saving', 'data' => share_of_gdp(sav, years) },
+      { 'name' => 'Private final consumption', 'data' => share_of_gdp(pfce, years) }
+    ],
+    'unit' => '% of GDP', 'dp' => 1,
+    'asof' => years.last,
+    'source' => "MoSPI National Accounts Statistics, gross saving and private final consumption expenditure over GDP at current prices. Latest year #{fy_label(years.last)} (#{NAS_REV[years.last]})."
+  }
+end
+
+build('nsdpStates', 'Per-capita net state domestic product', series, log, previous) do
+  rows = MoSPI.nas(base_year: '2011-12', series: 'Current', frequency_code: 1,
+                   indicator_code: 25, state_code: (1..37).to_a.join(','))
+  # Keep the latest year that most states report, so the ranking compares like with like.
+  counts = Hash.new(0)
+  rows.each { |r| counts[r['year']] += 1 if num(r['current_price']) }
+  raise 'no state rows' if counts.empty?
+
+  year = counts.select { |_, c| c >= counts.values.max * 0.8 }.keys.max_by { |y| y.to_s[0, 4].to_i }
+  take = {}
+  rows.select { |r| r['year'] == year }.each do |r|
+    v = num(r['current_price'])
+    next unless v
+
+    name = r['state'] || r['state_name']
+    rank = REVISION_RANK.index(r['revision']) || 99
+    take[name] = { v: v, rank: rank } if take[name].nil? || rank < take[name][:rank]
+  end
+  pairs = take.reject { |k, _| k.to_s =~ /All India|India/i }.map { |k, h| [k, h[:v]] }.sort_by { |_, v| -v }
+  raise 'no states with values' if pairs.empty?
+
+  {
+    'labels' => pairs.map { |k, _| MoSPI.short(k) },
+    'series' => [{ 'name' => "Per-capita NSDP, #{fy_label(year)}", 'data' => pairs.map { |_, v| v.round } }],
+    'unit' => '₹', 'dp' => 0, 'ordinal' => 'rust',
+    'asof' => year,
+    'source' => "MoSPI National Accounts Statistics, per-capita net state domestic product at current prices, #{fy_label(year)}. States that have not reported the year are omitted."
+  }
+end
+
+# ---------------------------------------------------------------------------
+# PLFS: labour, nationally and by state
+# ---------------------------------------------------------------------------
+
+# Usual status (principal plus subsidiary), persons 15 and above, rural and
+# urban together — the yardstick the rest of the dashboard uses.
+PLFS_BASE = { frequency_code: 1, year_type_code: 1, gender_code: 3, age_code: 1,
+              sector_code: 3, education_code: 0 }.freeze
+PS_SS = 'PS+SS'
+
+# One query returns the headline figure AND its breakdowns by religion, social
+# group and education as sibling rows — all with the same state and year. Taking
+# them all would silently overwrite the headline with whichever split came last,
+# so a row counts only when every breakdown dimension reads 'all'.
+def plfs_headline?(row)
+  return false if row['weekly_status'] && row['weekly_status'] != PS_SS
+
+  ['religion', 'socialGroup', 'General_Education'].each do |f|
+    v = row[f]
+    return false if !v.nil? && v.to_s.downcase != 'all'
+  end
+  true
+end
+
+def plfs_annual_years(indicator)
+  f = MoSPI.get('/api/plfs/getFilterByIndicatorId', indicator_code: indicator, frequency_code: 1)
+  years = (f.dig('data', 'year') || []).map { |h| h['year'] }.grep(/\A\d{4}-\d{2}\z/)
+  raise 'no agriculture years listed' if years.empty?
+
+  years.sort_by { |y| y[0, 4].to_i }
+end
+
+def plfs_latest_annual_year(indicator)
+  plfs_annual_years(indicator).last
+end
+
+def plfs_by_state(indicator, year, extra = {})
+  rows = MoSPI.plfs(PLFS_BASE.merge(indicator_code: indicator, year: year,
+                                    state_code: MoSPI::STATE_CODES.join(',')).merge(extra))
+  out = {}
+  rows.each do |r|
+    next unless plfs_headline?(r)
+
+    v = num(r['value'])
+    next unless v
+
+    out[r['state']] = v
+  end
+  out.reject { |k, _| k.to_s =~ /All India/i }
+end
+
+build('urStates', 'Unemployment rate by state', series, log, previous) do
+  year = plfs_latest_annual_year(3)
+  by = plfs_by_state(3, year)
+  raise 'no states' if by.empty?
+
+  pairs = by.sort_by { |_, v| -v }
+  {
+    'labels' => pairs.map { |k, _| MoSPI.short(k) },
+    'series' => [{ 'name' => "Unemployment rate, #{year}", 'data' => pairs.map { |_, v| v } }],
+    'unit' => '%', 'dp' => 1, 'ordinal' => 'rust',
+    'asof' => year,
+    'source' => "MoSPI Periodic Labour Force Survey #{year}, usual status (principal plus subsidiary), persons aged 15 and above, rural and urban together."
+  }
+end
+
+build('lfprStates', 'Labour force participation by state, person and female', series, log, previous) do
+  year = plfs_latest_annual_year(1)
+  person = plfs_by_state(1, year)
+  female = plfs_by_state(1, year, gender_code: 2)
+  names = (person.keys & female.keys).sort_by { |k| -person[k] }
+  raise 'no states' if names.empty?
+
+  {
+    'labels' => names.map { |k| MoSPI.short(k) },
+    'series' => [
+      { 'name' => 'All persons', 'data' => names.map { |k| person[k] } },
+      { 'name' => 'Women', 'data' => names.map { |k| female[k] } }
+    ],
+    'unit' => '%', 'dp' => 1,
+    'asof' => year,
+    'source' => "MoSPI Periodic Labour Force Survey #{year}, labour force participation rate, usual status, aged 15 and above, rural and urban together."
+  }
+end
+
+build('earnStates', 'Regular salaried earnings by state', series, log, previous) do
+  year = plfs_latest_annual_year(6)
+  # Earnings in an agriculture year are published by quarter, not as one annual
+  # figure, so the latest quarter that every state reports is used.
+  f = MoSPI.get('/api/plfs/getFilterByIndicatorId', indicator_code: 6, frequency_code: 1, year: year)
+  quarters = (f.dig('data', 'quarter') || []).map { |h| h['quarter_code'] }.compact
+  raise 'no quarters listed' if quarters.empty?
+
+  best = nil
+  quarters.sort.reverse_each do |q|
+    by = plfs_by_state(6, year, quarter_code: q, age_code: nil, education_code: nil)
+    qname = (f.dig('data', 'quarter') || []).find { |h| h['quarter_code'] == q }&.dig('description')
+    if by.length >= 25
+      best = [by, qname]
+      break
+    end
+  end
+  raise 'no quarter had enough states' unless best
+
+  by, qname = best
+  pairs = by.sort_by { |_, v| -v }
+  {
+    'labels' => pairs.map { |k, _| MoSPI.short(k) },
+    'series' => [{ 'name' => "Average monthly earnings, #{qname}", 'data' => pairs.map { |_, v| v.round } }],
+    'unit' => '₹/month', 'dp' => 0, 'ordinal' => 'teal',
+    'asof' => "#{year}, #{qname}",
+    'source' => "MoSPI Periodic Labour Force Survey #{year}, average wage or salary earnings in the preceding calendar month from regular wage or salaried employment, persons, rural and urban together. Earnings in an agriculture-year round are published quarter by quarter rather than as one annual figure; this is the #{qname} quarter, the most recent that most states report. These are means, not medians, and a mean sits well above the median wherever pay is skewed."
+  }
+end
+
+build('plfsTrend', 'Participation, employment and unemployment, all India', series, log, previous) do
+  rows = {}
+  [[1, 'Labour force participation'], [2, 'Worker population ratio'], [3, 'Unemployment rate']].each do |code, name|
+    # year='all' is documented but returns nothing for these filters, so the
+    # agriculture years are listed from the metadata and asked for by name.
+    want = plfs_annual_years(code).join(',')
+    r = MoSPI.plfs(PLFS_BASE.merge(indicator_code: code, year: want, state_code: MoSPI::ALL_INDIA))
+    by = {}
+    r.each do |x|
+      next unless plfs_headline?(x)
+      next unless x['year'].to_s =~ /\A\d{4}-\d{2}\z/
+
+      v = num(x['value'])
+      by[x['year']] = v if v
+    end
+    rows[name] = by
+  end
+  years = rows.values.map(&:keys).reduce(:&).sort_by { |y| y[0, 4].to_i }
+  raise 'no overlapping years' if years.empty?
+
+  {
+    'labels' => years,
+    'series' => rows.map { |name, by| { 'name' => name, 'data' => years.map { |y| by[y] } } },
+    'unit' => '%', 'dp' => 1,
+    'asof' => years.last,
+    'source' => "MoSPI Periodic Labour Force Survey, annual (agriculture-year) series, usual status, persons aged 15 and above, rural and urban together. Calendar-year rounds from PLFS 2022 are on a changed sampling design and are deliberately left out."
+  }
+end
+
+# ---------------------------------------------------------------------------
+# HCES: consumption and its spread
+# ---------------------------------------------------------------------------
+
+HCES_MPCE = 'Average monthly per capita consumption expenditure (MPCE)'
+HCES_GINI = 'Gini Coefficient for Per Capita Consumption Expenditure'
+
+def hces_by_state(indicator, sector_code)
+  rows = MoSPI.hces(indicator_code: indicator, state_code: (1..37).to_a.join(','),
+                    sector_code: sector_code)
+  years = rows.map { |r| r['year'] }.compact.uniq
+  year = years.max_by { |y| y.to_s[0, 4].to_i }
+  out = {}
+  rows.each do |r|
+    next unless r['year'] == year
+    # Each figure is published twice: with and without an imputed value for
+    # goods received free under social-welfare programmes. The headline MPCE
+    # that MoSPI quotes is the one without imputation, and mixing the two would
+    # make states differ for a reason that is not consumption.
+    next if r['imputation_type'] && r['imputation_type'] != 'Without Imputation'
+
+    v = num(r['value'] || r['current_price'] || r['mpce'])
+    next unless v
+
+    name = r['state'] || r['state_name']
+    out[name] = v
+  end
+  raise "no rows for #{indicator} sector #{sector_code}" if out.empty?
+
+  [out.reject { |k, _| k.to_s =~ /All India/i }, year]
+end
+
+build('mpceStates', 'Monthly per-capita consumption by state', series, log, previous) do
+  rural, year = hces_by_state(HCES_MPCE, 1)
+  urban, = hces_by_state(HCES_MPCE, 2)
+  names = (rural.keys & urban.keys).sort_by { |k| -urban[k] }
+  raise 'no states' if names.empty?
+
+  {
+    'labels' => names.map { |k| MoSPI.short(k) },
+    'series' => [
+      { 'name' => 'Urban', 'data' => names.map { |k| urban[k].round } },
+      { 'name' => 'Rural', 'data' => names.map { |k| rural[k].round } }
+    ],
+    'unit' => '₹/month', 'dp' => 0,
+    'asof' => year,
+    'source' => "MoSPI Household Consumption Expenditure Survey #{year}, average monthly per-capita consumption expenditure, without imputation for items received free through social-welfare programmes."
+  }
+end
+
+build('giniStates', 'Consumption inequality by state', series, log, previous) do
+  rural, year = hces_by_state(HCES_GINI, 1)
+  urban, = hces_by_state(HCES_GINI, 2)
+  names = (rural.keys & urban.keys).sort_by { |k| -urban[k] }
+  raise 'no states' if names.empty?
+
+  {
+    'labels' => names.map { |k| MoSPI.short(k) },
+    'series' => [
+      { 'name' => 'Urban', 'data' => names.map { |k| urban[k] } },
+      { 'name' => 'Rural', 'data' => names.map { |k| rural[k] } }
+    ],
+    'unit' => '', 'dp' => 3,
+    'asof' => year,
+    'source' => "MoSPI Household Consumption Expenditure Survey #{year}, Gini coefficient of per-capita consumption expenditure. Consumption Ginis are far below income Ginis by construction and are not comparable with the wealth figures elsewhere on this dashboard."
+  }
+end
+
+# ---------------------------------------------------------------------------
+
+out = {
+  'fetched' => Time.now.utc.iso8601,
+  'source' => 'MoSPI eSankhyiki open API — https://api.mospi.gov.in',
+  'series' => series,
+  'log' => log
+}
+
+ok = log.count { |l| l['status'] == 'ok' }
+warn "\n#{ok}/#{log.length} series fetched; #{log.count { |l| l['status'] != 'ok' }} fell back or failed."
+
+if DRY
+  puts JSON.pretty_generate(out)
+else
+  File.write(OUT, JSON.pretty_generate(out) + "\n")
+  warn "wrote #{OUT}"
+end
+
+exit(log.any? { |l| l['status'] == 'failed' } ? 1 : 0)

@@ -591,7 +591,7 @@ D.agriShare = {
 };
 
 D.contractShare = {
-  labels: ['1999-2000', '2013-14', 'FY20', 'FY21', 'FY22', 'FY23', 'FY24'],
+  labels: ['1999-00', '2013-14', 'FY20', 'FY21', 'FY22', 'FY23', 'FY24'],
   series: [{ name: 'Contract workers as a share of total workers', data: [20, 34, 38, 39, 40, 41, 42] }],
   unit: '%', dp: 0,
   foot: 'Registered factories. The ratio has risen in every year reported since FY20 and is the highest since the series begins.'
