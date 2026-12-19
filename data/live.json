@@ -1,5 +1,5 @@
 {
-  "fetched": "2026-12-19T16:46:34Z",
+  "fetched": "2026-12-19T16:49:40Z",
   "source": "MoSPI eSankhyiki open API — https://api.mospi.gov.in",
   "series": {
     "investOwner": {
@@ -912,61 +912,61 @@
       "key": "investOwner",
       "what": "GFCF by institutional sector, % of GDP",
       "status": "ok",
-      "seconds": 4.2
+      "seconds": 4.4
     },
     {
       "key": "investLive",
       "what": "Total and private corporate GFCF, % of GDP",
       "status": "ok",
-      "seconds": 4.4
+      "seconds": 4.9
     },
     {
       "key": "savingDemand",
       "what": "Gross saving and private consumption, % of GDP",
       "status": "ok",
-      "seconds": 5.1
+      "seconds": 6.5
     },
     {
       "key": "nsdpStates",
       "what": "Per-capita net state domestic product",
       "status": "ok",
-      "seconds": 5.9
+      "seconds": 6.5
     },
     {
       "key": "urStates",
       "what": "Unemployment rate by state",
       "status": "ok",
-      "seconds": 3.4
+      "seconds": 4.2
     },
     {
       "key": "lfprStates",
       "what": "Labour force participation by state, person and female",
       "status": "ok",
-      "seconds": 5.3
+      "seconds": 4.9
     },
     {
       "key": "earnStates",
       "what": "Regular salaried earnings by state",
       "status": "ok",
-      "seconds": 4.2
+      "seconds": 4.5
     },
     {
       "key": "plfsTrend",
       "what": "Participation, employment and unemployment, all India",
       "status": "ok",
-      "seconds": 9.7
+      "seconds": 9.4
     },
     {
       "key": "mpceStates",
       "what": "Monthly per-capita consumption by state",
       "status": "ok",
-      "seconds": 3.8
+      "seconds": 4.2
     },
     {
       "key": "giniStates",
       "what": "Consumption inequality by state",
       "status": "ok",
-      "seconds": 3.9
+      "seconds": 3.6
     }
   ]
 }
