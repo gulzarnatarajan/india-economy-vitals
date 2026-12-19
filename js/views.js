@@ -278,7 +278,7 @@ const VIEWS = {
     name: 'States',
     eyebrow: 'The same questions, geography by geography',
     h1: 'How different is one India from another?',
-    lede: 'Every exhibit in this view is read straight from MoSPI\'s open API and covers all thirty-six states and union territories. The spread from top to bottom on income per head is roughly tenfold — which is why every national average elsewhere on this dashboard is an average across that spread.',
+    lede: 'The first six exhibits are read straight from MoSPI\'s open API and cover all thirty-six states and union territories; the two cost exhibits at the end are compiled, and say so. The spread from top to bottom on income per head is roughly tenfold — which is why every national average elsewhere on this dashboard is an average across that spread.',
     parts: [
       ['Income', 'What the state produces per person.', ['nsdp-states']],
       ['Spending', 'What a person in it actually spends in a month, and how unevenly.', ['mpce-states', 'gini-states']],
