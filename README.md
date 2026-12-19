@@ -34,13 +34,15 @@ the questions the evidence does not reach. Keep that honest as you add material.
 Ten exhibits read from **MoSPI's eSankhyiki API** (`api.mospi.gov.in`) — an open
 API, no key and no account — and carry a pulsing `LIVE` flag with the date they
 were last read. A GitHub Action re-fetches them every Monday, validates the
-result, and commits `data/live.json` only if a number actually changed.
+result and commits `data/live.json`, saying in the commit subject whether a
+figure actually moved or the week only confirmed the published ones.
 
 ```
 tools/mospi.rb       a stdlib-only client for the API (pagination, retries)
 tools/fetch-live.rb  rebuilds data/live.json
 tools/validate.rb    checks the feed and the wiring; --deep re-queries headlines
 tools/validate-palette.rb   the six colour checks, run rather than eyeballed
+tools/commit-message.rb     writes the refresh commit message
 data/live.json       the committed artefact the page reads
 .github/workflows/refresh-data.yml   the weekly job
 ```

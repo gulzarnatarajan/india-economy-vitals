@@ -43,18 +43,21 @@ jobs:
         # the site keeps the last good data rather than publishing a bad fetch.
         run: ruby tools/validate.rb --deep
 
-      - name: Commit if the source moved
+      - name: Commit the refresh
+        # The file changes on every run, because it records when it was read.
+        # The subject line says whether a figure actually moved, so that a week
+        # with no new release does not read like news.
         run: |
           if git diff --quiet -- data/live.json; then
-            echo "Nothing changed at the source."
+            echo "Nothing to commit."
             exit 0
           fi
-          asof=$(ruby -rjson -e 'd=JSON.parse(File.read("data/live.json"));
-            puts d["series"].map { |k, v| "#{k} #{v["asof"]}" }.join(", ")')
+          ruby tools/commit-message.rb > /tmp/msg
+          cat /tmp/msg
           git config user.name  'india-vitals data bot'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
           git add data/live.json
-          git commit -m "Refresh live data from MoSPI" -m "$asof"
+          git commit -F /tmp/msg
           git push
 
       - name: Say what happened
