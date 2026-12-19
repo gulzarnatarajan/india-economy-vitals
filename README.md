@@ -4,7 +4,7 @@ A dashboard of the constraints on India's growth, in numbers, arranged for four
 kinds of reader. Built as a static site — no framework, no build step, no
 dependencies beyond Chart.js from a CDN. Open `index.html` and it works.
 
-**Live:** _(fill in once GitHub Pages is on — see "Publishing" below)_
+**Live:** <https://gulzarnatarajan.github.io/india-vitals/>
 
 ## What it is
 
