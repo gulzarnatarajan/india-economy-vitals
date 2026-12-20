@@ -220,6 +220,49 @@ if DEEP
   end
 
   begin
+    # Earnings: the three kinds of pay are separate indicators on the same
+    # quarter, so each all-India figure should sit inside its own state range.
+    # This is also the check that would catch a quarter slipping out of step
+    # between the regular-wage and self-employment halves of one exhibit.
+    pay = series['payKindsStates']
+    quarter = pay && pay['asof'].to_s.split(', ')
+    year, qname = quarter
+    codes = { 6 => ['regular wage', pay && pay['series'][0]['data']],
+              7 => ['casual daily wage', series.dig('casualStates', 'series', 0, 'data')],
+              8 => ['self-employment gross', pay && pay['series'][1]['data']] }
+    qcode = MoSPI.get('/api/plfs/getFilterByIndicatorId', indicator_code: 6, frequency_code: 1,
+                      year: year).dig('data', 'quarter')
+                 .find { |h| h['description'] == qname }&.dig('quarter_code')
+    raise "quarter #{qname.inspect} not listed for #{year}" unless qcode
+
+    codes.each do |ind, (name, mine)|
+      rows = MoSPI.plfs(frequency_code: 1, year_type_code: 1, gender_code: 3, sector_code: 3,
+                        indicator_code: ind, year: year, quarter_code: qcode,
+                        state_code: MoSPI::ALL_INDIA)
+      ai = rows.find { |r| r['state'].to_s =~ /All India/i }
+      v = ai && ai['value'].to_f
+      check(v && mine && !mine.empty? && v >= mine.min && v <= mine.max,
+            "all-India #{name} #{v} sits inside the state range #{mine && mine.min}–#{mine && mine.max}", fails)
+    end
+  rescue StandardError => e
+    fails << "earnings re-query failed: #{e.message}"
+    say(false, "earnings re-query failed: #{e.message}")
+  end
+
+  begin
+    # The two halves of the pay exhibit must describe the same states in the
+    # same order, or a reader comparing two dots on one row compares two states.
+    pay = series['payKindsStates']
+    n = pay && pay['labels'].length
+    same = pay && pay['series'].all? { |s| s['data'].length == n }
+    check(n && n > 25 && same,
+          "pay exhibit carries #{n} states and both series are the same length", fails)
+  rescue StandardError => e
+    fails << "pay exhibit shape check failed: #{e.message}"
+    say(false, "pay exhibit shape check failed: #{e.message}")
+  end
+
+  begin
     # Consumption: the all-India figure the fetcher deliberately excludes should
     # sit inside the range of the states it kept.
     rows = MoSPI.hces(indicator_code: 'Average monthly per capita consumption expenditure (MPCE)', sector_code: '2')
@@ -249,7 +292,7 @@ end
 
 puts
 if fails.empty?
-  puts "PASS — #{checks} series checked#{DEEP ? ", six figures confirmed against a second query" : ''}."
+  puts "PASS — #{checks} series checked#{DEEP ? ", ten figures confirmed against a second query" : ''}."
   puts "#{warns.length} note(s): #{warns.join('; ')}" unless warns.empty?
   exit 0
 else

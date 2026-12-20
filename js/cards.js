@@ -793,6 +793,25 @@ C('earn-states', {
   read: 'Read this against the median on the labour exhibits, not as a substitute for it. A mean sits well above the median wherever pay is skewed, and the small states and union territories at the top of this list are small samples of mostly government employment rather than high-wage labour markets.'
 });
 
+C('pay-kinds', {
+  kind: 'chart', form: 'dots', data: 'payKindsStates', live: true, wide: true, height: 'states',
+  title: 'What a salary pays, against what working for yourself grosses',
+  sub: 'Average earnings per worker over about a month: regular wage or salaried employment against gross earnings from self-employment. The self-employment figure is before the cost of inputs and stock. Sorted by the regular wage figure.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('Regular wage or salary', 'Self-employment, gross'),
+  source: 'MoSPI Periodic Labour Force Survey, via the eSankhyiki open API.',
+  read: 'A salary is ahead of self-employment in all but a handful of states, and this understates it: the self-employment dot is gross, before whatever the enterprise has to buy to trade. The gap is widest in the hill states of the Himalaya and the north-east — Ladakh, Nagaland, Arunachal Pradesh, Manipur, Himachal Pradesh, Sikkim — where the salaried tier is largely government and there is little else to be self-employed in. It closes or inverts in only four places: Goa, Chandigarh, Delhi and Punjab. Set this against the exhibit above it: the kind of work that pays better is the kind most states have least of.'
+});
+
+C('casual-wage', {
+  kind: 'chart', form: 'hbar', data: 'casualStates', live: true, wide: true, height: 'states',
+  title: 'What a day of casual labour pays',
+  sub: 'Average wage earnings per day from casual labour work, excluding public works. A daily rate, not a monthly one: it says nothing about how many days were found.',
+  flags: ['PUBLISHED'],
+  source: 'MoSPI Periodic Labour Force Survey, via the eSankhyiki open API.',
+  read: 'Nearly threefold between top and bottom, and the order is not the order of state income. Kerala pays a casual labourer more than twice what Chhattisgarh, Odisha or Madhya Pradesh pay, which is the long consequence of out-migration and a tight rural labour market rather than of faster growth. Because public works are excluded, this is the market rate — the rate the guarantee scheme is meant to set a floor under, not the scheme\'s own.'
+});
+
 C('mpce-states', {
   kind: 'chart', form: 'dots', data: 'mpceStates', live: true, wide: true, height: 'states',
   title: 'What a person actually spends in a month',

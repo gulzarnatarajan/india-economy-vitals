@@ -105,7 +105,7 @@ frozen copy.
 4. **Commit `data/live.json` with the change.** The weekly Action rewrites it,
    but the file has to exist for the first render.
 
-Three traps, all of which have already produced a wrong number here:
+Five traps, all of which have already produced a wrong number here:
 
 - **National Accounts publish an economy-wide row *and* one row per
   institutional sector.** Take the total, or gross saving reads 1.4% of GDP.
@@ -120,6 +120,14 @@ Three traps, all of which have already produced a wrong number here:
   the all-industry row. Keep only the row whose `industry` is null. Its three
   status categories must sum to 100 in every state; `validate.rb` checks that,
   because a sum that is not 100 means a breakdown row crept in.
+- **PLFS indicators 6, 7 and 8 (the three kinds of earnings) speak a third
+  dialect:** inside an agriculture year they are published quarter by quarter
+  rather than as one annual figure, and they take no age or education filter.
+  The quarter codes ascend with the calendar inside the year (2 Jul-Sep,
+  3 Oct-Dec, 4 Jan-Mar, 5 Apr-Jun), so the *highest* code is the most recent
+  quarter. Use `plfs_latest_earnings_quarter`, and when two of them go on one
+  chart, pin the second to the quarter code the first returned — otherwise one
+  series can quietly slip a quarter ahead of the other.
 
 ---
 

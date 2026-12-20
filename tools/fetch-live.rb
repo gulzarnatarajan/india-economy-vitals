@@ -321,26 +321,39 @@ build('lfprStates', 'Labour force participation by state, person and female', se
   }
 end
 
+# Indicators 6, 7 and 8 — the three earnings indicators — speak a different
+# dialect from the rate indicators. They are published quarter by quarter inside
+# an agriculture year rather than as one annual figure, and they take no age or
+# education filter. The quarter codes ascend with the calendar inside the year
+# (2 Jul-Sep, 3 Oct-Dec, 4 Jan-Mar, 5 Apr-Jun), so the highest code that reports
+# enough states is the most recent quarter, not the first.
+def plfs_quarters(indicator, year)
+  f = MoSPI.get('/api/plfs/getFilterByIndicatorId', indicator_code: indicator,
+                                                    frequency_code: 1, year: year)
+  list = (f.dig('data', 'quarter') || []).map { |h| [h['quarter_code'], h['description']] }
+  list.reject { |code, _| code.nil? }.sort_by { |code, _| -code }
+end
+
+def plfs_earnings_by_state(indicator, year, quarter)
+  plfs_by_state(indicator, year, quarter_code: quarter, age_code: nil, education_code: nil)
+end
+
+# Returns the most recent quarter of the year that most states report, as
+# [figures by state, quarter code, quarter name].
+def plfs_latest_earnings_quarter(indicator, year, floor = 25)
+  quarters = plfs_quarters(indicator, year)
+  raise "no quarters listed for indicator #{indicator}" if quarters.empty?
+
+  quarters.each do |code, name|
+    by = plfs_earnings_by_state(indicator, year, code)
+    return [by, code, name] if by.length >= floor
+  end
+  raise "no quarter of #{year} reported #{floor} states for indicator #{indicator}"
+end
+
 build('earnStates', 'Regular salaried earnings by state', series, log, previous) do
   year = plfs_latest_annual_year(6)
-  # Earnings in an agriculture year are published by quarter, not as one annual
-  # figure, so the latest quarter that every state reports is used.
-  f = MoSPI.get('/api/plfs/getFilterByIndicatorId', indicator_code: 6, frequency_code: 1, year: year)
-  quarters = (f.dig('data', 'quarter') || []).map { |h| h['quarter_code'] }.compact
-  raise 'no quarters listed' if quarters.empty?
-
-  best = nil
-  quarters.sort.reverse_each do |q|
-    by = plfs_by_state(6, year, quarter_code: q, age_code: nil, education_code: nil)
-    qname = (f.dig('data', 'quarter') || []).find { |h| h['quarter_code'] == q }&.dig('description')
-    if by.length >= 25
-      best = [by, qname]
-      break
-    end
-  end
-  raise 'no quarter had enough states' unless best
-
-  by, qname = best
+  by, _code, qname = plfs_latest_earnings_quarter(6, year)
   pairs = by.sort_by { |_, v| -v }
   {
     'labels' => pairs.map { |k, _| MoSPI.short(k) },
@@ -348,6 +361,44 @@ build('earnStates', 'Regular salaried earnings by state', series, log, previous)
     'unit' => '₹/month', 'dp' => 0, 'ordinal' => 'teal',
     'asof' => "#{year}, #{qname}",
     'source' => "MoSPI Periodic Labour Force Survey #{year}, average wage or salary earnings in the preceding calendar month from regular wage or salaried employment, persons, rural and urban together. Earnings in an agriculture-year round are published quarter by quarter rather than as one annual figure; this is the #{qname} quarter, the most recent that most states report. These are means, not medians, and a mean sits well above the median wherever pay is skewed."
+  }
+end
+
+build('casualStates', 'Casual labour daily wage by state', series, log, previous) do
+  year = plfs_latest_annual_year(7)
+  by, _code, qname = plfs_latest_earnings_quarter(7, year)
+  pairs = by.sort_by { |_, v| -v }
+  {
+    'labels' => pairs.map { |k, _| MoSPI.short(k) },
+    'series' => [{ 'name' => "Average daily wage, #{qname}", 'data' => pairs.map { |_, v| v.round } }],
+    'unit' => '₹/day', 'dp' => 0, 'ordinal' => 'teal',
+    'asof' => "#{year}, #{qname}",
+    'source' => "MoSPI Periodic Labour Force Survey #{year}, average wage earnings per day from casual labour work other than public works, persons, rural and urban together, #{qname} quarter. Public works are excluded, so this is the market rate for casual labour rather than the guaranteed-employment rate. It is a daily wage and cannot be turned into a monthly figure without knowing how many days were worked, which the survey does not publish by state."
+  }
+end
+
+# Regular wage earnings and self-employment earnings are published on the same
+# quarters and on the same basis — rupees per worker over about a month — so the
+# two go on one axis. The self-employment figure is GROSS, before the cost of
+# whatever the enterprise buys to trade, which is the one asymmetry between them.
+build('payKindsStates', 'Pay by kind of work, by state', series, log, previous) do
+  year = plfs_latest_annual_year(6)
+  wage, code, qname = plfs_latest_earnings_quarter(6, year)
+  own = plfs_earnings_by_state(8, year, code)
+  raise "self-employment earnings missing for #{year} #{qname}" if own.empty?
+
+  names = (wage.keys & own.keys).sort_by { |k| -wage[k] }
+  raise 'no state reports both' if names.empty?
+
+  {
+    'labels' => names.map { |k| MoSPI.short(k) },
+    'series' => [
+      { 'name' => 'Regular wage or salary', 'data' => names.map { |k| wage[k].round } },
+      { 'name' => 'Self-employment, gross', 'data' => names.map { |k| own[k].round } }
+    ],
+    'unit' => '₹/month', 'dp' => 0,
+    'asof' => "#{year}, #{qname}",
+    'source' => "MoSPI Periodic Labour Force Survey #{year}, #{qname} quarter: average wage or salary earnings in the preceding calendar month from regular wage or salaried employment, against average gross earnings in the last thirty days from self-employment, persons, rural and urban together. Both are means per worker over about a month, which is why they share an axis. The self-employment figure is gross of the cost of inputs and stock, so the true gap in what the two kinds of work leave in hand is wider than it looks here. Sorted by the regular wage figure."
   }
 end
 

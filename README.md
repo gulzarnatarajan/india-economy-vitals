@@ -31,7 +31,7 @@ the questions the evidence does not reach. Keep that honest as you add material.
 
 ## Live data
 
-Twelve exhibits read from **MoSPI's eSankhyiki API** (`api.mospi.gov.in`) — an open
+Fourteen exhibits read from **MoSPI's eSankhyiki API** (`api.mospi.gov.in`) — an open
 API, no key and no account — and carry a pulsing `LIVE` flag with the date they
 were last read. A GitHub Action re-fetches them every Monday, validates the
 result and commits `data/live.json`, saying in the commit subject whether a

@@ -144,7 +144,13 @@ const gy = (unit, extra = {}) => Object.assign({
 /* Category labels wrap rather than collide or rotate. An explicit '|' in the
    label is an author-chosen break and is always honoured; anything still too
    long for its slot is folded at spaces. Rotated labels are harder to read and
-   steal vertical space from the plot, so we never rotate. */
+   steal vertical space from the plot, so we never rotate.
+
+   A word with nowhere to fold — "Government", "Semiconductors" — can still run
+   off a narrow axis on a phone. Breaking it on the character was tried and is
+   worse: four lines of "Governme / nt funds" collide with the rows above and
+   below. Where that happens the cure is a '|' in the label itself, or a wider
+   axis, not a cleverer wrapper. */
 function wrapLabel(text, maxChars) {
   const out = [];
   String(text).split('|').forEach(part => {
@@ -164,10 +170,36 @@ function wrapLabel(text, maxChars) {
 /* A category label on a horizontal axis gets only the width that axis is
    allowed — about a third of the chart, which on a phone is 100px. A fixed
    wrap point therefore reads fine on a laptop and arrives clipped to
-   "imachal Pradesh" on a handset, so the wrap follows the layout instead. */
+   "imachal Pradesh" on a handset, so the wrap follows the layout instead.
+
+   The pixels-per-character have to be measured, not assumed: the tick font
+   is not the same on every chart (a dot plot runs half a point larger than a
+   bar), and a constant tuned on the bars clipped the "A" off "Arunachal
+   Pradesh" on the dot plots. IBM Plex Mono is monospaced, so one advance
+   width converts pixels to characters exactly. The measurement is cached per
+   scale against the font it was taken with, so a resize that changes the
+   font size retakes it. */
+function advanceWidth(scale) {
+  const ctx = scale.ctx;
+  if (!ctx) return 6.9;
+  let font;
+  try { font = scale._resolveTickFontOptions(0).string; } catch (e) { font = null; }
+  if (!font) return 6.9;
+  if (scale.$advFont === font && scale.$adv) return scale.$adv;
+  const prev = ctx.font;
+  ctx.font = font;
+  const w = ctx.measureText('M').width || 6.9;
+  ctx.font = prev;
+  scale.$advFont = font;
+  scale.$adv = w;
+  return w;
+}
+
 function fitLabel(scale, text) {
-  const room = Math.max(56, (scale.maxWidth || scale.width || 160) - 10);
-  return wrapLabel(text, Math.max(8, Math.min(24, Math.floor(room / 6.9))));
+  /* 16px, not 10: the axis keeps its own tick padding inside this width, and
+     the last few pixels are where a clipped glyph goes. */
+  const room = Math.max(56, (scale.maxWidth || scale.width || 160) - 16);
+  return wrapLabel(text, Math.max(8, Math.min(24, Math.floor(room / advanceWidth(scale)))));
 }
 
 const catAxis = (extra = {}) => Object.assign({
