@@ -141,26 +141,52 @@ const gy = (unit, extra = {}) => Object.assign({
   ticks: { padding: 8, color: CO['ink-3'], callback: axisFmt(unit) }
 }, extra);
 
-/* Category labels wrap rather than collide or rotate. An explicit '|' in the
-   label is an author-chosen break and is always honoured; anything still too
-   long for its slot is folded at spaces. Rotated labels are harder to read and
-   steal vertical space from the plot, so we never rotate.
+/* Category labels wrap rather than collide or rotate. Rotated labels are
+   harder to read and steal vertical space from the plot, so we never rotate.
 
-   A word with nowhere to fold — "Government", "Semiconductors" — can still run
-   off a narrow axis on a phone. Breaking it on the character was tried and is
-   worse: four lines of "Governme / nt funds" collide with the rows above and
-   below. Where that happens the cure is a '|' in the label itself, or a wider
-   axis, not a cleverer wrapper. */
+   There are two kinds of break. A '|' is an author's hard break and is always
+   honoured, whatever the width: it separates a name from its gloss, and the
+   two should never run together. Everything else is folded only when it has
+   to be — at spaces first, then inside a word at a hyphen it already has
+   ("Self-employment", "business-formation") or at a soft hyphen the author
+   put there (U+00AD, invisible until it is used, as in "Semi\u00ADconductors").
+   Breaking a word anywhere else was tried and reverted: the extra lines
+   collide with the rows above and below, which is worse than the overflow. */
+const SOFT = '\u00AD';
+
+function foldWord(word, maxChars) {
+  const plain = word.split(SOFT).join('');
+  if (plain.length <= maxChars) return [plain];
+  // the last break point that still leaves a line within the budget
+  const out = [];
+  let rest = word;
+  for (;;) {
+    const plainRest = rest.split(SOFT).join('');
+    if (plainRest.length <= maxChars) { out.push(plainRest); return out; }
+    let cut = -1;
+    for (let i = 0; i < rest.length; i++) {
+      const before = rest.slice(0, i + 1);
+      const shown = before.split(SOFT).join('').length + (rest[i] === SOFT ? 1 : 0);
+      if (shown > maxChars) break;
+      if (rest[i] === '-' || rest[i] === SOFT) cut = i;
+    }
+    if (cut < 0) { out.push(plainRest); return out; }   // nowhere safe to fold
+    out.push(rest.slice(0, cut).split(SOFT).join('') + '-');
+    rest = rest.slice(cut + 1);
+  }
+}
+
 function wrapLabel(text, maxChars) {
   const out = [];
   String(text).split('|').forEach(part => {
     part = part.trim();
-    if (part.length <= maxChars) { out.push(part); return; }
     let line = '';
     part.split(' ').forEach(word => {
-      if (!line) line = word;
-      else if ((line + ' ' + word).length <= maxChars) line += ' ' + word;
-      else { out.push(line); line = word; }
+      foldWord(word, maxChars).forEach((w, i) => {
+        if (!line) line = w;
+        else if (i === 0 && (line + ' ' + w).length <= maxChars) line += ' ' + w;
+        else { out.push(line); line = w; }
+      });
     });
     if (line) out.push(line);
   });
@@ -225,18 +251,41 @@ function refLine(d, n) {
 }
 
 /* ---------- value labels on bars (selective, never every point) ---------- */
-const valueLabels = (unit, dp, horizontal) => ({
+const valueLabels = (unit, dp, horizontal, shortUnit) => ({
   id: 'valueLabels',
   afterDatasetsDraw(c) {
     const ctx = c.ctx;
+    ctx.save();
+    ctx.font = "600 11px 'IBM Plex Mono', monospace";
+
+    /* A long unit — "₹126 thousand crore" — does not fit beside a bar on a
+       phone. Rather than let it run off the canvas, or reserve so much room for
+       it that the category names lose theirs, the labels fall back to a short
+       unit and then to the bare number. The choice is made once for the whole
+       chart, not bar by bar: a column reading "₹126k cr" above "₹24.3 thousand
+       crore" looks like a bug rather than a decision. The unit is still spelled
+       out in the card's sub-line, the tooltip and the table. */
+    let form = unit;
+    if (horizontal) {
+      const fits = (u) => c.data.datasets.every((ds, di) => {
+        if (ds.type === 'line' || ds._noLabel) return true;
+        return c.getDatasetMeta(di).data.every((bar, i) => {
+          const v = ds.data[i];
+          if (v === null || v === undefined) return true;
+          const x = (v < 0 ? (bar.base ?? bar.x) : bar.x) + 7;
+          return x + ctx.measureText(fmt(v, u, dp)).width <= c.width - 2;
+        });
+      });
+      if (!fits(form)) form = shortUnit || '';
+      if (!fits(form)) form = '';
+    }
+
     c.data.datasets.forEach((ds, di) => {
       if (ds.type === 'line' || ds._noLabel) return;
       c.getDatasetMeta(di).data.forEach((bar, i) => {
         const v = ds.data[i]; if (v === null || v === undefined) return;
-        ctx.save();
-        ctx.font = "600 11px 'IBM Plex Mono', monospace";
         ctx.fillStyle = CO['ink-2'];           // text ink, never the series colour
-        const txt = fmt(v, unit, dp);
+        const txt = fmt(v, horizontal ? form : unit, dp);
         if (horizontal) {
           // a negative bar's label goes to the RIGHT of the zero line, into clear
           // space — to its left sit the category labels, which it would collide with
@@ -248,9 +297,9 @@ const valueLabels = (unit, dp, horizontal) => ({
           ctx.textBaseline = v < 0 ? 'top' : 'bottom';
           ctx.fillText(txt, bar.x, bar.y + (v < 0 ? 6 : -6));
         }
-        ctx.restore();
       });
     });
+    ctx.restore();
   }
 });
 
@@ -359,11 +408,19 @@ CH.hbar = (d) => {
     data: { labels: d.labels, datasets: ds },
     options: {
       indexAxis: 'y',
-      // reserve room for the longest value label rather than a fixed guess,
-      // or a long unit like "127.7 million" gets clipped at the card edge
       layout: {
         padding: {
-          right: Math.max(54, Math.max(...vals.map(v => fmt(v, d.unit, d.dp).length)) * 7 + 12),
+          /* Reserve room for the longest value label rather than a fixed guess,
+             or a long unit like "127.7 million" gets clipped at the card edge —
+             but never more than a third of the canvas. On a phone the full
+             reservation for "₹126 thousand crore" is half the width, which
+             leaves the category axis too narrow for its own names; past the cap
+             the label shortens instead (see valueLabels). */
+          right: (ctx) => {
+            const want = Math.max(54, Math.max(...vals.map(v => fmt(v, d.unit, d.dp).length)) * 7 + 12);
+            const w = ctx.chart && ctx.chart.width;
+            return w ? Math.min(want, Math.round(w * 0.34)) : want;
+          },
           left: neg ? 40 : 0
         }
       },
@@ -379,7 +436,7 @@ CH.hbar = (d) => {
       },
       plugins: { tooltip: tip(d, c => fmt(c.raw, d.unit, d.dp)) }
     },
-    plugins: [valueLabels(d.unit, d.dp, true)]
+    plugins: [valueLabels(d.unit, d.dp, true, d.shortUnit)]
   };
 };
 

@@ -224,7 +224,7 @@ D.sectorExports = {
 };
 
 D.disability = {
-  labels: ['Semiconductors|vs ASEAN', 'Electronics|vs China / Vietnam',
+  labels: ['Semi­conductors|vs ASEAN', 'Electronics|vs China / Vietnam',
     'Apparel|vs Bangladesh / Vietnam', 'Footwear|vs Vietnam / Indonesia'],
   ranges: [[8, 9], [10, 20], [10, 15], [15, 20]],
   unit: '%', dp: 0
@@ -665,7 +665,7 @@ D.privateSources = {
   labels: ['Individuals, HNIs and family offices', 'Government funds of funds',
     'Corporates and others', 'Insurers', 'EPFO and NPS'],
   series: [{ name: 'Domestic private risk capital, FY26', data: [126, 24.3, 29.7, 1.0, 0] }],
-  ordinal: 'rust', unit: '₹ thousand crore', dp: 1
+  ordinal: 'rust', unit: '₹ thousand crore', shortUnit: '₹k cr', dp: 1
 };
 
 D.whoControls = {

@@ -476,7 +476,7 @@ C('supply', {
 });
 
 C('channels', {
-  kind: 'chart', form: 'hbar', data: 'channels', height: 'tall', wide: true,
+  kind: 'chart', form: 'hbar', data: 'channels', height: 'xxtall', wide: true,
   title: 'Decade additions by identifiable channel',
   sub: 'Only the channels for which a decade change is published. Channels overlap and must not be added.',
   flags: ['DERIVED', 'INDUSTRY'],
