@@ -37,7 +37,7 @@ C('pyramid', {
 });
 
 C('markers', {
-  kind: 'chart', form: 'hbar', data: 'markers', height: 'xtall', wide: true,
+  kind: 'chart', form: 'hbar', data: 'markers', height: 'xtall', phone: 'xxtall', wide: true,
   title: 'The "Rule of 30" in independent markers',
   sub: 'Penetration as a share of population, or of households where indicated. Sorted from the deepest constraint upward.',
   flags: ['PUBLISHED'],
@@ -100,7 +100,7 @@ C('price-tiers', {
 });
 
 C('price-filter', {
-  kind: 'chart', form: 'hbar', data: 'priceFilter', wide: true,
+  kind: 'chart', form: 'hbar', data: 'priceFilter', wide: true, phone: 'xtall',
   title: 'Tightening the definition collapses 715 million onto 140 million',
   sub: 'Population count as the definition of "middle income" is tightened, using PRICE\'s own tier data.',
   flags: ['DERIVED'],
@@ -432,7 +432,7 @@ C('thresholds', {
 });
 
 C('pay-ladder', {
-  kind: 'chart', form: 'hbar', data: 'payLadder', wide: true, height: 'xtall',
+  kind: 'chart', form: 'hbar', data: 'payLadder', wide: true, height: 'xtall', phone: 'xxxtall',
   title: 'The three-speed pay ladder',
   sub: 'Nominal pay growth, most recent year, by measurement basis.',
   flags: ['INDUSTRY', 'PUBLISHED'],
@@ -476,7 +476,7 @@ C('supply', {
 });
 
 C('channels', {
-  kind: 'chart', form: 'hbar', data: 'channels', height: 'xxtall', wide: true,
+  kind: 'chart', form: 'hbar', data: 'channels', height: 'tall', phone: 'xxtall', wide: true,
   title: 'Decade additions by identifiable channel',
   sub: 'Only the channels for which a decade change is published. Channels overlap and must not be added.',
   flags: ['DERIVED', 'INDUSTRY'],
@@ -494,7 +494,7 @@ C('lqi-vs-pay', {
 });
 
 C('lqi-groups', {
-  kind: 'chart', form: 'hbar', data: 'lqiGroups', height: 'tall',
+  kind: 'chart', form: 'hbar', data: 'lqiGroups', height: 'tall', phone: 'xxtall',
   title: 'Labour quality by group, where it is published',
   sub: 'A 0–100 index of contractual security, social protection and paid leave. Earnings are deliberately excluded.',
   flags: ['DERIVED'],
@@ -592,7 +592,7 @@ C('gig', {
 /* ====================================================== 06 RISK CAPITAL */
 
 C('savings-funnel', {
-  kind: 'chart', form: 'hbar', data: 'savingsFunnel', wide: true,
+  kind: 'chart', form: 'hbar', data: 'savingsFunnel', wide: true, phone: 'xtall',
   title: 'The savings funnel: from gross savings to risk capital',
   sub: 'India does not lack savings. At each stage of the funnel it loses more than its peers.',
   flags: ['ESTIMATED'],
@@ -621,7 +621,7 @@ C('risk-capital-gdp', {
 });
 
 C('private-sources', {
-  kind: 'chart', form: 'hbar', data: 'privateSources', wide: true,
+  kind: 'chart', form: 'hbar', data: 'privateSources', wide: true, phone: 'tall',
   title: 'The private-capital gap: individuals, not institutions',
   sub: 'Where India\'s ₹1.8 lakh crore of domestic private risk capital comes from.',
   flags: ['DERIVED'],

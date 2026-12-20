@@ -142,7 +142,11 @@ function renderTable(def) {
 
 function renderChart(def, id) {
   const d = D[def.data];
-  const plot = H('div', 'plot' + (def.height ? ' ' + def.height : ''));
+  /* `height` sizes the plot everywhere; `phone` overrides it below 560px,
+     for the charts whose labels fold to three or more lines on a narrow
+     axis and need the rows to be taller there than on a desktop. */
+  const plot = H('div', 'plot' + (def.height ? ' ' + def.height : '') +
+                           (def.phone ? ' ph-' + def.phone : ''));
   const cv = H('canvas');
   cv.setAttribute('role', 'img');
   cv.setAttribute('aria-label', def.title + '. ' + (def.sub || '') + ' The same data is available as a table below.');

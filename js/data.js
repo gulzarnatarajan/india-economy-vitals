@@ -536,9 +536,9 @@ D.lqiVsPay = {
 /* Only the published LQI scores. MoSPI never crosses conditions of employment
    with occupation or industry, so scores for other groups are not available. */
 D.lqiGroups = {
-  labels: ['Clerical support|workers', 'Technicians and|assoc. professionals', 'Professionals',
+  labels: ['Clerical support|workers', 'Tech­nicians and|assoc. pro­fessionals', 'Pro­fessionals',
     'Plant and machine|operators', 'Managers', 'Service and|sales workers',
-    'Craft and|related trades', 'Elementary|occupations', 'Skilled agricultural,|forestry, fishery'],
+    'Craft and|related trades', 'Elementary|occu­pations', 'Skilled agri­cultural,|forestry, fishery'],
   series: [{ name: 'Labour Quality Index, 2025', data: [45.52, 37.47, 35.09, 23.13, 21.17, 16.57, 11.23, 10.27, 0.55] }],
   ordinal: 'teal', unit: '0–100', dp: 2,
   foot: 'The index combines written contract, social security and paid leave. Clerical work scores highest not because it pays most, but because it is the most likely to come with all three.'

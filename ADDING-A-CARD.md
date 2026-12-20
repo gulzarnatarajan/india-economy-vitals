@@ -160,15 +160,34 @@ Extras any chart form accepts:
   itself.
 
 **Long category labels** wrap by themselves — the axis folds them at spaces to
-fit the slot, and never rotates them. To choose the break yourself, put a `|`
-where you want it: `'China|eff. large'`. If a chart still looks cramped, give the
-card `wide: true` rather than shortening the label into something vague.
+fit the slot, and never rotates them. There are two kinds of break you can add.
+
+A `|` is a hard break, honoured at every width: `'China|eff. large'`. Use it to
+separate a name from its gloss, where the two should never run together.
+
+A **soft hyphen** (U+00AD, written `\u00AD` in the source) is an optional one,
+invisible until the word has to fold. Use it for a long single word that has
+nowhere else to break — `'Semi\u00ADconductors'`, `'Pro\u00ADfessionals'` — which
+on a narrow axis would otherwise arrive as "onductors". A word that already has
+a hyphen ("Self-employment") needs nothing: the wrapper folds there by itself.
+Do not use a `|` for this, or the word splits on a desktop too, where it fits.
+
+If a chart still looks cramped, give the card `wide: true`, and if its names
+fold to several lines on a phone, give it `phone:` as well. Shortening a label
+into something vague is the last resort, not the first.
 
 Card-level extras: `wide: true` spans both columns; `height: 'tall'` (400px),
 `'xtall'` (520px) or `'states'` (840px, sized for a ranking of all 36 states and
 union territories) for a chart with many rows; `legend: L.cat('A', 'B')` for the
 colour key — omit it for a single series; `live: true` to read the series from
 `data/live.json` and wear the `LIVE` flag.
+
+`phone: 'tall' | 'xtall' | 'xxtall' | 'xxxtall'` overrides `height` below 560px
+and nowhere else. Reach for it when the category names fold to three or more
+lines on a narrow axis: a row has to be at least as tall as the lines in it, or
+one row's name sits on the next. The steps are 380 / 500 / 680 / 960px, and they
+look extravagant on a desktop — which is exactly why they are phone-only.
+Vertical space is the cheap thing on a phone, because you scroll.
 
 Hover is already handled. Every chart reads at the hovered position — all series
 at once, with a crosshair on line charts — and reference lines are kept out of

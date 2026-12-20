@@ -123,20 +123,21 @@ h1{font-family:var(--display); font-weight:600; font-size:clamp(28px,4.6vw,44px)
 .plot{position:relative; height:290px; margin-bottom:10px}
 .plot.tall{height:400px}
 .plot.xtall{height:520px}
-/* No taller than `tall` on a desktop, where the names fit on one line; the
-   phone rule below is the whole point of the class. */
-.plot.xxtall{height:400px}
 /* A ranking of all 36 states and union territories needs about 23px a row
    before the names start to collide; nothing shorter is readable. */
 .plot.states{height:840px}
-@media (max-width:560px){ .plot{height:300px} .plot.tall{height:340px} .plot.xtall{height:430px}
-  /* A label that has to fold needs the row to be as tall as its lines. On a
-     phone the axis is narrow, so a ten-row chart whose names run to three
-     lines needs about 46px a row or the names of one row sit on the next. */
-  .plot.xxtall{height:560px}
-  /* taller, not shorter, on a phone: the axis is narrow there, so the longer
-     state names wrap to two lines and each row needs the room for both */
-  .plot.states{height:1120px} }
+
+/* Below 560px the axis is narrow, so long names fold to several lines and a
+   row has to be as tall as the lines in it, or one row's name sits on the
+   next. Vertical space is the cheap thing on a phone — you scroll. A card
+   that needs more room there than on a desktop sets `phone`, and these
+   ph- steps override its `height` here and nowhere else. */
+@media (max-width:560px){
+  .plot{height:300px} .plot.tall{height:340px} .plot.xtall{height:430px}
+  .plot.states{height:1120px}
+  .plot.ph-tall{height:380px} .plot.ph-xtall{height:500px}
+  .plot.ph-xxtall{height:680px} .plot.ph-xxxtall{height:960px}
+}
 
 .src{margin:0; font-size:12.5px; line-height:1.45; color:var(--ink-3); border-top:1px solid var(--line);
   padding-top:9px}
