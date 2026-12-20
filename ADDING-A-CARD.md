@@ -249,9 +249,13 @@ Then, at <http://127.0.0.1:8777/index.html>:
    and no reference line in it.
 4. Open the browser console (⌥⌘I). A card that silently fails to draw usually
    logs there.
-5. Narrow the window to phone width. Two columns become one; wide tables should
-   scroll sideways inside their own box, not stretch the page; long category
-   labels wrap to two lines rather than being clipped.
+5. Narrow the window to phone width — and check 320px as well as 375px, because
+   they behave differently. Two columns become one; wide tables should scroll
+   sideways inside their own box, not stretch the page; long category labels
+   should wrap rather than be clipped, and no row's name should touch the row
+   below it. Below 360px the tick type drops to 9.5pt, which is what lets
+   "Chhattisgarh" fit in the 85px the axis gets there; if your card still does
+   not fit, it needs `phone:`, a soft hyphen, or both.
 
 If you touched a live series or the palette, run the scripts too — they catch
 what looking cannot:

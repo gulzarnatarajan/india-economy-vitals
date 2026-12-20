@@ -138,6 +138,12 @@ h1{font-family:var(--display); font-weight:600; font-size:clamp(28px,4.6vw,44px)
   .plot.ph-tall{height:380px} .plot.ph-xtall{height:500px}
   .plot.ph-xxtall{height:680px} .plot.ph-xxxtall{height:960px}
 }
+/* Narrower still. The tick type drops a point and a half there (see tickFont
+   in charts.js), which is what lets the state names fit at all, but "DNH &
+   Daman & Diu" still takes three lines and 36 rows of three need more room. */
+@media (max-width:359px){
+  .plot.states{height:1290px}
+}
 
 .src{margin:0; font-size:12.5px; line-height:1.45; color:var(--ink-3); border-top:1px solid var(--line);
   padding-top:9px}

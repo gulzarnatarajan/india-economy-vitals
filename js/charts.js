@@ -228,10 +228,22 @@ function fitLabel(scale, text) {
   return wrapLabel(text, Math.max(8, Math.min(24, Math.floor(room / advanceWidth(scale)))));
 }
 
+/* Below 360px the plot canvas is about 240px wide, and Chart.js gives a
+   vertical axis at most half of what is left once the value labels have their
+   room — about 85px. At 11px that is twelve characters, one short of
+   "Chhattisgarh", and the axis cannot be widened because the bars would have
+   nowhere to go. So on a screen that narrow the tick type loses a point and a
+   half, which buys two characters and a shorter line. Nothing above 360px
+   changes. Chart.js re-reads a scriptable font on every update, so this
+   follows a rotation without a reload, and fitLabel measures whatever it
+   resolves to rather than assuming. */
+const NARROW = 360;
+const tickFont = (size) => () => ({ size: window.innerWidth < NARROW ? size - 1.5 : size });
+
 const catAxis = (extra = {}) => Object.assign({
   grid: { display: false }, border: { color: CO.line },
   ticks: {
-    padding: 6, color: CO.ink, autoSkip: false, maxRotation: 0,
+    padding: 6, color: CO.ink, autoSkip: false, maxRotation: 0, font: tickFont(12),
     callback: function (v) {
       const n = Math.max(1, this.chart.data.labels.length);
       // roughly how many 6.6px mono characters fit in one category slot
@@ -432,7 +444,7 @@ CH.hbar = (d) => {
             ? { display: true, color: (c) => c.tick.value === 0 ? CO['ink-3'] : 'transparent', drawTicks: false }
             : { display: false }
         },
-        y: catAxis({ ticks: { color: CO.ink, autoSkip: false, padding: 6, font: { size: 11 }, callback: function (v) { return fitLabel(this, this.getLabelForValue(v)); } } })
+        y: catAxis({ ticks: { color: CO.ink, autoSkip: false, padding: 6, font: tickFont(11), callback: function (v) { return fitLabel(this, this.getLabelForValue(v)); } } })
       },
       plugins: { tooltip: tip(d, c => fmt(c.raw, d.unit, d.dp)) }
     },
@@ -491,7 +503,7 @@ CH.dots = (d) => {
   };
   const scales = {
     x: val,
-    y: catAxis({ offset: true, ticks: { color: CO.ink, autoSkip: false, padding: 8, font: { size: 12 }, callback: function (v) { return fitLabel(this, this.getLabelForValue(v)); } } })
+    y: catAxis({ offset: true, ticks: { color: CO.ink, autoSkip: false, padding: 8, font: tickFont(12), callback: function (v) { return fitLabel(this, this.getLabelForValue(v)); } } })
   };
   // A ranking of every state runs well past a screen, and a scale that sits
   // only at the foot of it cannot be read from the top. Repeat it above — with
@@ -534,7 +546,7 @@ CH.stack = (d, o = {}) => {
     barThickness: thickness,
     barPercentage: many ? 0.78 : undefined, categoryPercentage: many ? 0.86 : undefined
   }));
-  const cat = catAxis({ stacked: true, ticks: { color: CO.ink, autoSkip: false, padding: 8, font: { size: 12 }, callback: function (v) { return fitLabel(this, this.getLabelForValue(v)); } } });
+  const cat = catAxis({ stacked: true, ticks: { color: CO.ink, autoSkip: false, padding: 8, font: tickFont(12), callback: function (v) { return fitLabel(this, this.getLabelForValue(v)); } } });
   const val = { stacked: true, max: 100, grid: { color: CO.grid, drawTicks: false }, border: { display: false }, ticks: { padding: 6, color: CO['ink-3'], callback: axisFmt(d.unit) } };
   return {
     type: 'bar',
@@ -605,10 +617,20 @@ CH.range = (d, o = {}) => {
     },
     options: {
       indexAxis: horizontal ? 'y' : 'x',
-      layout: { padding: { right: horizontal ? 96 : 8, top: horizontal ? 0 : 22 } },
+      layout: {
+        padding: {
+          /* Same cap as hbar: 96px of a 238px canvas is 40% of a phone, and the
+             names lose what the range labels take. The ends are short once the
+             unit is stripped, so a third is enough for them. */
+          right: horizontal
+            ? (ctx) => { const w = ctx.chart && ctx.chart.width; return w ? Math.min(96, Math.round(w * 0.34)) : 96; }
+            : 8,
+          top: horizontal ? 0 : 22
+        }
+      },
       scales: horizontal
         ? { x: { stacked: true, beginAtZero: true, grid: { color: CO.grid, drawTicks: false }, border: { display: false }, ticks: { padding: 6, color: CO['ink-3'], callback: axisFmt(d.unit) } },
-            y: catAxis({ stacked: true, ticks: { color: CO.ink, autoSkip: false, padding: 6, font: { size: 11 }, callback: function (v) { return fitLabel(this, this.getLabelForValue(v)); } } }) }
+            y: catAxis({ stacked: true, ticks: { color: CO.ink, autoSkip: false, padding: 6, font: tickFont(11), callback: function (v) { return fitLabel(this, this.getLabelForValue(v)); } } }) }
         : { x: catAxis({ stacked: true }),
             y: { stacked: true, beginAtZero: true, grid: { color: CO.grid, drawTicks: false }, border: { display: false }, ticks: { padding: 8, color: CO['ink-3'], callback: axisFmt(d.unit) } } },
       plugins: {
@@ -622,7 +644,8 @@ CH.range = (d, o = {}) => {
       id: 'rangeEnds',
       afterDatasetsDraw(c) {
         const ctx = c.ctx; ctx.save();
-        ctx.font = "600 11px 'IBM Plex Mono', monospace"; ctx.fillStyle = CO['ink-2'];
+        ctx.font = '600 ' + (window.innerWidth < NARROW ? 9.5 : 11) + "px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = CO['ink-2'];
         // the unit is on the axis; show it once on the low end only
         const bare = (v) => fmt(v, d.unit, d.dp).replace(/\s?(\/m²|\/litre|\/kWh|lakh p\.a\.|%|bn)$/, '');
         c.getDatasetMeta(1).data.forEach((bar, i) => {
