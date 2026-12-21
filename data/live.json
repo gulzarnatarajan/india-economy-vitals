@@ -1,5 +1,5 @@
 {
-  "fetched": "2026-12-20T00:14:33Z",
+  "fetched": "2026-12-21T08:52:37Z",
   "source": "MoSPI eSankhyiki open API — https://api.mospi.gov.in",
   "series": {
     "investOwner": {
@@ -299,12 +299,12 @@
         "A & N Islands",
         "Goa",
         "Kerala",
-        "Nagaland",
         "Chandigarh",
+        "Nagaland",
         "Meghalaya",
-        "J & K",
         "Arunachal Pradesh",
         "Manipur",
+        "J & K",
         "Punjab",
         "Himachal Pradesh",
         "Ladakh",
@@ -317,15 +317,15 @@
         "Tamil Nadu",
         "Haryana",
         "Maharashtra",
-        "Odisha",
         "Uttar Pradesh",
+        "Odisha",
         "Bihar",
         "Karnataka",
         "West Bengal",
         "Chhattisgarh",
-        "Mizoram",
-        "Sikkim",
         "DNH & Daman & Diu",
+        "Sikkim",
+        "Mizoram",
         "Delhi",
         "Tripura",
         "Jharkhand",
@@ -920,8 +920,8 @@
         "Uttarakhand",
         "Karnataka",
         "Telangana",
-        "Manipur",
         "Mizoram",
+        "Manipur",
         "Andhra Pradesh",
         "Himachal Pradesh",
         "Nagaland",
@@ -961,8 +961,8 @@
             57.6,
             47.5,
             52.1,
-            67.2,
             64.6,
+            67.2,
             46.6,
             67.6,
             67.3,
@@ -1043,8 +1043,8 @@
             13.2,
             23.4,
             20.8,
-            6.5,
             9.1,
+            6.5,
             29.8,
             9.2,
             9.7,
@@ -1259,8 +1259,8 @@
         "Karnataka",
         "Maharashtra",
         "Odisha",
-        "West Bengal",
         "Chandigarh",
+        "West Bengal",
         "Rajasthan",
         "Kerala",
         "Delhi",
@@ -1271,22 +1271,22 @@
         "Sikkim",
         "Telangana",
         "Madhya Pradesh",
-        "Arunachal Pradesh",
         "Tamil Nadu",
+        "Arunachal Pradesh",
         "J & K",
         "Assam",
-        "A & N Islands",
         "Andhra Pradesh",
+        "A & N Islands",
         "Meghalaya",
-        "Gujarat",
         "Lakshadweep",
+        "Gujarat",
         "Bihar",
         "Goa",
         "Punjab",
         "Tripura",
         "Mizoram",
-        "Puducherry",
         "Manipur",
+        "Puducherry",
         "DNH & Daman & Diu",
         "Nagaland"
       ],
@@ -1341,8 +1341,8 @@
             0.227,
             0.229,
             0.221,
-            0.196,
             0.181,
+            0.196,
             0.241,
             0.255,
             0.205,
@@ -1353,22 +1353,22 @@
             0.249,
             0.164,
             0.208,
-            0.232,
             0.21,
+            0.232,
             0.22,
             0.183,
-            0.265,
             0.196,
+            0.265,
             0.189,
-            0.21,
             0.249,
+            0.21,
             0.191,
             0.19,
             0.19,
             0.187,
             0.22,
-            0.162,
             0.181,
+            0.162,
             0.215,
             0.203
           ]
@@ -1385,85 +1385,85 @@
       "key": "investOwner",
       "what": "GFCF by institutional sector, % of GDP",
       "status": "ok",
-      "seconds": 0.3
+      "seconds": 3.9
     },
     {
       "key": "investLive",
       "what": "Total and private corporate GFCF, % of GDP",
       "status": "ok",
-      "seconds": 0.3
+      "seconds": 4.0
     },
     {
       "key": "savingDemand",
       "what": "Gross saving and private consumption, % of GDP",
       "status": "ok",
-      "seconds": 0.4
+      "seconds": 5.2
     },
     {
       "key": "nsdpStates",
       "what": "Per-capita net state domestic product",
       "status": "ok",
-      "seconds": 0.4
+      "seconds": 5.7
     },
     {
       "key": "urStates",
       "what": "Unemployment rate by state",
       "status": "ok",
-      "seconds": 0.2
+      "seconds": 3.1
     },
     {
       "key": "lfprStates",
       "what": "Labour force participation by state, person and female",
       "status": "ok",
-      "seconds": 0.3
+      "seconds": 5.0
     },
     {
       "key": "earnStates",
       "what": "Regular salaried earnings by state",
       "status": "ok",
-      "seconds": 0.3
+      "seconds": 4.3
     },
     {
       "key": "casualStates",
       "what": "Casual labour daily wage by state",
       "status": "ok",
-      "seconds": 0.3
+      "seconds": 4.2
     },
     {
       "key": "payKindsStates",
       "what": "Pay by kind of work, by state",
       "status": "ok",
-      "seconds": 0.4
+      "seconds": 5.7
     },
     {
       "key": "wprStates",
       "what": "Worker population ratio by state",
       "status": "ok",
-      "seconds": 0.2
+      "seconds": 3.2
     },
     {
       "key": "statusStates",
       "what": "Employment mix by state",
       "status": "ok",
-      "seconds": 0.5
+      "seconds": 6.9
     },
     {
       "key": "plfsTrend",
       "what": "Participation, employment and unemployment, all India",
       "status": "ok",
-      "seconds": 0.7
+      "seconds": 9.4
     },
     {
       "key": "mpceStates",
       "what": "Monthly per-capita consumption by state",
       "status": "ok",
-      "seconds": 0.2
+      "seconds": 3.6
     },
     {
       "key": "giniStates",
       "what": "Consumption inequality by state",
       "status": "ok",
-      "seconds": 0.3
+      "seconds": 3.6
     }
   ]
 }
