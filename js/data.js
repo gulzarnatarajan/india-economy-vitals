@@ -698,7 +698,7 @@ D.chain = {
 };
 
 D.scorecard = {
-  head: ['Claimed constraint', 'Key evidence', 'Verdict'],
+  head: ['Claim', 'Exhibits that bear on it', 'How far they settle it'],
   align: ['', '', ''],
   rows: [
     ['Narrow consuming class / pyramid', 'Blume, Bijapurkar, WIL and PRICE-Tata all converge on ~140M', 'strong|Strongly supported'],

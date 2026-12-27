@@ -220,6 +220,71 @@ for padding at both ends, and on a phone that padding comes straight out of the
 room the category names need. The values stay in the hover tooltip and in the
 table view, so nothing is actually lost. `fcShift` is the example.
 
+## One card, several series: the dropdown
+
+A card with a `filter` stands in for several. Each option is a whole exhibit —
+its own series, title, sub, legend, reading, flags and source — and picking one
+swaps the card's contents, not just its numbers:
+
+```js
+C('work-states', {
+  kind: 'chart', form: 'hbar', data: 'urStates',      // what it opens on
+  live: true, wide: true, height: 'states',
+  filter: {
+    label: 'Measure',
+    options: [
+      { data: 'urStates', name: 'Unemployment rate',
+        title: '…', sub: '…', source: '…', read: '…' },
+      { data: 'lfprStates', name: 'Participation, and the gap for women',
+        form: 'dots',                                  // may differ per option
+        title: '…', legend: L.cat('All persons', 'Women'), read: '…' }
+    ]
+  }
+});
+```
+
+Rules that matter:
+
+- `data` at the card level must repeat the first option's series. The LIVE flag,
+  the table twin and `validate.rb` all read it.
+- An option may set `form`, so a ranking and a dot plot can live under one
+  dropdown.
+- Nothing is lost in the collapsing. If you fold three cards into one, carry all
+  three readings across — a measure without its reading is a measure someone
+  will misread.
+- Use it when the alternatives answer the *same* question in different units or
+  cuts. Do not use it to hide an exhibit that deserves its own place.
+
+## One slice across many series: the profile
+
+`kind: 'profile'` is the inverse: it takes one entity and shows every measure
+for it. `state-profile` is the example. Give it `measures`, each naming a series
+and which of its series index to read:
+
+```js
+measures: [
+  { data: 'urStates', i: 0, label: 'Unemployment rate, 2023-24', c: 'ochre' }
+]
+```
+
+It handles series with different label sets on its own — a measure the chosen
+entity has no figure for is listed under "Not published for …" rather than
+dropped silently. It shows a rank and the median of the entries that carry a
+figure, and it never invents a national average: a mean of state figures is not
+a national figure without population weights.
+
+## Adding a theme or a sub-theme
+
+`js/topics.js` holds the map. A sub-theme with a `view` is reachable; one
+without is a heading with nothing under it, and it still appears. To fill one,
+write the view in `js/views.js`, add its key to `ORDER`, and put the key on the
+sub-theme. `validate.rb` fails if a view exists but no theme claims it, or if a
+theme names a view that does not exist — so the two cannot drift apart.
+
+Write questions that have more than one answer. "How much of X is Y" rather than
+"why is X not Y": the second presumes its answer, and the exhibits under it can
+then only be read as agreeing.
+
 ## Flags
 
 Every card should carry at least one. They are how a reader knows what they are

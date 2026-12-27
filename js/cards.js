@@ -125,7 +125,7 @@ C('cost-table', {
   sub: 'Each parameter judged against what India\'s income level (~$11k PPP per capita) would predict. Units differ by row and are never summed into an index.',
   flags: ['PUBLISHED', 'ESTIMATED'],
   source: 'Tax Foundation; India-Briefing; CSEP; NCAER / DPIIT; EY; OECD; GlobalPetrolPrices; CBRE; Cushman &amp; Wakefield; NBER (China land).',
-  read: '"A developed cost structure" would mean India is high on most parameters. It is not. The honest picture is a <em>wedge</em> — high where policy and institutions make it so (capital, power, fuel, land, compliance), contested on logistics, and a genuine advantage on corporate tax and labour.'
+  read: 'India is not uniformly high-cost or uniformly low-cost. On this comparison it is above peers on capital, power, fuel, land and compliance, close to them on logistics, and below them on corporate tax and wages. Each column is a separate measurement against a different peer set, so the pattern is a set of positions rather than a single index.'
 });
 
 C('capital-rates', {
@@ -201,7 +201,7 @@ C('per-capita', {
   flags: ['PUBLISHED'],
   legend: L.indiaPeers,
   source: 'IMF World Economic Outlook (April 2025); World Bank WDI 2024.',
-  read: 'These costs sit on incomes below regional peers. India\'s per-capita output trails Vietnam and Indonesia and is under half of China\'s. The cost blade is policy-made and therefore actionable; the demand blade can only be widened the slow way, through jobs, wages and productivity.'
+  read: 'These costs sit on incomes below regional peers: per-capita output trails Vietnam and Indonesia and is under half of China\'s. Several of the cost items are set administratively — tariffs, levies and administered prices — and several are not. The exhibit shows the levels; which of them can be changed, and how quickly, is a policy judgement rather than something these figures establish.'
 });
 
 /* ========================================================== 03 EXPORTS */
@@ -248,12 +248,12 @@ C('external', {
 
 C('invest', {
   kind: 'chart', form: 'line', data: 'invest', wide: true,
-  title: 'A fifteen-year private-investment strike',
+  title: 'Private corporate investment, fifteen years',
   sub: 'Gross fixed capital formation as a share of GDP, total against private corporate.',
   flags: ['PUBLISHED', 'ESTIMATED'],
   legend: [...L.cat('Total GFCF', 'Private corporate'), ['~30% "healthy" threshold', 'dash']],
   source: 'MoSPI National Accounts Statistics (GFCF back-series); RBI Handbook of Statistics (institutional-sector split). The private corporate series is indicative — the MoSPI split is available annually only from FY12 onward.',
-  read: 'Overall investment slid from a 35.8% peak in 2007-08. Public capex has since surged, but private corporate investment never recovered — flat near 11–12% of GDP. Flush with cash, firms deleveraged and bought financial assets instead of building capacity.'
+  read: 'Total investment fell from a 35.8% peak in 2007-08. Public capital expenditure has since risen substantially; private corporate investment has stayed near 11–12% of GDP throughout. Over the same period firms reduced debt and increased financial assets, which is shown in the corporate exhibits. The series here records the levels and the timing; it does not show why firms chose as they did.'
 });
 
 C('firms-did', {
@@ -271,7 +271,7 @@ C('proxies', {
   flags: ['PUBLISHED'],
   legend: L.cat('Real GDP', 'Cement (capex proxy)', 'Two-wheelers (consumer proxy)', 'Diesel (HSD)'),
   source: 'MoSPI (real GDP back-series); CMA / IBEF (cement); SIAM (two-wheelers); PPAC (high-speed diesel). Growth rates smoothed where necessary for readability; annual dispersion is real.',
-  read: 'In a healthy, broad-based expansion all major volume proxies should cluster within a couple of points of real GDP. In India they split. Capex-linked commodities beat real GDP; broad consumption proxies fall well below it. The split is the diagnosis — a K-shape at the physical level.'
+  read: 'Physical volume proxies do not move together here: capex-linked commodities grew faster than real GDP over the period, and broad consumption proxies more slowly. Proxies track the national accounts imperfectly at the best of times — they cover different baskets and miss services almost entirely — so the gap is a flag for further checking rather than a measurement of error in the headline series.'
 });
 
 C('proxy-cagr', {
@@ -290,7 +290,7 @@ C('profit-sales', {
   flags: ['INDUSTRY'],
   legend: [['Profit', 'c1'], ['Sales and jobs', 'c2']],
   source: 'Motilal Oswal FY23 corporate-earnings report (5,000+ listed firms, FY19–FY23 cumulative); CMIE Prowess (2024). The profit-versus-sales gap was first flagged in the Economic Survey 2023-24.',
-  read: 'Corporate surpluses are being captured, not recycled into the wages that would create the next tier of consumers. In 2024 the employee-cost share fell from 17% to 13%.'
+  read: 'The employee-cost share of value added fell from 17% to 13% in 2024, while the operating-surplus share rose. The two shares are complements and sum with the rest of value added, so a fall in one is arithmetically a rise in another; what the exhibit records is which way the split moved, not a decision by any firm.'
 });
 
 C('surplus', {
@@ -469,7 +469,7 @@ C('decade-decomp', {
 
 C('supply', {
   kind: 'chart', form: 'bar', data: 'supply',
-  title: 'Protected jobs against the inflow they must absorb',
+  title: 'Protected-job creation against labour-force entrants',
   sub: 'Annual flows.',
   flags: ['DERIVED'],
   source: 'Protected-job creation derived from PLFS and KLEMS as above. Graduate output from AISHE-based estimates. Net labour-force growth derived from roughly 13 million annual growth in the 15+ population at the PLFS 2025 participation rate of 59.3%.'
@@ -504,7 +504,7 @@ C('lqi-groups', {
 
 C('scissors', {
   kind: 'chart', form: 'line', data: 'scissors', wide: true,
-  title: 'The classic scissors',
+  title: 'Wage share and profit share, organised manufacturing',
   sub: 'Wage share and profit share in net value added, organised manufacturing.',
   flags: ['PUBLISHED'],
   legend: L.cat('Wage share of net value added', 'Profit share (operating surplus)'),
@@ -659,21 +659,21 @@ C('chain', {
 
 C('scorecard', {
   kind: 'table', data: 'scorecard', wide: true,
-  title: 'Scorecard: how each claim holds up',
-  sub: 'The architecture of the hypothesis survives scrutiny. A few links need restating; one needs demoting from cause to symptom.',
+  title: 'Each claim against its evidence',
+  sub: 'Each claim in the source work, the exhibits that bear on it, and how far those exhibits go towards settling it.',
   source: 'Assessment against the exhibits in this dashboard and the sources cited in each.',
-  read: 'Accept the architecture. The central judgment — that growth is bounded by the narrowness of India\'s productive-and-consuming base, and by the human-capital and state-capacity foundations beneath it — is well supported.'
+  read: 'The claims divide into three kinds. Some rest on a single published series and stand or fall with it. Some are inferences drawn across two or more series, and hold only as far as the link between them does. One — concentration as a cause rather than a consequence of formalisation — is not settled either way by anything plotted here, and the row says so. The last column is an assessment, not a measurement.'
 });
 
 C('levers', {
   kind: 'chart', form: 'bubble', data: 'levers', height: 'tall', wide: true,
   opts: { xmax: 11, ymax: 11, ticks: false, pct: false },
-  title: 'The reform map: impact against difficulty',
-  sub: 'Indicative positioning. Colour marks the horizon.',
+  title: 'Proposed measures: impact against difficulty',
+  sub: 'Positions are the source work\'s own scoring of each measure, not a measurement. Colour marks the horizon it assigns.',
   flags: ['ESTIMATED'],
   legend: L.cat('Near-term', 'Medium', 'Structural'),
   source: 'Author\'s synthesis of the reform levers discussed in the sources cited throughout this dashboard, positioned by institutional and political difficulty against expected impact on the narrow base.',
-  read: 'The uncomfortable shape: the highest-impact levers — state capacity, broad job creation, foundational learning — are also the hardest and slowest. The easy wins are real but modest. Pulling the easy cost levers without widening the demand base treats symptoms while the disease persists.'
+  read: 'As the source work scores them, the measures it rates highest for impact — state capacity, broad job creation, foundational learning — are also the ones it rates slowest and hardest. Both axes are that work\'s own judgement, not measurements, which is why this exhibit carries an ESTIMATED flag. A reader who scores impact or difficulty differently will get a different map from the same list.'
 });
 
 C('lever-table', {
@@ -746,23 +746,7 @@ C('nsdp-states', {
   read: 'The spread from the top of this list to the bottom is roughly tenfold. Any national average on this dashboard is an average across that spread, which is why a single "Indian consumer" is a modelling convenience rather than a fact.'
 });
 
-C('ur-states', {
-  kind: 'chart', form: 'hbar', data: 'urStates', live: true, wide: true, height: 'states',
-  title: 'Unemployment, state by state',
-  sub: 'Unemployment rate on usual status, persons aged 15 and above, rural and urban together.',
-  flags: ['PUBLISHED'],
-  source: 'MoSPI Periodic Labour Force Survey, via the eSankhyiki open API.',
-  read: 'The ranking is close to the inverse of what most people expect. The states at the top of this list are among the richest and best-educated; the states at the bottom are among the poorest. Where there is no unemployment insurance and no savings to live on, not working is not an option — so low measured unemployment reads as an absence of choice rather than an abundance of jobs.'
-});
 
-C('wpr-states', {
-  kind: 'chart', form: 'hbar', data: 'wprStates', live: true, wide: true, height: 'states',
-  title: 'How much of the adult population is working at all',
-  sub: 'Worker population ratio on usual status, persons aged 15 and above, rural and urban together.',
-  flags: ['PUBLISHED'],
-  source: 'MoSPI Periodic Labour Force Survey, via the eSankhyiki open API.',
-  read: 'This is the one labour number that cannot be gamed by definition: the share of working-age people doing any work at all. It runs from the low forties to the mid-seventies, and it moves almost opposite to income. The states at the top are poor ones where everyone works because nobody can afford not to; the states at the bottom include Delhi and Goa, where more of the adult population is studying, retired, or out of the labour force by choice. Read on its own it says nothing about whether the work is worth having — the next exhibit does.'
-});
 
 C('status-states', {
   kind: 'chart', form: 'stack', data: 'statusStates', live: true, wide: true, height: 'states',
@@ -774,42 +758,80 @@ C('status-states', {
   read: 'This is the narrow base drawn as a map. A regular wage job — the kind that comes with a payslip, a provident fund number and the ability to borrow — reaches most workers only in a few small, almost entirely urban territories. In Bihar it reaches about one worker in eight, and nationally it is under a quarter. Everywhere else the majority are self-employed, a category running from a software contractor down to an unpaid helper in a family shop, which the survey counts the same way. Note that the states with the highest worker population ratios sit mostly at this end: a great deal of work, very little of it waged. The ranking is rebuilt from the latest survey round each time, so the order can shift between rounds while the shape does not.'
 });
 
-C('lfpr-states', {
-  kind: 'chart', form: 'dots', data: 'lfprStates', live: true, wide: true, height: 'states',
-  title: 'Who is in the labour force, and the gap for women',
-  sub: 'Labour force participation rate, all persons against women, usual status, aged 15 and above. Sorted by the all-persons rate.',
-  flags: ['PUBLISHED'],
-  legend: L.cat('All persons', 'Women'),
-  source: 'MoSPI Periodic Labour Force Survey, via the eSankhyiki open API.',
-  read: 'The distance between the two dots on each row is the female participation gap, and it varies far more across states than the headline rate does. In the north-eastern states and the hills the two dots nearly touch; across much of the northern plains they are twenty-five points or more apart.'
+
+
+
+
+C('work-states', {
+  kind: 'chart', form: 'hbar', data: 'urStates',
+  live: true, wide: true, height: 'states',
+  filter: {
+    label: 'Measure',
+    options: [
+    {
+      data: 'urStates', name: 'Unemployment rate',
+      title: 'Unemployment, state by state',
+      sub: 'Unemployment rate on usual status, persons aged 15 and above, rural and urban together.',
+      flags: ['PUBLISHED'],
+      source: 'MoSPI Periodic Labour Force Survey, via the eSankhyiki open API.',
+      read: 'The ranking is close to the inverse of what most people expect. The states at the top of this list are among the richest and best-educated; the states at the bottom are among the poorest. Where there is no unemployment insurance and no savings to live on, not working is not an option — so low measured unemployment reads as an absence of choice rather than an abundance of jobs.'
+    },
+    {
+      data: 'wprStates', name: 'Worker population ratio',
+      title: 'How much of the adult population is working at all',
+      sub: 'Worker population ratio on usual status, persons aged 15 and above, rural and urban together.',
+      flags: ['PUBLISHED'],
+      source: 'MoSPI Periodic Labour Force Survey, via the eSankhyiki open API.',
+      read: 'This is the one labour number that cannot be gamed by definition: the share of working-age people doing any work at all. It runs from the low forties to the mid-seventies, and it moves almost opposite to income. The states at the top are poor ones where everyone works because nobody can afford not to; the states at the bottom include Delhi and Goa, where more of the adult population is studying, retired, or out of the labour force by choice. Read on its own it says nothing about whether the work is worth having — the next exhibit does.'
+    },
+    {
+      data: 'lfprStates', name: 'Participation, and the gap for women',
+      form: 'dots',
+      title: 'Who is in the labour force, and the gap for women',
+      sub: 'Labour force participation rate, all persons against women, usual status, aged 15 and above. Sorted by the all-persons rate.',
+      flags: ['PUBLISHED'],
+      legend: L.cat('All persons', 'Women'),
+      source: 'MoSPI Periodic Labour Force Survey, via the eSankhyiki open API.',
+      read: 'The distance between the two dots on each row is the female participation gap, and it varies far more across states than the headline rate does. In the north-eastern states and the hills the two dots nearly touch; across much of the northern plains they are twenty-five points or more apart.'
+    }
+    ]
+  }
 });
 
-C('earn-states', {
-  kind: 'chart', form: 'hbar', data: 'earnStates', live: true, wide: true, height: 'states',
-  title: 'What a salaried job pays, state by state',
-  sub: 'Average wage or salary earnings in the preceding month from regular wage or salaried employment. These are means, not medians.',
-  flags: ['PUBLISHED'],
-  source: 'MoSPI Periodic Labour Force Survey, via the eSankhyiki open API.',
-  read: 'Read this against the median on the labour exhibits, not as a substitute for it. A mean sits well above the median wherever pay is skewed, and the small states and union territories at the top of this list are small samples of mostly government employment rather than high-wage labour markets.'
-});
-
-C('pay-kinds', {
-  kind: 'chart', form: 'dots', data: 'payKindsStates', live: true, wide: true, height: 'states',
-  title: 'What a salary pays, against what working for yourself grosses',
-  sub: 'Average earnings per worker over about a month: regular wage or salaried employment against gross earnings from self-employment. The self-employment figure is before the cost of inputs and stock. Sorted by the regular wage figure.',
-  flags: ['PUBLISHED'],
-  legend: L.cat('Regular wage or salary', 'Self-employment, gross'),
-  source: 'MoSPI Periodic Labour Force Survey, via the eSankhyiki open API.',
-  read: 'A salary is ahead of self-employment in all but a handful of states, and this understates it: the self-employment dot is gross, before whatever the enterprise has to buy to trade. The gap is widest in the hill states of the Himalaya and the north-east — Ladakh, Nagaland, Arunachal Pradesh, Manipur, Himachal Pradesh, Sikkim — where the salaried tier is largely government and there is little else to be self-employed in. It closes or inverts in only four places: Goa, Chandigarh, Delhi and Punjab. Set this against the exhibit above it: the kind of work that pays better is the kind most states have least of.'
-});
-
-C('casual-wage', {
-  kind: 'chart', form: 'hbar', data: 'casualStates', live: true, wide: true, height: 'states',
-  title: 'What a day of casual labour pays',
-  sub: 'Average wage earnings per day from casual labour work, excluding public works. A daily rate, not a monthly one: it says nothing about how many days were found.',
-  flags: ['PUBLISHED'],
-  source: 'MoSPI Periodic Labour Force Survey, via the eSankhyiki open API.',
-  read: 'Nearly threefold between top and bottom, and the order is not the order of state income. Kerala pays a casual labourer more than twice what Chhattisgarh, Odisha or Madhya Pradesh pay, which is the long consequence of out-migration and a tight rural labour market rather than of faster growth. Because public works are excluded, this is the market rate — the rate the guarantee scheme is meant to set a floor under, not the scheme\'s own.'
+C('pay-states', {
+  kind: 'chart', form: 'hbar', data: 'earnStates',
+  live: true, wide: true, height: 'states',
+  filter: {
+    label: 'Pay measure',
+    options: [
+    {
+      data: 'earnStates', name: 'Monthly pay, regular jobs',
+      title: 'What a salaried job pays, state by state',
+      sub: 'Average wage or salary earnings in the preceding month from regular wage or salaried employment. These are means, not medians.',
+      flags: ['PUBLISHED'],
+      source: 'MoSPI Periodic Labour Force Survey, via the eSankhyiki open API.',
+      read: 'Read this against the median on the labour exhibits, not as a substitute for it. A mean sits well above the median wherever pay is skewed, and the small states and union territories at the top of this list are small samples of mostly government employment rather than high-wage labour markets.'
+    },
+    {
+      data: 'casualStates', name: 'Daily wage, casual labour',
+      title: 'What a day of casual labour pays',
+      sub: 'Average wage earnings per day from casual labour work, excluding public works. A daily rate, not a monthly one: it says nothing about how many days were found.',
+      flags: ['PUBLISHED'],
+      source: 'MoSPI Periodic Labour Force Survey, via the eSankhyiki open API.',
+      read: 'Nearly threefold between top and bottom, and the order is not the order of state income. Kerala pays a casual labourer more than twice what Chhattisgarh, Odisha or Madhya Pradesh pay, which is the long consequence of out-migration and a tight rural labour market rather than of faster growth. Because public works are excluded, this is the market rate — the rate the guarantee scheme is meant to set a floor under, not the scheme\'s own.'
+    },
+    {
+      data: 'payKindsStates', name: 'Salary against self-employment',
+      form: 'dots',
+      title: 'What a salary pays, against what working for yourself grosses',
+      sub: 'Average earnings per worker over about a month: regular wage or salaried employment against gross earnings from self-employment. The self-employment figure is before the cost of inputs and stock. Sorted by the regular wage figure.',
+      flags: ['PUBLISHED'],
+      legend: L.cat('Regular wage or salary', 'Self-employment, gross'),
+      source: 'MoSPI Periodic Labour Force Survey, via the eSankhyiki open API.',
+      read: 'A salary is ahead of self-employment in all but a handful of states, and this understates it: the self-employment dot is gross, before whatever the enterprise has to buy to trade. The gap is widest in the hill states of the Himalaya and the north-east — Ladakh, Nagaland, Arunachal Pradesh, Manipur, Himachal Pradesh, Sikkim — where the salaried tier is largely government and there is little else to be self-employed in. It closes or inverts in only four places: Goa, Chandigarh, Delhi and Punjab. Set this against the exhibit above it: the kind of work that pays better is the kind most states have least of.'
+    }
+    ]
+  }
 });
 
 C('mpce-states', {

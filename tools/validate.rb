@@ -130,7 +130,11 @@ starts.each_with_index do |(pos, id), i|
   body = cards[pos...(i + 1 < starts.length ? starts[i + 1][0] : cards.length)]
   next unless body.include?('live: true')
 
-  live_cards << [id, body[/data:\s*'([^']+)'/, 1]]
+  # A card with a dropdown draws every series its options name, not just the
+  # one it opens on, so all of them count as drawn.
+  keys = body.scan(/data: '([a-zA-Z0-9_]+)', name: '/).flatten
+  keys = [body[/data:\s*'([^']+)'/, 1]] if keys.empty?
+  keys.compact.each { |k| live_cards << [id, k] }
 end
 check(!live_cards.empty?, "found #{live_cards.length} cards marked live", fails)
 live_cards.each do |id, key|
@@ -371,6 +375,61 @@ begin
 rescue StandardError => e
   fails << "published arithmetic could not be read: #{e.message}"
   say(false, "published arithmetic could not be read: #{e.message}")
+end
+
+puts "The navigation — every view reachable, every theme honest:"
+begin
+  views_src  = File.read(File.join(ROOT, 'js/views.js'),  encoding: 'UTF-8')
+  topics_src = File.read(File.join(ROOT, 'js/topics.js'), encoding: 'UTF-8')
+  cards_src  = File.read(File.join(ROOT, 'js/cards.js'),  encoding: 'UTF-8')
+
+  order = views_src[/const ORDER = \[(.*?)\];/m, 1].to_s.scan(/'([^']+)'/).flatten
+  defined_views = views_src.scan(/^  '?([a-z-]+)'?: \{\n    name: /).flatten
+  mapped = topics_src.scan(/view: '([^']+)'/).flatten
+
+  check(!order.empty?, "ORDER lists #{order.length} views", fails)
+  check((defined_views - order).empty?,
+        'every view defined in views.js is in ORDER' +
+        ((defined_views - order).empty? ? '' : " (missing: #{(defined_views - order).join(', ')})"), fails)
+  check((order - defined_views).empty?,
+        'every view in ORDER is actually defined' +
+        ((order - defined_views).empty? ? '' : " (phantom: #{(order - defined_views).join(', ')})"), fails)
+  # The front page is built from THEMES, so a view missing from it is unreachable
+  # by anything but a typed URL — the one failure this architecture invites.
+  check((order - mapped).empty?,
+        'every view is reachable from a theme in topics.js' +
+        ((order - mapped).empty? ? '' : " (orphaned: #{(order - mapped).join(', ')})"), fails)
+  check((mapped - order).empty?,
+        'every theme sub-view in topics.js exists' +
+        ((mapped - order).empty? ? '' : " (dangling: #{(mapped - order).join(', ')})"), fails)
+  check(mapped.uniq.length == mapped.length,
+        'no view is claimed by two themes', fails)
+
+  # Every card id a view arranges must exist, or the page prints "Missing card".
+  card_ids = cards_src.scan(/^C\('([^']+)'/).flatten + views_src.scan(/^C\('([^']+)'/).flatten
+  arranged = views_src[/const VIEWS = \{.*/m].to_s.scan(/\[(?:'[^']*'|GAP), '[^']*', \[([^\]]*)\]\]/)
+                     .flatten.join(',').scan(/'([^']+)'/).flatten.uniq
+  unknown = arranged - card_ids - ['gaps']
+  check(unknown.empty?,
+        "every card a view arranges exists (#{arranged.length} arranged)" +
+        (unknown.empty? ? '' : " — unknown: #{unknown.join(', ')}"), fails)
+
+  # A filtered card's options must all name a real series.
+  filt = cards_src.scan(/data: '([a-zA-Z0-9_]+)', name: '/).flatten
+  data_src = File.read(File.join(ROOT, 'js/data.js'), encoding: 'UTF-8')
+  live_keys = begin
+    require 'json'
+    JSON.parse(File.read(File.join(ROOT, 'data/live.json')))['series'].keys
+  rescue StandardError
+    []
+  end
+  bad = filt.reject { |k| data_src.include?("D.#{k} =") || live_keys.include?(k) }
+  check(bad.empty?,
+        "every dropdown option names a real series (#{filt.length} options)" +
+        (bad.empty? ? '' : " — missing: #{bad.join(', ')}"), fails)
+rescue StandardError => e
+  fails << "navigation could not be read: #{e.message}"
+  say(false, "navigation could not be read: #{e.message}")
 end
 
 puts

@@ -237,8 +237,18 @@ function fitLabel(scale, text) {
    changes. Chart.js re-reads a scriptable font on every update, so this
    follows a rotation without a reload, and fitLabel measures whatever it
    resolves to rather than assuming. */
-const NARROW = 360;
-const tickFont = (size) => () => ({ size: window.innerWidth < NARROW ? size - 1.5 : size });
+/* The narrow breakpoint is the chart's OWN width, not the window's.
+   A 320px layout puts a 238px canvas on screen, and a 360px layout a 280px
+   one, so 280 is the same breakpoint measured on the thing the label actually
+   has to fit inside. Keying it off window.innerWidth looked equivalent and is
+   not: a scaled display, a zoomed page, or a narrow pane inside a wide window
+   all lay the page out at one width while innerWidth reports another, and the
+   axis then reserves room for type it is not drawing. Measured here at a
+   439px window laying out a 238px card. */
+const NARROW = 360;        /* window px — the CSS breakpoint, for the fallback */
+const NARROW_PLOT = 280;   /* canvas px — the same breakpoint, measured locally */
+const isNarrow = (c) => (c && c.width ? c.width < NARROW_PLOT : window.innerWidth < NARROW);
+const tickFont = (size) => (ctx) => ({ size: isNarrow(ctx && ctx.chart) ? size - 1.5 : size });
 
 const catAxis = (extra = {}) => Object.assign({
   grid: { display: false }, border: { color: CO.line },
@@ -656,7 +666,7 @@ CH.range = (d, o = {}) => {
       id: 'rangeEnds',
       afterDatasetsDraw(c) {
         const ctx = c.ctx; ctx.save();
-        ctx.font = '600 ' + (window.innerWidth < NARROW ? 9.5 : 11) + "px 'IBM Plex Mono', monospace";
+        ctx.font = '600 ' + (isNarrow(c) ? 9.5 : 11) + "px 'IBM Plex Mono', monospace";
         ctx.fillStyle = CO['ink-2'];
         // the unit is on the axis; show it once on the low end only
         const bare = (v) => fmt(v, d.unit, d.dp).replace(/\s?(\/m²|\/litre|\/kWh|lakh p\.a\.|%|bn)$/, '');

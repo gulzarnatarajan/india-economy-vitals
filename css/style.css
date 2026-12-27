@@ -202,6 +202,69 @@ tbody tr.total td{font-weight:600; border-top:1px solid var(--line-2)}
 .door em{display:block; font-family:var(--mono); font-size:11px; font-style:normal;
   color:var(--ink-3); margin-top:8px; letter-spacing:.04em}
 
+.door-empty{border-left-color:var(--line-2); opacity:.72}
+.door-empty b{color:var(--ink-2)}
+
+/* ---------- the front page's tiles ---------- */
+.tiles-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px}
+@media (max-width:980px){ .tiles-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:620px){ .tiles-grid{grid-template-columns:1fr} }
+.tile-card{
+  display:flex; flex-direction:column; text-decoration:none; color:var(--ink);
+  background:var(--panel); border:1px solid var(--line); border-top:3px solid var(--c1);
+  border-radius:4px; padding:17px 18px 14px; min-height:168px;
+}
+.tile-card:hover{background:var(--gold-bg); border-color:var(--line-2)}
+.tile-card b{font-family:var(--display); font-weight:600; font-size:18.5px; line-height:1.2;
+  letter-spacing:-.008em; margin-bottom:6px}
+.tile-q{display:block; font-size:14.5px; line-height:1.45; color:var(--ink-2)}
+.tile-stat{margin-top:auto; padding-top:13px}
+.tile-v{font-family:var(--display); font-weight:600; font-size:25px; line-height:1.05; color:var(--c1)}
+.tile-l{font-size:12.5px; line-height:1.35; color:var(--ink-2); margin-top:3px}
+.tile-foot{display:block; font-family:var(--mono); font-size:10.5px; font-style:normal;
+  color:var(--ink-3); letter-spacing:.05em; margin-top:11px; padding-top:9px;
+  border-top:1px solid var(--line)}
+.tile-stat + .tile-foot{margin-top:9px}
+/* A theme with nothing under it is shown, not hidden: the map of the subject
+   is the point, and a gap in it is information. Recessive, never absent. */
+.tile-empty{border-top-color:var(--line-2); background:transparent}
+.tile-empty b{color:var(--ink-2)}
+.tile-empty .tile-foot{color:var(--ink-3)}
+
+/* ---------- chart controls ---------- */
+.ctls{display:flex; flex-wrap:wrap; gap:10px; margin:0 0 12px}
+.ctl{font-family:var(--mono); font-size:11px; letter-spacing:.07em; text-transform:uppercase;
+  color:var(--ink-3); display:flex; align-items:center; gap:7px}
+.ctl select{
+  font-family:var(--body); font-size:14px; letter-spacing:0; text-transform:none;
+  color:var(--ink); background:var(--panel); border:1px solid var(--line-2);
+  border-radius:3px; padding:5px 26px 5px 9px; max-width:100%;
+  appearance:none; -webkit-appearance:none; cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235B4F3D' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 9px center; background-size:9px;
+}
+.ctl select:hover{border-color:var(--c1)}
+.ctl select:focus-visible{outline:2px solid var(--c1); outline-offset:1px}
+
+/* ---------- breadcrumb ---------- */
+.crumb{margin:0 0 2px}
+.crumb-in{display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:11px;
+  letter-spacing:.07em; text-transform:uppercase; padding-bottom:8px; white-space:nowrap;
+  overflow-x:auto; scrollbar-width:none}
+.crumb-in::-webkit-scrollbar{display:none}
+.crumb-in a{text-decoration:none; color:var(--ink-3)}
+.crumb-in a:hover{color:var(--c1)}
+.crumb-sep{color:var(--line-2)}
+.crumb-now{color:var(--ink-2) !important; font-weight:500}
+
+/* A sub-theme with no exhibits yet still occupies its place in the tab strip,
+   so the strip shows the shape of the theme rather than only its filled parts. */
+.tab-empty{
+  font-family:var(--mono); font-size:12.5px; letter-spacing:.02em; color:var(--ink-3);
+  padding:9px 13px 8px; border-bottom:2px solid transparent; flex:0 0 auto; opacity:.6;
+  cursor:default; text-decoration:line-through; text-decoration-color:var(--line-2);
+}
+
 /* ---------- topic chips ---------- */
 .chips{display:flex; flex-wrap:wrap; gap:7px; margin:0; padding:0; list-style:none}
 .chips a{font-family:var(--mono); font-size:12px; text-decoration:none; color:var(--ink-2);

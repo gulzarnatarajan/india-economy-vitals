@@ -8,27 +8,58 @@ Chart.js from a CDN. Open `index.html` and it works.
 
 ## What it is
 
-Ten views over one body of evidence, each a theme rather than an audience:
+**A front page of thirteen themes, each opening to its own sub-themes.** The map
+of the subject comes first and the exhibits hang off it, so that adding material
+means filling a heading that already exists rather than inventing a place to put
+it.
 
-| View | Question it answers |
-|---|---|
-| Overview | Is India's growth broad-based? The argument, stated before any of it is plotted. |
-| Labour | How many good jobs are there, who holds them, and what do they pay? |
-| Consumption | How many people can actually buy things, and how much? |
-| Investment | Who is building capacity, and who stopped? |
-| Capital | Where does household saving go, and how much of it reaches risk? |
-| Corporate sector | Are profits turning into capability — R&D, exports, competition? |
-| Costs and exports | What does it cost to produce here, and which costs are policy-made? |
-| States | Where in the country does each of these sit? All thirty-six, ranked. |
-| Federalism | Who raises the money, who does the governing, and on what terms it is handed over. |
-| What follows | The diagnosis, claim by claim, and the levers. |
+| Theme | Question it answers | Populated |
+|---|---|---|
+| Growth and output | How fast does output grow, and what is that growth made of? | 2 of 6 |
+| Work and wages | How many people work, at what, and for how much? | 1 of 6 |
+| Households | What do households earn, spend and owe? | 1 of 6 |
+| Firms and investment | Who builds productive capacity, and what do firms do with their profits? | 2 of 7 |
+| Saving, money and capital | Where does saving go, and what does capital cost? | 1 of 6 |
+| Government and public finance | Who raises public money, and on what terms is it transferred? | 1 of 7 |
+| Costs, trade and the world | What does it cost to produce in India, and what does India trade? | 1 of 6 |
+| States and regions | How much of each of these differs by where you are? | 2 of 5 |
+| Agriculture and the rural economy | What does farming produce, and who depends on it? | 0 of 7 |
+| Infrastructure and energy | What has been built, and what does it cost to run? | 0 of 6 |
+| Health, education and demography | What is the state of the population the economy draws on? | 0 of 6 |
+| Environment and climate | What does production cost in emissions and resources? | 0 of 5 |
+| Digital economy and technology | How much activity runs through digital systems? | 0 of 5 |
 
-The same exhibits appear in more than one view. **A card is written once and
+**The empty themes are the point.** Seventy-eight sub-themes are mapped and
+eleven are populated. A theme with nothing under it still gets a tile, still
+lists its sub-themes, and says plainly that nothing is plotted there yet. A
+dashboard that showed only what it happened to have would misrepresent the
+subject by omission; this one states the omission.
+
+The same exhibits appear under more than one theme. **A card is written once and
 arranged many times** — that is the whole architecture, and it is why adding
 something is cheap.
 
 Each view ends with *"What this view cannot answer yet"* — an explicit list of
 the questions the evidence does not reach. Keep that honest as you add material.
+
+## Neutrality
+
+The dashboard reports measurements and attributes interpretations. In practice:
+
+- **Headings ask questions that have more than one answer.** "How much do
+  companies invest, and who else does?" rather than "Why do companies not
+  build?" The second presumes its own answer, and every figure underneath it
+  then reads as support rather than as evidence.
+- **A causal claim is labelled as one.** Where a source work reads two series
+  together and draws a conclusion, the card says that is what it is doing. The
+  series show levels and timing; they rarely show why.
+- **Opinion carries a flag.** The `ESTIMATED` flag marks exhibits whose
+  positions are someone's judgement rather than a measurement — the proposed-
+  measures map is the clearest case, and its reading says so in words too.
+- **The front page states no figure of its own.** Each tile's headline number is
+  read out of a view's own "where things stand" card, so the front page cannot
+  drift from the evidence behind it, and no number enters the dashboard without
+  being checked where it was first written.
 
 ## Live data
 
@@ -111,10 +142,11 @@ index.html        the shell: fonts, nav, the empty containers the page fills
 bump.sh           bumps the ?v= on every asset so browsers fetch your changes
 css/style.css     the whole design system — colours, type, every component
 js/data.js        the numbers. One object per exhibit. Nothing else.
+js/topics.js      the map: thirteen themes, their sub-themes, and which are empty
 js/live.js        loads data/live.json and merges it over data.js at boot
 js/charts.js      the chart engine: builders, colour rules, hover, the table twin
 js/cards.js       the registry: one entry per exhibit (title, source, reading)
-js/views.js       the ten views, the gap lists, the topic links, the method note
+js/views.js       the eleven views, the gap lists, the topic links, the method note
 js/page.js        the router and the renderers. You will rarely touch this.
 data/live.json    the fetched series, committed; rewritten by the weekly job
 tools/            the Ruby fetch-and-validate scripts

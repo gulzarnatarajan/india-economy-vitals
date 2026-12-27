@@ -13,8 +13,11 @@
    it is the difference between a dashboard and a claim.
    ========================================================================== */
 
+/* Every view, once. The front page and the tab strips are built from THEMES
+   in js/topics.js, not from this; validate.rb checks the two agree, so a view
+   added here and forgotten there fails the build rather than going missing. */
 const ORDER = ['overview', 'labour', 'consumption', 'investment', 'capital',
-  'corporate', 'costs', 'states', 'fiscal', 'what-follows'];
+  'corporate', 'costs', 'states', 'state-profile', 'fiscal', 'what-follows'];
 const GAP = 'What this view cannot answer yet';
 
 /* ---------------------------------------------------- headline tile sets */
@@ -22,9 +25,9 @@ const GAP = 'What this view cannot answer yet';
 C('vitals', {
   kind: 'kpis', wide: true,
   items: [
-    { v: '~140M', l: 'people in the real consuming class — about 10% of India' },
-    { v: '11–12%', l: 'of GDP: private corporate investment, stuck for ~15 years' },
-    { v: '13.5%', l: 'of the decade\'s net job additions were protected formal jobs', s: 'EPFO-based upper bound: 23%' },
+    { v: '~140M', l: 'people in the consuming class, where four methods converge — about 10% of India' },
+    { v: '11–12%', l: 'of GDP: private corporate investment, roughly flat for 15 years' },
+    { v: '13.5%', l: 'of the decade\'s net job additions were protected formal jobs', s: 'On the EPFO-based measure: 23%' },
     { v: '~0.5%', l: 'of GDP reaches private markets — against ~17% in the US' },
     { v: '0.64%', l: 'of GDP spent on R&D; business funds barely a third', c: 'ochre' },
     { v: '40.1%', l: 'of national wealth held by the top 1%', c: 'ochre' },
@@ -49,7 +52,7 @@ C('vitals-labour', {
     { v: '₹15,000', l: 'median monthly earnings of India\'s 145 million regular salaried workers', s: 'Mean ₹22,699 — a 1.51× skew' },
     { v: '−3.3%', l: 'cumulative real change in regular-salaried earnings, 2017-18 → 2023-24', s: 'Negative in 8 of 10 deciles' },
     { v: '+9.6%', l: 'cumulative real change in casual-labour earnings, same period', s: 'Positive in all 10 deciles', c: 'teal' },
-    { v: '5.2%', l: 'corporate profit as a share of GDP, FY26 — an all-time high', s: '2.6× the FY20 level', c: 'ochre' }
+    { v: '5.2%', l: 'corporate profit as a share of GDP, FY26 — the highest in the series', s: '2.6× the FY20 level', c: 'ochre' }
   ]
 });
 
@@ -58,38 +61,65 @@ C('vitals-capital', {
   items: [
     { v: '₹8.5 L cr', l: 'domestic public-equity inflows in FY26, powered by systematic investment plans', c: 'teal' },
     { v: '₹1.8 L cr', l: 'domestic private risk capital — about 70% of it individual money' },
-    { v: '₹0', l: 'held in alternative investment funds by EPFO and NPS, on ₹39 lakh crore of assets' },
+    { v: '₹0', l: 'of EPFO and NPS assets in alternative investment funds, on ₹39 lakh crore held' },
     { v: '₹43 L cr', l: 'BSE 500 financial investments — nearly four times their capex', c: 'ochre' }
   ]
 });
 
 /* ------------------------------------------------------------ narrative */
 
+/* ------------------------------------------------------------ summaries */
+
 C('narrative', {
   kind: 'essay', wide: true,
-  title: 'The narrow base',
-  sub: 'The argument this dashboard sets out to test, stated plainly before any of it is plotted.',
+  title: 'What the compiled figures show',
+  sub: 'A plain summary of the measurements that follow, before any of them is plotted. Where a source work draws a causal link between two of them, this says so rather than treating the link as established.',
   paras: [
-    'India is growing quickly. It is also growing on a base that is narrower than the growth rate suggests — narrow in who can buy, narrow in who invests, and narrow in who holds work that pays enough to accumulate anything. The question here is not whether growth is fast. It is whether the foundation under it is wide enough for that growth to last.',
-    'Start with demand. Roughly a tenth of the population — on the order of 140 million people — accounts for about two-thirds of all discretionary spending. Four independent methods land in the same place: income surveys, bottom-up spending models, the penetration of goods that only a consuming household buys, and per-capita consumption measured directly in the household expenditure survey. Cars reach eight per cent of households. Air conditioners thirteen. Passports about ten. Income tax is actually paid by between one and three per cent of the population. Whichever marker is picked, the consuming class is Mexico-sized inside a country of 1.4 billion.',
-    'Now the other blade. Private corporate investment has sat near 11 per cent of GDP for fifteen years, through two investment cycles, a corporate tax cut and a balance-sheet clean-up. The recovery in headline investment has come from government capital expenditure and from households, not from companies. Firms more profitable than they have been in two decades are putting the proceeds into financial assets rather than capacity. A company looking at a market of 140 million buyers and a cost structure distorted upward by power, land, fuel and finance does not build the plant.',
-    'Those two facts are connected, and the connection runs through the labour market. Between 2017-18 and 2023-24 the real earnings of regular salaried workers — the tier that is supposed to <i>be</i> the consuming class — fell in eight of ten deciles, while casual labourers gained in all ten. Participation rose by about ten percentage points and measured unemployment halved over the same years. More people are counted as working. The work pays less. A consuming class cannot be built out of jobs whose real pay is falling.',
-    'Beneath all of it sit two foundations no cyclical measure reaches: human capital, where about half of Grade 5 children cannot read a Grade 2 text, and state capacity, where a quarter of sanctioned central-government posts are unfilled. These are the slowest constraints and the hardest to move, and they bound how wide the base can become at all.',
-    'That is the hypothesis. What follows is the evidence for it, theme by theme, with every exhibit carrying its own source line and provenance flag — and with the exhibits read straight from the statistical system\'s own API marked <span class="flag live">live</span>, so that the parts of this picture able to keep themselves current do.'
+    'India\'s output is growing faster than that of any other large economy. How widely that growth is spread — across buyers, across firms that invest, across workers holding jobs that pay enough to save — is a separate question from how fast it is, and it is the question these exhibits measure. The figures below are the summary; each is plotted and sourced in the theme it belongs to.',
+    'On the demand side, four methods of counting the population that accounts for most discretionary spending give similar answers. Income surveys, bottom-up spending models, the penetration of goods bought mainly by such households, and per-capita consumption in the household expenditure survey all land in the range of 130 to 150 million people, roughly a tenth of the population. Cars reach about 8 per cent of households, air conditioners 13, passports about 10. Income tax is paid by between 1 and 3 per cent of the population, depending on the base used. These are four measures of related but not identical things, which is why they are shown separately rather than averaged.',
+    'On the investment side, private corporate gross fixed capital formation has stayed near 11 to 12 per cent of GDP for about fifteen years, a period that includes two investment cycles, a corporate tax cut and a bank balance-sheet clean-up. Over the same years the recovery in total capital formation came from government capital expenditure and from households. Corporate profitability reached 5.2 per cent of GDP in FY26, and the BSE 500\'s financial investments stand at close to four times their capital expenditure. The source work reads these together as firms choosing financial assets over capacity; the series themselves show the levels and the timing, not the reason.',
+    'In the labour market, the real earnings of regular salaried workers fell in eight of ten deciles between 2017-18 and 2023-24, while casual labourers\' earnings rose in all ten. Over the same years, participation rose by about ten percentage points and measured unemployment roughly halved. More people are recorded as working, and the recorded pay of the salaried tier is lower in real terms. Whether the first causes the second, or both follow from something else, is not settled by these series, and the exhibits are arranged so that each can be read on its own.',
+    'Two further measures move more slowly than any of the above and are published separately: learning outcomes, where about half of Grade 5 children cannot read a Grade 2 text, and filled posts in central government, where about a quarter of sanctioned positions are vacant. They are included because they bear on the same questions and are rarely shown beside them, not because a link has been demonstrated here.',
+    'That is the summary. What follows is the evidence, theme by theme, each exhibit carrying its own source line and a provenance flag, and those read directly from the statistical system\'s own API marked <span class="flag live">live</span>. Where a figure is derived or estimated rather than published, the flag says so, and the reading under each exhibit states what it does and does not support.'
   ],
-  source: 'A synthesis of the exhibits in the views that follow. Each claim above is plotted and sourced in its own theme; nothing is asserted here that is not shown there.'
+  source: 'A summary of the exhibits in the themes that follow. Every figure above is plotted and sourced in its own theme; nothing is asserted here that is not shown there.'
 });
 
 C('findings', {
   kind: 'prose', wide: true,
-  title: 'Five findings',
-  sub: 'Each comes from an exhibit in this dashboard, and each cuts against a common reading of the data.',
+  title: 'Five measurements worth stating precisely',
+  sub: 'Each is often summarised loosely. Each is plotted and sourced in its own theme, and the link goes straight to it.',
   items: [
-    ['The consuming class is Mexico-sized, and four independent methods agree.', 'Income surveys, bottom-up spending models, asset penetration and the household expenditure survey\'s own per-capita figures all land near 140 million people — about a tenth of India. <a href="#consumption/@markers">See the markers →</a>'],
-    ['The wage-growth debate has the tiers the wrong way round.', 'Real earnings of regular salaried workers fell in eight of ten deciles while casual labourers gained in all ten. The worst-hit decile was the ₹17,000–21,000 band. <a href="#labour/@decile-growth">See the decile data →</a>'],
-    ['Job quality and pay have come apart.', 'Contracts, provident-fund coverage and paid leave all spread between 2017-18 and 2025 — a 14.1% gain. Real pay inside those jobs fell 3.8%. <a href="#labour/@lqi-vs-pay">See the divergence →</a>'],
-    ['The K-shape sits at the top 1%, not the top decile.', 'Everyone above ₹32,000 a month lost real ground over six years. Only the threshold above ₹75,000 gained. The professional middle class is on the lower arm. <a href="#labour/@thresholds">See the thresholds →</a>'],
-    ['Low unemployment is not a sign of plenty.', 'The states with the highest measured unemployment are among the richest and best-educated; the lowest rates are in some of the poorest states. Where there is nothing to live on while searching, not working is not an option. <a href="#states/@ur-states">See it state by state →</a>']
+    ['The consuming market is of the order of 140 million people, by four separate methods.', 'Income surveys, bottom-up spending models, asset penetration and the household expenditure survey\'s own per-capita figures land between roughly 130 and 150 million, about a tenth of the population. They measure related but distinct things, so they are shown separately. <a href="#consumption/@markers">See the markers →</a>'],
+    ['Real earnings fell for the salaried and rose for casual labour over the same six years.', 'Regular salaried earnings fell in eight of ten deciles between 2017-18 and 2023-24; casual earnings rose in all ten. The largest salaried fall was in the ₹17,000–21,000 band. <a href="#labour/@decile-growth">See the decile data →</a>'],
+    ['A job-quality index rose while real pay inside those jobs fell.', 'Written contracts, provident-fund coverage and paid leave all became more common between 2017-18 and 2025, a 14.1% gain on the composite index. Real pay in the same jobs fell 3.8%. The two are separate measurements over one period. <a href="#labour/@lqi-vs-pay">See both series →</a>'],
+    ['Among salaried earners, only the band above ₹75,000 a month gained in real terms.', 'Every threshold between ₹32,000 and ₹75,000 shows a real fall over six years. <a href="#labour/@thresholds">See the thresholds →</a>'],
+    ['Measured unemployment is highest in several of the richest and best-educated states.', 'The lowest recorded rates are in some of the poorest. One reading is that searching for work requires something to live on while searching; the ranking itself does not establish that. <a href="#states/@work-states">See it state by state →</a>']
+  ]
+});
+
+/* ------------------------------------------------- one state at a time */
+
+C('state-profile', {
+  kind: 'profile', wide: true,
+  measures: [
+    { data: 'nsdpStates', i: 0, label: 'Per-capita net state domestic product, 2024-25' },
+    { data: 'mpceStates', i: 0, label: 'Monthly spending per person, urban' },
+    { data: 'mpceStates', i: 1, label: 'Monthly spending per person, rural' },
+    { data: 'giniStates', i: 0, label: 'Consumption inequality, urban (Gini)', c: 'ochre' },
+    { data: 'giniStates', i: 1, label: 'Consumption inequality, rural (Gini)', c: 'ochre' },
+    { data: 'urStates', i: 0, label: 'Unemployment rate, 2023-24', c: 'ochre' },
+    { data: 'wprStates', i: 0, label: 'Worker population ratio, 2023-24' },
+    { data: 'lfprStates', i: 0, label: 'Labour force participation, all persons' },
+    { data: 'lfprStates', i: 1, label: 'Labour force participation, women' },
+    { data: 'statusStates', i: 1, label: 'Regular wage or salary, share of workers', c: 'teal' },
+    { data: 'statusStates', i: 0, label: 'Self-employed, share of workers' },
+    { data: 'statusStates', i: 2, label: 'Casual labour, share of workers' },
+    { data: 'earnStates', i: 0, label: 'Average monthly earnings, regular workers' },
+    { data: 'payKindsStates', i: 1, label: 'Self-employment monthly earnings, gross' },
+    { data: 'casualStates', i: 0, label: 'Casual labour daily wage' },
+    { data: 'ownTaxStates', i: 0, label: 'Own tax revenue, share of state output, 2023-24' },
+    { data: 'fcShares', i: 0, label: 'Share of the states\u2019 devolution pool, 2026-31' }
   ]
 });
 
@@ -147,6 +177,14 @@ const GAPS = {
     ['An award that is nine months old', 'The Sixteenth Commission\'s period began on 1 April 2026. Everything here about it is a recommendation accepted by the Union government and a budget estimate built on it, not a year of accounts. The 2026-27 figures will be revised twice before they settle.'],
     ['State spending, as against state revenue', 'This view is about where the money comes from. What states do with it — the share of schooling, health, policing and local roads they actually carry, and how well — is the other half of the question and is not here yet.']
   ],
+  'state-profile': [
+    ['A national figure to compare against', 'None of these live series publishes an all-India value, and the mean of thirty-six state figures is not one: it would need population weights the feed does not carry. The median of the states that have a figure is shown instead, and it is computed here rather than published.'],
+    ['Sampling error', 'The survey publishes standard errors for several of these rates. They are not in this feed, so a small gap between two states — or between a state and the median — may not be a real difference. Treat close figures as close, not as ordered.'],
+    ['Different denominators on different tiles', 'The labour and spending series cover thirty-six states and union territories; the two fiscal series cover the twenty-eight states the Finance Commission divides between. Each tile states how many entries its rank is out of.'],
+    ['Different years and different surveys', 'These come from separate collections with separate reference periods, which is why each tile carries its own. They describe one place, not one moment.'],
+    ['Nothing below the state', 'Districts and cities are where most of the variation actually sits, and none of it is here.']
+  ],
+
   'what-follows': [
     ['Whether any of this is politically possible', 'The reform map positions levers by difficulty, which is a judgement, not a measurement. It is flagged as an estimate for that reason.'],
     ['What each lever would cost', 'The table names trade-offs. It does not price them, and nothing here should be read as a fiscal estimate.'],
@@ -157,24 +195,24 @@ const GAPS = {
 /* -------------------------------------------------------------- topics */
 
 const TOPICS = [
-  ['The consuming class', 'consumption', 'markers'],
+  ['The size of the consuming market', 'consumption', 'markers'],
   ['What people spend', 'states', 'mpce-states'],
-  ['The investment strike', 'investment', 'invest-live'],
+  ['Private corporate investment', 'investment', 'invest-live'],
   ['Who actually invests', 'investment', 'invest-owner'],
   ['Wage growth by tier', 'labour', 'decile-growth'],
   ['Job quality against pay', 'labour', 'lqi-vs-pay'],
   ['The 616-million lattice', 'labour', 'lattice'],
-  ['Unemployment by state', 'states', 'ur-states'],
+  ['Unemployment by state', 'states', 'work-states'],
   ['Who gains from the new award', 'fiscal', 'fc-shift'],
   ['What the Union does not share', 'fiscal', 'outside-pool'],
-  ['Women in the labour force', 'states', 'lfpr-states'],
-  ['Profits without prosperity', 'corporate', 'profit-sales'],
+  ['Women in the labour force', 'states', 'work-states'],
+  ['Profit margins by sector', 'corporate', 'profit-sales'],
   ['R&D and exports', 'corporate', 'flywheel'],
   ['Risk capital', 'capital', 'savings-funnel'],
-  ['The cost wedge', 'costs', 'cost-table'],
+  ['The input cost stack', 'costs', 'cost-table'],
   ['Cost of capital', 'costs', 'capital-rates'],
-  ['Inequality', 'consumption', 'inequality'],
-  ['The reform map', 'what-follows', 'levers']
+  ['Consumption and wealth inequality', 'consumption', 'inequality'],
+  ['Proposed measures', 'what-follows', 'levers']
 ];
 
 /* --------------------------------------------------------------- views */
@@ -183,16 +221,16 @@ const VIEWS = {
 
   overview: {
     name: 'Overview',
-    eyebrow: 'Structural diagnostic · Indian economy',
-    h1: 'Is India\'s growth broad-based?',
+    eyebrow: 'The Indian economy, by theme',
+    h1: 'What the headline figures show',
     lede: 'India grows fast, on a thin foundation. The argument in full, then the evidence by theme — labour, consumption, investment, capital, the corporate sector, costs and the states — with every exhibit carrying its own source line, and those read straight from the statistical system\'s API marked as live.',
     parts: [
-      ['Where things stand', 'Eight figures that frame everything below.', ['vitals']],
-      ['The argument', 'Read this first. Everything after it is evidence.', ['narrative']],
-      ['The two blades, one chart each', 'Narrow demand, and the investment that does not follow it.', ['markers', 'invest-live']],
-      ['Five findings', 'Where this dashboard contradicts the standard account.', ['findings']],
-      ['How it all links up', 'Strip the thesis to its skeleton and it is a hierarchy of causes.', ['chain']],
-      ['By theme', 'The evidence, arranged by subject.', ['doors']],
+      ['Where things stand', 'Eight figures, each plotted and sourced in the themes that follow.', ['vitals']],
+      ['A summary of the figures', 'What the compiled sources measured, stated before any of it is plotted.', ['narrative']],
+      ['Two of the central series', 'The size of the consuming market, and private corporate investment.', ['markers', 'invest-live']],
+      ['Five measurements worth stating precisely', 'Each is plotted and sourced in its own theme.', ['findings']],
+      ['How the measures relate', 'Which figures bear on which. A map of the relationships, not a demonstration of them.', ['chain']],
+      ['By theme', 'The exhibits, arranged by subject.', ['doors']],
       ['Or go straight to an exhibit', 'Each link opens the main exhibit on that topic.', ['topics']],
       [GAP, '', ['gaps']]
     ]
@@ -207,11 +245,11 @@ const VIEWS = {
       ['Where things stand', 'Four figures on pay and its direction.', ['vitals-labour']],
       ['The headline rates, refreshed from the source', 'Participation, employment and unemployment as the survey now reports them.', ['plfs-trend']],
       ['The structure of employment', 'How 616 million people are distributed across kinds of work, and how secure each is.', ['lattice', 'status-states', 'decade-decomp', 'firm-size', 'contract-share', 'agri-share']],
-      ['What work pays', 'The distribution, and the many bases on which pay can be measured.', ['quantiles', 'earn-ladder', 'pay-ladder', 'pay-reconcile', 'earn-states']],
-      ['Who gained and who did not', 'The headline correction: the tiers in the wage debate are inverted.', ['decile-growth', 'thresholds', 'scissors']],
-      ['Quality against pay', 'Formalisation spread. Real pay inside the formal jobs fell.', ['lqi-vs-pay', 'lqi-groups']],
-      ['The supply of good jobs', 'Protected-job creation against the inflow it must absorb.', ['supply', 'channels', 'gig', 'it-split', 'fresher']],
-      ['The foundation underneath', 'The constraint no cyclical measure reaches.', ['foundations']],
+      ['What work pays', 'The distribution, and the many bases on which pay can be measured.', ['quantiles', 'earn-ladder', 'pay-ladder', 'pay-reconcile', 'pay-states']],
+      ['Change in real earnings by tier', 'Cumulative real change between 2017-18 and 2023-24, decile by decile and threshold by threshold.', ['decile-growth', 'thresholds', 'scissors']],
+      ['Job quality against pay', 'A job-quality index and real earnings over the same period, plotted together.', ['lqi-vs-pay', 'lqi-groups']],
+      ['Protected-job creation and the inflow', 'New protected jobs each year set against the number of entrants to the labour force.', ['supply', 'channels', 'gig', 'it-split', 'fresher']],
+      ['Human capital and state capacity', 'Two slower-moving measures that the exhibits above do not capture.', ['foundations']],
       [GAP, '', ['gaps']]
     ]
   },
@@ -219,7 +257,7 @@ const VIEWS = {
   consumption: {
     name: 'Consumption',
     eyebrow: 'Who can actually buy',
-    h1: 'How big is the market, really?',
+    h1: 'How large is the consuming market, and how is spending spread?',
     lede: 'The demand blade. Market size as finely as the data allows, from four independent directions — and measured directly, state by state, in what a person actually spends in a month. Pick the wrong marker and you mis-size your market by an order of magnitude.',
     parts: [
       ['The shape of the market', 'Population and spending power are mirror images.', ['pyramid', 'markers', 'middle-class', 'price-filter']],
@@ -234,13 +272,13 @@ const VIEWS = {
   investment: {
     name: 'Investment',
     eyebrow: 'Capital formation in the real economy',
-    h1: 'Why do companies not build?',
+    h1: 'How much do companies invest, and who else does?',
     lede: 'Private corporate investment has sat near 11 per cent of GDP for fifteen years, through two cycles, a corporate tax cut and a balance-sheet clean-up. The headline recovery came from government and households. These exhibits read from the national accounts directly, so they move when the accounts do.',
     parts: [
-      ['The strike, and who is not on it', 'Investment by the sector doing it.', ['invest-live', 'invest-owner']],
+      ['Investment by the sector doing it', 'Gross fixed capital formation split by who is spending.', ['invest-live', 'invest-owner']],
       ['The long run', 'Twenty-one years on a consistent definition, from the published series.', ['invest', 'firms-did']],
-      ['Can the headline number be trusted', 'Volume proxies against real GDP, and what the split does and does not prove.', ['proxies', 'proxy-cagr']],
-      ['From saving to capital', 'The mechanism that is supposed to turn one into the other.', ['saving-demand', 'capital-pipe']],
+      ['Cross-checks on the headline number', 'Physical volume proxies against the national-accounts series, and what the comparison can and cannot show.', ['proxies', 'proxy-cagr']],
+      ['From saving to capital formation', 'Each stage between household saving and productive capital, with the quantity at each.', ['saving-demand', 'capital-pipe']],
       [GAP, '', ['gaps']]
     ]
   },
@@ -248,13 +286,13 @@ const VIEWS = {
   capital: {
     name: 'Capital',
     eyebrow: 'Savings, risk capital and where it stops',
-    h1: 'Why does domestic money not fund domestic business?',
+    h1: 'Where does household saving end up?',
     lede: 'A large and growing savings pool, almost none of which reaches private markets: about half a per cent of GDP, against roughly seventeen per cent in the United States. This view follows the money from the household to the firm and shows where it stops.',
     parts: [
       ['Where things stand', 'Four figures on the funnel.', ['vitals-capital']],
       ['What households do with their savings', 'The mix, and how it has shifted.', ['savings-mix', 'fin-assets', 'saving-demand']],
       ['The funnel', 'Each stage, and what is lost at it.', ['savings-funnel', 'risk-capital-gdp', 'private-sources', 'who-controls']],
-      ['What companies do with their profits', 'Financial investments at nearly four times capital expenditure.', ['corp-financial']],
+      ['What companies do with their profits', 'Financial investments set against capital expenditure, BSE 500.', ['corp-financial']],
       [GAP, '', ['gaps']]
     ]
   },
@@ -262,12 +300,12 @@ const VIEWS = {
   corporate: {
     name: 'Corporate sector',
     eyebrow: 'Profits, concentration and research',
-    h1: 'Who is capturing the growth?',
+    h1: 'How have profits, research and concentration moved?',
     lede: 'Corporate profit sits at a share of GDP not seen before, and it has concentrated. Research spending has not followed. This view sets profit against wages, concentration against formalisation, and India\'s research intensity against the countries it hopes to export like.',
     parts: [
-      ['Profits without prosperity', 'The other blade of the scissors, and why it is sector-specific.', ['profit-sales', 'profit-gdp', 'prof-wage', 'net-income-share', 'surplus']],
-      ['Where the profit sits', 'Concentration is real — but read it as a symptom of formalisation before reading it as a cause.', ['concentration', 'duopolies']],
-      ['Research and the flywheel', 'The market-size constraint on research, and what it costs in exports.', ['rnd', 'rnd-score', 'flywheel', 'ind-china-korea']],
+      ['Profits against sales and output', 'Margins, profit as a share of GDP, and the profit-to-wage ratio, by sector where published.', ['profit-sales', 'profit-gdp', 'prof-wage', 'net-income-share', 'surplus']],
+      ['Where the profit sits', 'Concentration by sector. The exhibits carry the formalisation caveat, which bears on how it is read.', ['concentration', 'duopolies']],
+      ['Research spending and exports', 'R&D intensity, who funds it, and the composition of exports alongside it.', ['rnd', 'rnd-score', 'flywheel', 'ind-china-korea']],
       [GAP, '', ['gaps']]
     ]
   },
@@ -275,12 +313,12 @@ const VIEWS = {
   costs: {
     name: 'Costs and exports',
     eyebrow: 'What it costs to produce here',
-    h1: 'Which costs are policy-made, and what do they cost at the factory gate?',
+    h1: 'What does it cost to produce in India, input by input?',
     lede: 'A cost structure distorted upward in specific, identifiable places — capital, power, fuel, land, compliance — alongside a genuine advantage on corporate tax and wages. Fuel, power and land are not market outcomes. They are decisions, which is what makes them changeable.',
     parts: [
-      ['The policy-made costs, in four numbers', 'These are the ones a government can change.', ['vitals-gov']],
+      ['Four costs set administratively', 'Tariffs, levies and administered prices, as published.', ['vitals-gov']],
       ['The cost stack against peers', 'Unit by unit, never summed.', ['cost-table', 'capital-rates', 'real-rates', 'power', 'ind-land', 'fuel']],
-      ['What it adds up to at the gate', 'The net cost disability, and where the export door is open.', ['disability', 'sector-exports', 'labour-export', 'external']],
+      ['The aggregate comparison', 'A composite cost measure against peer economies, and export shares by sector.', ['disability', 'sector-exports', 'labour-export', 'external']],
       [GAP, '', ['gaps']]
     ]
   },
@@ -288,13 +326,13 @@ const VIEWS = {
   states: {
     name: 'States',
     eyebrow: 'The same questions, geography by geography',
-    h1: 'How different is one India from another?',
+    h1: 'How much does each measure differ by state?',
     lede: 'The first nine exhibits are read straight from MoSPI\'s open API and cover all thirty-six states and union territories; the two cost exhibits at the end are compiled, and say so. The spread from top to bottom on income per head is roughly tenfold — which is why every national average elsewhere on this dashboard is an average across that spread.',
     parts: [
       ['Income', 'What the state produces per person.', ['nsdp-states']],
       ['Spending', 'What a person in it actually spends in a month, and how unevenly.', ['mpce-states', 'gini-states']],
-      ['Work', 'Who is in the labour force, how many are working, and what happens to those looking.', ['lfpr-states', 'wpr-states', 'ur-states']],
-      ['The kind of work, and what it pays', 'A regular wage job is the scarce thing, the scarcity is uneven, and the three kinds of work are not paid alike.', ['status-states', 'pay-kinds', 'casual-wage']],
+      ['Work', 'Participation, employment and unemployment. Pick the measure; the ranking redraws.', ['work-states']],
+      ['The kind of work, and what it pays', 'The mix of self-employment, wage work and casual labour, then what each pays. Pick the pay measure; the ranking redraws.', ['status-states', 'pay-states']],
       ['Costs that differ by state', 'The two cost cuts that go below the national figure.', ['power', 'ind-land']],
       [GAP, '', ['gaps']]
     ]
@@ -302,28 +340,39 @@ const VIEWS = {
 
   fiscal: {
     name: 'Federalism',
-    eyebrow: 'Who raises the money, and who does the governing',
-    h1: 'The states do the work the base needs. The centre collects the tax.',
+    eyebrow: 'Revenue, transfers and the Finance Commission',
+    h1: 'Who raises public revenue, and how is it divided?',
     lede: 'Almost everything on this dashboard that would broaden the economic base — a school that teaches reading, a clinic that works, a land record you can rely on, a police station, a road to the next town — is a state subject. Almost all of the tax is a Union one. The system that bridges that gap was rebuilt this year: the Sixteenth Finance Commission reported in November 2025 and its award runs from April 2026. It kept the headline share exactly where it was and changed almost everything else about how it is earned and what the grants are for.',
     parts: [
       ['The headline', '', ['vitals-fiscal']],
-      ['The share, and what it is a share of', 'The number that gets argued about, and the number that decides how much it is worth.', ['fc-gtr-trend', 'pool-share', 'outside-pool']],
-      ['The new award', 'What the Sixteenth Commission changed, and who it moves money towards.', ['fc-weights', 'fc-shares', 'fc-shift']],
-      ['What the money arrives with', 'How much of it a state may actually decide, and what the grants now buy.', ['transfer-mix', 'fc-grants-purpose']],
-      ['What a state raises itself', 'The other side of the ledger, and the narrowest spread on this dashboard.', ['own-tax-states']],
+      ['The share, and what it is a share of', 'The states\' share of the divisible pool, and the pool\'s own share of gross tax revenue.', ['fc-gtr-trend', 'pool-share', 'outside-pool']],
+      ['The new award', 'The criteria the Sixteenth Commission used, the resulting shares, and the change from the Fifteenth.', ['fc-weights', 'fc-shares', 'fc-shift']],
+      ['How the money arrives', 'The split between untied devolution and tied transfers, and what the grants are for.', ['transfer-mix', 'fc-grants-purpose']],
+      ['What a state raises itself', 'Own tax revenue as a share of state output, 2023-24.', ['own-tax-states']],
+      [GAP, '', ['gaps']]
+    ]
+  },
+
+  'state-profile': {
+    name: 'One state at a time',
+    eyebrow: 'The same series, sliced by place',
+    h1: 'Every measure, for one state',
+    lede: 'The ranked exhibits under The states ranked answer which state is highest on a given measure. This answers the other question: where one state sits on all of them at once. Pick a state and every figure below changes. Each tile gives the value, the rank, and how many states carry a figure for that measure \u2014 which is not the same number on every tile.',
+    parts: [
+      ['Pick a state', '', ['state-profile']],
       [GAP, '', ['gaps']]
     ]
   },
 
   'what-follows': {
     name: 'What follows',
-    eyebrow: 'The diagnosis, and the levers',
-    h1: 'If this is right, what should change?',
+    eyebrow: 'What is measured, what is inferred, and what is proposed',
+    h1: 'What the data does not settle',
     lede: 'The argument reduced to its skeleton, a claim-by-claim assessment of how well the evidence supports it, and a map of the available levers sorted by what policy can move quickly and what it cannot. A menu of options and trade-offs, not prescriptions.',
     parts: [
-      ['The diagnosis in one page', 'Two chains, one root.', ['chain']],
-      ['How each claim holds up', 'Claim by claim, with the evidence for each.', ['scorecard']],
-      ['The levers, ranked by impact against difficulty', 'The uncomfortable shape: the highest-impact levers are also the slowest.', ['levers', 'lever-table']],
+      ['How the measures relate', 'A map of which figures bear on which. The arrows are relationships asserted by the source work, not results of a test run here.', ['chain']],
+      ['Each claim against its evidence', 'What is measured, what is inferred from the measurements, and how far each is established.', ['scorecard']],
+      ['Measures that have been proposed', 'Ranked by the source work on its own judgement of impact and difficulty. The ranking is an opinion, not a measurement, and is flagged as one on the exhibit.', ['levers', 'lever-table']],
       [GAP, '', ['gaps']]
     ]
   }
