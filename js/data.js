@@ -695,17 +695,19 @@ D.savingTree = {
           kids: [
             { n: 'Households, including unincorporated business', card: 'saving/@saving-sector', v: '18.1% of GDP',
               kids: [
-                { n: 'In financial assets', card: 'saving/@fin-assets', v: '29% of household saving', est: true },
+                { n: 'In financial assets', card: 'saving/@hh-financial', v: '₹34.31 lakh crore gross, 2023-24' },
+                { n: 'Net of what households borrow', card: 'saving/@hh-financial', v: '₹15.52 lakh crore' },
+                { n: 'What the financial half is held in', card: 'saving/@fin-assets', v: 'deposits 54%', est: true },
                 { n: 'In physical assets — housing and gold', card: 'saving/@savings-mix', v: '71% of household saving', est: true }
               ] },
             { n: 'Private corporate', card: 'saving/@saving-sector', v: '10.7% of GDP' },
             { n: 'Public corporate', card: 'saving/@saving-sector', v: '2.9% of GDP' },
             { n: 'General government', card: 'saving/@saving-sector', v: '−0.9% of GDP' }
           ] },
-        { n: 'Foreign saving', gap: 'No exhibit yet',
+        { n: 'Foreign saving',
           kids: [
-            { n: 'Foreign direct investment', gap: 'No exhibit yet' },
-            { n: 'Foreign portfolio investment', gap: 'No exhibit yet' }
+            { n: 'Foreign direct investment, net', card: 'saving/@fdi-flows', v: '$6.9bn, 2025-26' },
+            { n: 'Foreign portfolio investment, net', card: 'saving/@fpi-flows', v: '−$19.7bn equity, 2025-26' }
           ] }
       ]
     },
@@ -715,18 +717,20 @@ D.savingTree = {
       roots: [
         { n: 'By instrument',
           kids: [
-            { n: 'Debt', gap: 'No exhibit yet' },
-            { n: 'Equity', card: 'capital/@risk-capital-gdp' }
+            { n: 'Debt — corporate bonds, mostly privately placed', card: 'capital/@primary-mix', v: '₹9.0 lakh crore, 2025-26' },
+            { n: 'Equity — all primary-market routes', card: 'capital/@primary-mix', v: '₹4.5 lakh crore, 2025-26' }
           ] },
         { n: 'By market',
           kids: [
-            { n: 'Public — listed equity and funds', card: 'capital/@savings-funnel', v: '9.5% of GDP', est: true },
-            { n: 'Private — the business-formation pool', card: 'capital/@savings-funnel', v: '0.5% of GDP', est: true }
+            { n: 'Public — what firms raised in the markets', card: 'capital/@ipo-split' },
+            { n: 'Public — what the listed market is worth', card: 'capital/@market-value', v: '₹412 lakh crore' },
+            { n: 'Private — registered private funds', card: 'capital/@aif-stock', v: '₹7.50 lakh crore invested' }
           ] },
         { n: 'By intermediary',
           kids: [
             { n: 'Banks', gap: 'No exhibit yet' },
-            { n: 'Non-bank institutions, venture and private equity funds', card: 'capital/@private-sources' }
+            { n: 'Private funds — venture, private equity, private credit', card: 'capital/@aif-stock' },
+            { n: 'Who supplies the private money', card: 'capital/@private-sources' }
           ] },
         { n: 'By tenor',
           kids: [
@@ -735,18 +739,145 @@ D.savingTree = {
           ] },
         { n: 'Risk capital',
           kids: [
-            { n: 'Public equity — the listed markets', card: 'capital/@risk-capital-gdp' },
-            { n: 'Private equity',
-              kids: [
-                { n: 'Venture capital', gap: 'Not split out yet' },
-                { n: 'Growth and buyout', gap: 'Not split out yet' }
-              ] },
-            { n: 'Who supplies it', card: 'capital/@private-sources' }
+            { n: 'Public equity — new money for the firm', card: 'capital/@ipo-split', v: '₹0.81 lakh crore, Apr–Oct 2026' },
+            { n: 'Private equity and private credit — Category II', card: 'capital/@aif-stock', v: '₹13.91 lakh crore committed' },
+            { n: 'Venture capital — registered in India', card: 'capital/@aif-trend', v: '₹0.73 lakh crore committed' },
+            { n: 'Venture capital raised from abroad', gap: 'Not in any Indian return' }
           ] }
       ]
     }
   ],
-  foot: 'A branch marked <b>no exhibit yet</b> is a gap in this dashboard, not a gap in the statistics: in most cases the figures exist and have not been read in. Figures marked <i>est.</i> come from compiled industry estimates rather than from an official series, and the exhibit they link to says so.'
+  foot: 'A branch marked <b>no exhibit yet</b> is a gap in this dashboard, not a gap in the statistics: in most cases the figures exist and have not been read in. <b>Not in any Indian return</b> is the other kind — a quantity no official source measures. Figures marked <i>est.</i> come from compiled industry estimates rather than from an official series, and the exhibit they link to says so.'
+};
+
+/* --------------------------------------------- 06b SAVING AND RISK CAPITAL
+   Official figures — SEBI on private funds and the primary market, the RBI
+   Handbook on foreign investment, market value and household balance sheets,
+   NSDL on portfolio flows — taken from the India Policy Vitals compilation at
+   https://sachindrasahu.github.io/india-policy-vitals/capital-markets/
+   (built 21 December 2026), which reads each official table and publishes the
+   workings. Each card names the originating source as well as the
+   compilation, so a reader can check either. */
+
+D.aifStock = {
+  labels: ['Category I|venture, social, infrastructure', 'Category II|private equity and private credit', 'Category III|hedge-fund strategies'],
+  series: [
+    { name: 'Commitments raised', data: [1.17, 13.91, 3.61] },
+    { name: 'Funds raised', data: [0.64, 4.94, 2.4] },
+    { name: 'Investments made', data: [0.52, 4.48, 2.51] },
+  ], unit: '₹ lakh crore', dp: 2,
+  foot: 'As at Sep 2026, cumulative since 2012. The three categories sum to the published totals of 18.68, 7.99 and 7.5 lakh crore. Within Category I, funds registered as venture capital account for 0.73 lakh crore of commitments, 0.43 raised and 0.36 invested. Much of the venture money in Indian start-ups comes from funds based abroad and is not registered here, so this is the domestic registered pool, not the whole of it.'
+};
+
+D.aifTotal = {
+  labels: ['2013', '2014', '2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'],
+  series: [
+    { name: 'Commitments raised', data: [0.01, 0.13, 0.23, 0.39, 0.84, 1.65, 2.82, 3.7, 4.51, 6.41, 8.34, 11.35, 13.49, 16.94] },
+    { name: 'Funds raised', data: [0.01, 0.04, 0.1, 0.23, 0.41, 0.85, 1.34, 1.87, 2.3, 3.14, 3.66, 4.52, 5.63, 7.03] },
+    { name: 'Investments made', data: [0, 0.03, 0.07, 0.18, 0.35, 0.61, 1.1, 1.53, 2, 2.84, 3.38, 4.07, 5.38, 6.76] },
+  ], unit: '₹ lakh crore', dp: 2
+};
+
+D.aifCat1 = {
+  labels: ['2013', '2014', '2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'],
+  series: [
+    { name: 'Commitments raised', data: [0, 0.06, 0.09, 0.11, 0.21, 0.28, 0.34, 0.39, 0.45, 0.53, 0.59, 0.77, 0.89, 1.05] },
+    { name: 'Funds raised', data: [0, 0, 0.02, 0.04, 0.08, 0.11, 0.14, 0.18, 0.24, 0.29, 0.28, 0.41, 0.49, 0.59] },
+    { name: 'Investments made', data: [0, 0, 0.01, 0.03, 0.06, 0.08, 0.11, 0.15, 0.19, 0.24, 0.24, 0.33, 0.43, 0.51] },
+  ], unit: '₹ lakh crore', dp: 2
+};
+
+D.aifCat2 = {
+  labels: ['2013', '2014', '2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'],
+  series: [
+    { name: 'Commitments raised', data: [0.01, 0.06, 0.12, 0.24, 0.52, 1.06, 2.05, 2.82, 3.57, 5.19, 6.94, 9.13, 10.3, 12.74] },
+    { name: 'Funds raised', data: [0, 0.03, 0.06, 0.15, 0.25, 0.5, 0.84, 1.25, 1.62, 2.23, 2.66, 3.21, 3.67, 4.44] },
+    { name: 'Investments made', data: [0, 0.02, 0.05, 0.12, 0.21, 0.34, 0.68, 1.01, 1.4, 1.99, 2.43, 2.76, 3.32, 4.13] },
+  ], unit: '₹ lakh crore', dp: 2
+};
+
+D.aifCat3 = {
+  labels: ['2013', '2014', '2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'],
+  series: [
+    { name: 'Commitments raised', data: [0, 0.01, 0.02, 0.04, 0.12, 0.31, 0.43, 0.49, 0.5, 0.69, 0.81, 1.45, 2.3, 3.15] },
+    { name: 'Funds raised', data: [0, 0.01, 0.02, 0.04, 0.08, 0.24, 0.37, 0.44, 0.44, 0.61, 0.71, 0.9, 1.47, 2] },
+    { name: 'Investments made', data: [0, 0, 0.02, 0.04, 0.08, 0.19, 0.31, 0.37, 0.42, 0.61, 0.71, 0.98, 1.63, 2.13] },
+  ], unit: '₹ lakh crore', dp: 2
+};
+
+D.aifVc = {
+  labels: ['2013', '2014', '2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'],
+  series: [
+    { name: 'Commitments raised', data: [0, 0, 0.01, 0.03, 0.13, 0.17, 0.2, 0.25, 0.28, 0.37, 0.42, 0.53, 0.62, 0.74] },
+    { name: 'Funds raised', data: [0, 0, 0, 0.01, 0.03, 0.04, 0.06, 0.1, 0.13, 0.19, 0.22, 0.3, 0.37, 0.45] },
+    { name: 'Investments made', data: [0, 0, 0, 0.01, 0.02, 0.03, 0.05, 0.07, 0.1, 0.16, 0.19, 0.25, 0.32, 0.39] },
+  ], unit: '₹ lakh crore', dp: 2
+};
+
+D.ipoSplit = {
+  labels: ['22-23', '23-24', '24-25', '25-26', '26-27|Apr\u2013Oct'],
+  series: [
+    { name: 'New money for the firm', data: [16.5, 34.5, 66.7, 78.9, 80.6] },
+    { name: 'Paid to selling shareholders', data: [38.3, 33.4, 105.6, 109.7, 64.6] },
+  ], unit: '₹ thousand crore', dp: 1,
+  foot: 'Main board and SME boards together. The last column is (Apr to Oct) only, not a full year.'
+};
+
+D.primaryMix = {
+  head: ['Route', '22-23', '23-24', '24-25', '25-26', '26-27 Apr–Oct'],
+  align: ['', 'num', 'num', 'num', 'num', 'num'],
+  rows: [
+    ['IPO: new money for the firm', '0.16', '0.35', '0.67', '0.79', '0.81'],
+    ['IPO: paid to selling shareholders', '0.38', '0.33', '1.06', '1.10', '0.65'],
+    ['Follow-on public offers', '0.04', '0.00', '0.18', '0.00', '0.00'],
+    ['Rights issues', '0.07', '0.15', '0.20', '0.46', '0.05'],
+    ['Preferential allotments', '0.84', '0.45', '0.84', '1.48', '1.56'],
+    ['Qualified institutional placements', '0.08', '0.69', '1.36', '0.68', '0.69'],
+    ['Corporate bonds, mostly privately placed', '7.54', '8.38', '9.87', '9.00', '5.05'],
+  ],
+  foot: '₹ lakh crore. The last column is (Apr to Oct) only. Offers for sale through the stock exchange are published on a different definition and are not added in.'
+};
+
+D.mcapTrend = {
+  labels: ['04-05', '05-06', '06-07', '07-08', '08-09', '09-10', '10-11', '11-12', '12-13', '13-14', '14-15', '15-16', '16-17', '17-18', '18-19', '19-20', '20-21', '21-22', '22-23', '23-24', '24-25', '25-26'],
+  series: [{ name: 'Market capitalisation, BSE', data: [16.98, 30.22, 35.45, 51.38, 30.86, 61.66, 68.39, 62.15, 63.88, 74.15, 101.49, 94.75, 121.55, 142.25, 151.09, 113.49, 204.31, 264.07, 258.2, 386.97, 412.88, 412.41] }],
+  unit: '₹ lakh crore', dp: 0
+};
+
+D.marketPe = {
+  labels: ['21-22', '22-23', '23-24', '24-25', '25-26'],
+  series: [{ name: 'Price-earnings ratio, BSE Sensex', data: [29.53, 22.91, 24.1, 23.2, 22.71] }],
+  unit: '', dp: 1
+};
+
+D.fdiFlows = {
+  labels: ['04-05', '05-06', '06-07', '07-08', '08-09', '09-10', '10-11', '11-12', '12-13', '13-14', '14-15', '15-16', '16-17', '17-18', '18-19', '19-20', '20-21', '21-22', '22-23', '23-24', '24-25', '25-26'],
+  series: [
+    { name: 'Gross inflows', data: [6.1, 9, 22.8, 34.8, 41.9, 37.7, 36, 46.6, 34.3, 36, 45.1, 55.6, 60.2, 61, 62, 74.4, 82, 84.8, 71.4, 71.3, 80.6, 94.8] },
+    { name: 'Repatriation and disinvestment', data: [0.1, 0.1, 0.1, 0.1, 0.2, 4.6, 7, 13.6, 7.3, 5.3, 9.9, 10.7, 18, 21.5, 18.7, 18.4, 27, 28.6, 29.3, 44.5, 51.5, 54] },
+    { name: 'Outward investment by Indian firms', data: [2.3, 5.9, 15, 18.8, 19.4, 15.1, 17.2, 10.9, 7.1, 9.2, 4, 8.9, 6.6, 9.1, 12.6, 13, 11, 17.6, 14, 16.7, 28.2, 33.8] },
+    { name: 'Net FDI', data: [3.7, 3, 7.7, 15.9, 22.4, 18, 11.8, 22.1, 19.8, 21.6, 31.3, 36, 35.6, 30.3, 30.7, 43, 44, 38.6, 28, 10.2, 1, 6.9] },
+  ], unit: '$bn', dp: 1,
+  foot: 'Gross inflows less repatriation gives direct investment to India; less outward investment by Indian firms, that gives net FDI. Net FDI falls to $1.0bn in 2024-25, the lowest in the series, in the same year gross inflows reach $80.6bn.'
+};
+
+D.fpiFlows = {
+  labels: ['10-11', '11-12', '12-13', '13-14', '14-15', '15-16', '16-17', '17-18', '18-19', '19-20', '20-21', '21-22', '22-23', '23-24', '24-25', '25-26', '26-27|to Nov'],
+  series: [
+    { name: 'Equity', data: [24.29, 9.01, 25.83, 13.44, 18.37, -2.01, 8.46, 3.96, 0.12, 1.29, 37.03, -18.47, -5.11, 25.27, -14.63, -19.69, -0.52] },
+    { name: 'Debt', data: [7.93, 9.92, 5.21, -4.57, 27.32, -0.51, -0.87, 18.5, -6.13, -5.43, -2.22, 1.98, -0.37, 14.23, 16.86, 2.84, 5.58] },
+  ], unit: '$bn', dp: 1,
+  foot: 'Net purchases less sales. The last column is 2026-27 to Nov 2026 only. A third, much smaller, category covering hybrid instruments is left out; it has never exceeded $1.6bn in a year.'
+};
+
+D.hhFinancial = {
+  labels: ['08-09', '09-10', '10-11', '11-12', '12-13', '13-14', '14-15', '15-16', '16-17', '17-18', '18-19', '19-20', '20-21', '21-22', '22-23', '23-24'],
+  series: [
+    { name: 'Gross financial assets', data: [7.27, 9.9, 10.8, 9.33, 10.64, 11.91, 12.57, 14.96, 16.15, 20.56, 22.64, 23.25, 30.67, 26.12, 29.28, 34.31] },
+    { name: 'Financial liabilities', data: [1.64, 2.03, 2.78, 2.9, 3.3, 3.59, 3.77, 3.85, 4.69, 7.51, 7.71, 7.75, 7.37, 8.99, 15.96, 18.79] },
+    { name: 'Net financial saving', data: [5.63, 7.86, 8.02, 6.43, 7.34, 8.32, 8.8, 11.11, 11.46, 13.06, 14.92, 15.5, 23.3, 17.13, 13.31, 15.52] },
+  ], unit: '₹ lakh crore', dp: 2,
+  foot: 'Flows in the year, not stocks. Net financial saving is gross assets less liabilities, and it falls to 13.31 lakh crore in 2022-23 while gross assets rise: the fall is borrowing, not a fall in saving. The 2023-24 liabilities include the merger of a large housing finance company into a bank, which moves lending between categories.'
 };
 
 /* --------------------------------------------------------- 07 SYNTHESIS */

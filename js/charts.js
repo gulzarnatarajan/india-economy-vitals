@@ -90,20 +90,66 @@ function applyDefaults() {
 const esc = (v) => String(v).replace(/[&<>"]/g, (ch) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
-function clearReadout(box) {
-  if (!box.classList.contains('on')) return;
-  box.classList.remove('on');
-  box.innerHTML = box.dataset.hint || '';
+/* One box for the whole page, moved to the cursor rather than one strip per
+   card. It is a plain element outside the canvas, so it is not bound to the
+   render loop, the device-pixel ratio or the chart's own clipping — the three
+   things that can leave a canvas-drawn tooltip invisible — and it is still
+   where the eye already is. */
+let ROBOX = null;
+
+function readoutBox() {
+  if (ROBOX && ROBOX.isConnected) return ROBOX;
+  ROBOX = document.createElement('div');
+  ROBOX.className = 'ro-pop';
+  ROBOX.setAttribute('role', 'status');
+  ROBOX.setAttribute('aria-live', 'polite');
+  document.body.appendChild(ROBOX);
+  return ROBOX;
+}
+
+function hideReadout() {
+  if (ROBOX) { ROBOX.classList.remove('on'); ROBOX.textContent = ''; }
+}
+
+/* Placed from the canvas box and the event's chart-relative position rather
+   than from clientX/clientY, because a touch event carries the latter in a
+   different shape and a tap should answer like a hover. */
+function placeReadout(box, chart, ev) {
+  const r = chart.canvas.getBoundingClientRect();
+  const x = r.left + (ev && typeof ev.x === 'number' ? ev.x : r.width / 2);
+  const y = r.top + (ev && typeof ev.y === 'number' ? ev.y : r.height / 2);
+  const pad = 8;
+  const gap = 18;
+  // Measured off-screen in the same frame, so nothing paints at the corner first.
+  box.style.left = '-9999px';
+  box.style.top = '0px';
+  box.classList.add('on');
+  const w = box.offsetWidth;
+  const h = box.offsetHeight;
+  let left = x + gap;
+  let top = y + gap;
+  if (left + w + pad > window.innerWidth) left = x - gap - w;
+  if (left < pad) left = Math.max(pad, Math.min(x - w / 2, window.innerWidth - w - pad));
+  if (top + h + pad > window.innerHeight) top = y - gap - h;
+  if (top < pad) top = pad;
+  box.style.left = Math.round(left) + 'px';
+  box.style.top = Math.round(top) + 'px';
 }
 
 const readout = {
   id: 'readout',
+  /* The canvas tooltip is kept alive and stopped at the last moment. Setting
+     `enabled: false` would be the obvious way to silence it, and it is the
+     wrong one: that also stops the tooltip model resolving its title and its
+     body, which is what the box below reads. Cancelling the draw leaves every
+     other path exactly as it was, and leaves one box on screen instead of two.
+     Measured: with `enabled: false`, body comes back empty on every chart. */
+  beforeTooltipDraw() { return false; },
   afterEvent(chart, args) {
-    const box = chart.canvas && chart.canvas.__readout;
-    if (!box) return;
     const t = chart.tooltip;
     const act = (t && t.getActiveElements) ? t.getActiveElements() : [];
-    if (!act.length || args.inChartArea === false) { clearReadout(box); return; }
+    if (!act.length || args.inChartArea === false) { hideReadout(); return; }
+    const box = readoutBox();
     /* title and body are plain assignments on the tooltip model, written the
        moment the pointer lands. Only the box's geometry and its opacity are
        animated — which is exactly the part this strip does without. */
@@ -120,9 +166,9 @@ const readout = {
     }).filter(Boolean);
     /* Some exhibits name the mark and put nothing after it — a scatter whose
        axes already carry the two readings. A name is still an answer. */
-    if (!parts.length && !title) { clearReadout(box); return; }
-    box.classList.add('on');
+    if (!parts.length && !title) { hideReadout(); return; }
     box.innerHTML = (title ? '<b class="ro-k">' + esc(title) + '</b>' : '') + parts.join('');
+    placeReadout(box, chart, args.event);
   }
 };
 

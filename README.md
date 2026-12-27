@@ -42,6 +42,19 @@ something is cheap.
 Each view ends with *"What this view cannot answer yet"* — an explicit list of
 the questions the evidence does not reach. Keep that honest as you add material.
 
+## Where the figures come from
+
+Most exhibits are read live from MoSPI's open API by `tools/fetch-live.rb`, or
+typed from a named report. The saving-and-capital exhibits added in December
+2026 — private funds, the primary market, foreign investment, market value and
+household balance sheets — are official SEBI, RBI and NSDL figures taken from
+the compilation at
+[India Policy Vitals](https://sachindrasahu.github.io/india-policy-vitals/capital-markets/),
+which reads each official table and publishes its workings. Those cards name
+the originating source and the compilation both, so a reader can check either.
+The RBI Handbook's own file server answers automated requests with a CAPTCHA,
+which is why the figures are not fetched here directly.
+
 ## Neutrality
 
 The dashboard reports measurements and attributes interpretations. In practice:

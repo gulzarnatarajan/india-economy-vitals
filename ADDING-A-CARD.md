@@ -356,21 +356,28 @@ ruby tools/validate-palette.rb "#B23A1C,#007A5E,#B07C12,#6E4B9E" light "#F7F2E7"
 
 ## The hover readout
 
-Every chart card gets one for free: a strip above the plot that says
-`Hover the chart to read its figures — or tap it.` at rest, and carries the
-hovered reading as text once the pointer lands. It is built in
-`renderChart()` and filled by the globally registered `readout` plugin in
-`js/charts.js`, which reads the same tooltip model the canvas tooltip uses.
+Every chart card gets one for free: a box that follows the cursor and carries
+the hovered reading as text. It is built by the globally registered `readout`
+plugin in `js/charts.js`, which reads the same tooltip model the canvas
+tooltip would have drawn, and placed by `placeReadout()` from the canvas box
+and the event's chart-relative position — not from `clientX`/`clientY`, so a
+tap answers like a hover.
+
+The canvas tooltip is kept alive and cancelled at the moment it would draw,
+via `beforeTooltipDraw`. Do not reach for `plugins.tooltip.enabled = false`
+instead: that also stops the tooltip model resolving its title and body, which
+is what the box reads, and every chart goes silent.
 
 Nothing is needed to opt in, and there is nothing to opt out of. Two
 consequences worth knowing when writing a new card:
 
-- Whatever the card's `tooltip.callbacks.label` returns is what the strip
-  says, so a callback that returns `''` leaves the strip showing the mark's
-  name alone. That is intentional for a scatter whose axes already carry the
-  two readings.
-- The strip wraps rather than clips, so a four-series chart in a narrow card
-  grows the strip by a line. It never hides a figure.
+- Whatever the card's `tooltip.callbacks.label` returns is what the box says,
+  so a callback that returns `''` leaves the box showing the mark's name
+  alone. That is intentional for a scatter whose axes already carry the two
+  readings.
+- The box wraps rather than clips, so a four-series chart grows it by a line.
+  It never hides a figure.
+
 
 ## A map rather than an exhibit: `kind: 'tree'`
 

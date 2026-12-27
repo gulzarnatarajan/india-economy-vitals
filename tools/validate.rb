@@ -371,6 +371,26 @@ begin
   check(own.length == 28 && own.min < base && base < own.max,
         'the all-states own-tax line falls inside the state range', fails)
 
+  # The four foreign-investment lines are one subtraction, and the card says so
+  # in as many words. If the arithmetic stops holding, the lines came from
+  # different vintages of the table and the chart is telling a story about a
+  # revision rather than about the economy.
+  fdi = dnums(dblock('fdiFlows'))
+  gross, repat, outward, net = fdi
+  checks += 1
+  check(fdi.length == 4 && gross.length == net.length &&
+        gross.each_index.all? { |i| ((gross[i] - repat[i] - outward[i]) - net[i]).abs <= 0.15 },
+        'gross inflows less repatriation less outward investment gives net FDI, every year', fails)
+
+  # SEBI publishes the three categories and their total. The stock card draws
+  # the categories and quotes the totals in its footnote; this is the check that
+  # the quoted totals are the ones the categories add to.
+  aif = dnums(dblock('aifStock'))
+  claimed = dblock('aifStock').scan(/totals of ([\d.]+), ([\d.]+) and ([\d.]+) lakh crore/).first
+  checks += 1
+  check(aif.length == 3 && claimed && aif.each_with_index.all? { |row, i| (row.sum - claimed[i].to_f).abs <= 0.02 },
+        'the three AIF categories sum to the totals the card quotes', fails)
+
   outside = dnums(dblock('outsidePool')).first
   checks += 1
   check((outside.sum / 100 - 4.61).abs < 0.011,
@@ -410,7 +430,10 @@ begin
 
   # Every card id a view arranges must exist, or the page prints "Missing card".
   card_ids = cards_src.scan(/^C\('([^']+)'/).flatten + views_src.scan(/^C\('([^']+)'/).flatten
-  arranged = views_src[/const VIEWS = \{.*/m].to_s.scan(/\[(?:'[^']*'|GAP), '[^']*', \[([^\]]*)\]\]/)
+  # A part's description is a JS string and may contain an escaped quote, so the
+  # pattern has to step over one. Stopping at it would drop the whole part from
+  # this list, and the check would pass by not looking.
+  arranged = views_src[/const VIEWS = \{.*/m].to_s.scan(/\[(?:'(?:[^'\\]|\\.)*'|GAP), '(?:[^'\\]|\\.)*', \[([^\]]*)\]\]/)
                      .flatten.join(',').scan(/'([^']+)'/).flatten.uniq
   unknown = arranged - card_ids - ['gaps']
   check(unknown.empty?,
@@ -437,7 +460,7 @@ begin
   tree_links = data_src.scan(%r{card: '([a-z0-9-]+)/@([a-z0-9-]+)'})
   arranged_by_view = {}
   views_src[/const VIEWS = \{.*/m].to_s.scan(/^  '?([a-z-]+)'?: \{(.*?)\n  \},/m).each do |v, body|
-    arranged_by_view[v] = body.scan(/\[(?:'[^']*'|GAP), '[^']*', \[([^\]]*)\]\]/)
+    arranged_by_view[v] = body.scan(/\[(?:'(?:[^'\\]|\\.)*'|GAP), '(?:[^'\\]|\\.)*', \[([^\]]*)\]\]/)
                               .flatten.join(',').scan(/'([^']+)'/).flatten
   end
   broken = tree_links.reject do |view, card|

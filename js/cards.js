@@ -202,6 +202,103 @@ C('saving-sector', {
   read: 'Household saving falls from 23.6% of GDP in 2011-12 to 18.1% in 2023-24, while private corporate saving moves between roughly 9.5% and 12%. General government saving is negative throughout and reaches −6.7% in 2020-21. Total gross saving over the period falls by about four percentage points of GDP, and the household line accounts for most of that movement. The series is drawn as lines rather than stacked because one of the four is negative.'
 });
 
+C('aif-stock', {
+  kind: 'chart', form: 'grouped', data: 'aifStock', wide: true,
+  title: 'The private pool, by category',
+  sub: 'Alternative Investment Funds registered with SEBI: commitments raised, money actually raised against those commitments, and money invested. Cumulative since 2012.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('Commitments raised', 'Funds raised', 'Investments made'),
+  source: 'SEBI, cumulative commitments raised, funds raised and investments made by Alternative Investment Funds, published quarterly. Compiled by <a href="https://sachindrasahu.github.io/india-policy-vitals/capital-markets/">India Policy Vitals</a> from the SEBI quarterly tables.',
+  read: 'The three stages are not the same quantity. A commitment is a promise by an investor to put money in when the fund calls it; funds raised is what has been called; investments made is what has gone out to companies. Across all categories, commitments are 18.68 lakh crore and investments 7.50 lakh crore, so roughly two-fifths of what has been promised has reached a company. Category II — private equity and private credit — is three-quarters of the pool. Category I, which holds the venture and infrastructure funds, is about one-sixteenth of it.'
+});
+
+C('aif-trend', {
+  kind: 'chart', form: 'line', data: 'aifTotal', wide: true,
+  filter: { label: 'Category', options: [
+    { data: 'aifTotal', name: 'All categories' },
+    { data: 'aifCat2', name: 'Category II' },
+    { data: 'aifCat3', name: 'Category III' },
+    { data: 'aifCat1', name: 'Category I' },
+    { data: 'aifVc', name: 'Registered venture capital' }
+  ] },
+  title: 'The private pool, year by year',
+  sub: 'The same three stages at each March, cumulative since the category was created in 2012.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('Commitments raised', 'Funds raised', 'Investments made'),
+  source: 'SEBI, cumulative commitments raised, funds raised and investments made by Alternative Investment Funds, published quarterly. Compiled by <a href="https://sachindrasahu.github.io/india-policy-vitals/capital-markets/">India Policy Vitals</a> from the SEBI quarterly tables.',
+  read: 'The pool grows from almost nothing in 2013 to 16.94 lakh crore of commitments by March 2026. The gap between commitments and investments widens as it grows, which is what a young asset class looks like: money is promised before it is called, and called before it is deployed. The venture capital line is the one to read against the rest — it is close to flat in the most recent years while the total continues to rise.'
+});
+
+C('ipo-split', {
+  kind: 'chart', form: 'grouped', data: 'ipoSplit',
+  title: 'What an initial public offering is for',
+  sub: 'Money raised through IPOs, split between new shares issued by the firm and existing shares sold by its owners.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('New money for the firm', 'Paid to selling shareholders'),
+  source: 'SEBI Bulletin, consolidated table of money raised through the primary market. Compiled by <a href="https://sachindrasahu.github.io/india-policy-vitals/capital-markets/">India Policy Vitals</a>, every issue read.',
+  read: 'Only the first bar is capital formation: it is money that reaches the company and can be spent on something. The second is a change of owner — existing shareholders selling to new ones, with nothing added to the firm. In 2024-25 and 2025-26 the second exceeded the first. The distinction is invisible in the headline figure for money raised, which adds them together.'
+});
+
+C('primary-mix', {
+  kind: 'table', data: 'primaryMix', wide: true,
+  title: 'Every route by which firms raised money',
+  sub: 'The primary market in full, in lakh crore, alongside the corporate bond market.',
+  flags: ['PUBLISHED'],
+  source: 'SEBI Bulletin, consolidated table of money raised through the primary market. Compiled by <a href="https://sachindrasahu.github.io/india-policy-vitals/capital-markets/">India Policy Vitals</a>, every issue read.',
+  read: 'Public equity is the smallest of these. Preferential allotments and qualified institutional placements — shares sold to selected investors rather than to the public — raise more than IPOs do, and corporate bonds raise several times the whole of equity. A dashboard that discussed only the IPO market would be discussing the smallest channel.'
+});
+
+C('market-value', {
+  kind: 'chart', form: 'line', data: 'mcapTrend', wide: true,
+  filter: { label: 'Measure', options: [
+    { data: 'mcapTrend', name: 'Market capitalisation',
+      title: 'What the listed market is worth',
+      sub: 'Market capitalisation of companies listed on the BSE, at the end of each financial year.',
+      legend: [['Market capitalisation', 'c1']],
+      read: 'Listed market value rises from about 17 lakh crore in 2004-05 to about 412 lakh crore in 2024-25, and is flat in the year after. This is a valuation, not money raised: it moves with prices as much as with issuance, and the primary-market exhibits above are the part that reaches firms.' },
+    { data: 'marketPe', name: 'Price-earnings ratio',
+      title: 'What the market pays for a rupee of earnings',
+      sub: 'Price-earnings ratio of the BSE Sensex, at the end of each financial year.',
+      legend: [['Price-earnings ratio', 'c1']],
+      read: 'The ratio falls from 29.5 at the end of 2021-22 to 22.7 at the end of 2025-26. The Handbook publishes it for these five years on this basis; earlier years are on definitions that are not joined to it here.' }
+  ] },
+  title: 'What the listed market is worth',
+  sub: 'Market capitalisation of companies listed on the BSE, at the end of each financial year.',
+  flags: ['PUBLISHED'],
+  legend: [['Market capitalisation', 'c1']],
+  source: 'Reserve Bank of India, Handbook of Statistics on the Indian Economy 2025-26. Compiled by <a href="https://sachindrasahu.github.io/india-policy-vitals/capital-markets/">India Policy Vitals</a>.'
+});
+
+C('fdi-flows', {
+  kind: 'chart', form: 'line', data: 'fdiFlows', wide: true,
+  title: 'Direct investment, in and out',
+  sub: 'Foreign direct investment on a balance-of-payments basis, in US dollars.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('Gross inflows', 'Repatriation and disinvestment', 'Outward investment by Indian firms', 'Net FDI'),
+  source: 'Reserve Bank of India, Handbook of Statistics on the Indian Economy 2025-26. Compiled by <a href="https://sachindrasahu.github.io/india-policy-vitals/capital-markets/">India Policy Vitals</a>.',
+  read: 'The four lines are one subtraction. Gross inflows reach a record $94.8bn in 2025-26, and net FDI is $6.9bn, after $1.0bn in 2024-25 — the lowest in the series. The two things that opened the gap are repatriation and disinvestment, which rose from about $18bn before 2020 to $54bn, and outward investment by Indian firms, which rose to $33.8bn. Gross inflows and net FDI answer different questions and the headline number is usually the gross one.'
+});
+
+C('fpi-flows', {
+  kind: 'chart', form: 'grouped', data: 'fpiFlows', wide: true,
+  title: 'Portfolio money, in and out',
+  sub: 'Net foreign portfolio investment by financial year, in US dollars. Negative means net selling.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('Equity', 'Debt'),
+  source: 'NSDL FPI Monitor, net investment by month and type. Compiled by <a href="https://sachindrasahu.github.io/india-policy-vitals/capital-markets/">India Policy Vitals</a>.',
+  read: 'Portfolio flows reverse in a way direct investment does not: equity records $37.0bn of net buying in 2020-21 and $19.7bn of net selling in 2025-26. Debt and equity do not move together — 2024-25 combines the largest equity outflow of the period with $16.9bn into debt, following India\'s inclusion in global bond indices. This is money that can leave, and the exhibits above on direct investment and private funds are money that is harder to withdraw.'
+});
+
+C('hh-financial', {
+  kind: 'chart', form: 'line', data: 'hhFinancial', wide: true,
+  title: 'What households save in financial form, after what they borrow',
+  sub: 'Household gross financial assets, financial liabilities and the net of the two, as flows in each year.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('Gross financial assets', 'Financial liabilities', 'Net financial saving'),
+  source: 'Reserve Bank of India, Handbook of Statistics on the Indian Economy 2025-26. Compiled by <a href="https://sachindrasahu.github.io/india-policy-vitals/capital-markets/">India Policy Vitals</a>.',
+  read: 'Gross financial assets rise throughout. Net financial saving does not: it peaks at 23.3 lakh crore in 2020-21 and falls to 13.31 lakh crore in 2022-23, because liabilities rose faster than assets. Reported as a fall in household saving, that movement is mostly a rise in household borrowing. The two lines have to be read together, which is why the gross figure alone is not shown anywhere on this dashboard.'
+});
+
 C('savings-mix', {
   kind: 'chart', form: 'stack', data: 'savingsMix',
   title: 'Where Indians save, and where others do',

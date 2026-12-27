@@ -280,14 +280,6 @@ function renderChart(def, id, onKey) {
   cv.setAttribute('role', 'img');
   plot.append(cv);
 
-  /* The strip sits above the plot, in the eye's path on the way to the chart,
-     and it keeps its height whether or not it is answering, so nothing below
-     it moves as the cursor travels along a series. */
-  const read = H('div', 'readout');
-  read.dataset.hint = '<span class="ro-hint">Hover the chart to read its figures &mdash; or tap it.</span>';
-  read.innerHTML = read.dataset.hint;
-  read.setAttribute('aria-live', 'polite');
-  cv.__readout = read;
 
   const btn = H('button', 'tbl-btn', 'Show data');
   btn.setAttribute('aria-expanded', 'false');
@@ -344,13 +336,13 @@ function renderChart(def, id, onKey) {
     const sel = H('select');
     opts.forEach(o => { const el = H('option', '', o.name); el.value = o.data; sel.append(el); });
     sel.value = key;
-    sel.onchange = () => { key = sel.value; clearReadout(read); build(); if (onKey) onKey(key); };
+    sel.onchange = () => { key = sel.value; hideReadout(); build(); if (onKey) onKey(key); };
     lab.append(sel);
     ctl.append(lab);
   }
 
   requestAnimationFrame(build);
-  return { plot, btn, tv, ctl, read };
+  return { plot, btn, tv, ctl };
 }
 
 /* ------------------------------------------------------------- one card */
@@ -443,9 +435,9 @@ function renderCard(id, viewKey) {
       readD.hidden = !read;
     };
 
-    const { plot, btn, tv, ctl, read } = renderChart(def, id, setFor);
+    const { plot, btn, tv, ctl } = renderChart(def, id, setFor);
     if (ctl) fig.append(ctl);
-    fig.append(read, plot);
+    fig.append(plot);
     setFor(opts ? opts[0].data : def.data);
     fig.append(srcP, stampP, footP, readD, btn, tv);
   } else {
@@ -667,6 +659,7 @@ function route() {
 
   // stop first: a chart torn down mid-animation keeps a frame queued, and the
   // animator then runs it against an instance that no longer has its callbacks
+  hideReadout();
   while (live.length) { const ch = live.pop(); try { ch.destroy(); } catch { /* already gone */ } }
 
   if (!k0 || k0 === 'home') return renderHome();

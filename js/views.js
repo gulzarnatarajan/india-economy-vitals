@@ -148,12 +148,13 @@ const GAPS = {
     ['What households are actually building', '"Household" investment in the national accounts includes unincorporated businesses, so the line mixes dwellings with small-enterprise capital. The split is not published annually.']
   ],
   saving: [
-    ['Foreign saving, and the FDI and FPI split', 'The external branch of the map. The Reserve Bank publishes both in its Handbook of Statistics and its balance-of-payments releases; neither is read in here yet, and the figures are deliberately not reconstructed from memory.'],
     ['Household saving split between financial and physical assets, from the national accounts', 'The split shown here is a compiled estimate. The national accounts publish the household financial and physical saving series themselves, but not through the open API endpoint this dashboard reads, so it would have to come from the published statements.'],
-    ['Net household financial saving, after borrowing', 'Gross financial saving less household liabilities. The gross figure alone has been read as a fall in saving when part of it is a rise in borrowing, and the two should be shown together or not at all.'],
+    ['Where foreign direct investment goes', 'The balance-of-payments total is here; the split by sector and by source country is published separately by DPIIT and is not read in yet.'],
     ['The saving–investment gap', 'Gross capital formation less gross saving should approximate the current account deficit. Computed from the two national-accounts series the open API carries, it comes out negative in seven of thirteen years, which contradicts the balance of payments: the two series are not on a common basis. It is left out rather than published with a caveat.']
   ],
   capital: [
+    ['Venture capital raised from abroad', 'The private-fund figures here are the domestic registered pool. Much of the venture money in Indian start-ups is raised by funds based outside India and never appears in a SEBI return, so this understates venture capital by an unknown amount.'],
+    ['What the private funds bought', 'SEBI publishes commitments, funds raised and investments by category, not by the sector or stage of the companies invested in.'],
     ['What the unlisted market is worth', 'Private-market figures come from industry trackers rather than a statistical system, and they count announced rounds rather than deployed money.'],
     ['Where pension money actually sits', 'The claim that EPFO and NPS hold nothing in alternative investment funds comes from their own disclosures, which are not uniform across years. The direction is not in doubt; the precision is.'],
     ['Household financial assets by tier', 'The savings-mix exhibits are national aggregates. Which households hold the equity, and which hold only a deposit and some gold, is not published.']
@@ -297,7 +298,8 @@ const VIEWS = {
     parts: [
       ['The map', 'The whole subject on one page, with the gaps marked.', ['saving-tree']],
       ['Who saves', 'The four sectors, latest year and year by year.', ['saving-sector-now', 'saving-sector', 'saving-demand']],
-      ['What households do with it', 'The split between financial and physical assets, and the composition of the financial half.', ['savings-mix', 'fin-assets']],
+      ['What households do with it', 'The split between financial and physical assets, what the financial half is held in, and what households borrow against it.', ['savings-mix', 'fin-assets', 'hh-financial']],
+      ['Saving from abroad', 'Direct and portfolio investment, on a balance-of-payments basis.', ['fdi-flows', 'fpi-flows']],
       [GAP, '', ['gaps']]
     ]
   },
@@ -306,10 +308,12 @@ const VIEWS = {
     name: 'Risk capital',
     eyebrow: 'From saving to risk capital',
     h1: 'How much saving reaches risk capital, and through what?',
-    lede: 'The stages between gross saving and the capital that funds a new business, with a quantity at each. The private-markets pool is about half a per cent of GDP, against roughly seventeen in the United States. Where saving itself comes from is a separate page.',
+    lede: 'The stages between gross saving and the capital that funds a new business, with a quantity at each, and then the two pools measured directly: registered private funds from SEBI\'s quarterly returns, and what firms actually raised in the public markets. Where saving itself comes from is a separate page.',
     parts: [
       ['Where things stand', 'Four figures on the funnel.', ['vitals-capital']],
       ['The funnel', 'Each stage, as a share of GDP.', ['savings-funnel', 'risk-capital-gdp', 'private-sources', 'who-controls']],
+      ['The private pool, measured directly', 'Registered private funds, from the regulator\'s own quarterly returns.', ['aif-stock', 'aif-trend']],
+      ['The public pool', 'What firms actually raise in the markets, and what the market is worth.', ['ipo-split', 'primary-mix', 'market-value']],
       ['What companies do with their profits', 'Financial investments set against capital expenditure, BSE 500.', ['corp-financial']],
       [GAP, '', ['gaps']]
     ]
