@@ -280,7 +280,7 @@ const VIEWS = {
     name: 'Investment',
     eyebrow: 'Capital formation in the real economy',
     h1: 'How much do companies invest, and who else does?',
-    lede: 'Gross fixed capital formation by the sector doing it: private corporate investment near 11 per cent of GDP for fifteen years, against government and household capital spending over the same period. Read from the national accounts directly, so these move when the accounts do.',
+    lede: 'Gross fixed capital formation by the sector doing it, read from the national accounts directly on MoSPI\'s current 2022-23 base. Total investment is 31.7 per cent of GDP in 2024-25 and the private corporate share 10.2 per cent; households are the largest single investing sector. The superseded 2011-12 base, which carries thirteen years and disagrees with the newer one, is one option away on each exhibit.',
     parts: [
       ['Investment by the sector doing it', 'Gross fixed capital formation split by who is spending.', ['invest-live', 'invest-owner']],
       ['The long run', 'Twenty-one years on a consistent definition, from the published series.', ['invest', 'firms-did']],

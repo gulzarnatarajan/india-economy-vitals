@@ -193,14 +193,14 @@ C('saving-sector-now', {
 });
 
 C('saving-sector', {
-  kind: 'chart', form: 'grouped', data: 'savingSectorNew', live: true, wide: true,
+  kind: 'chart', form: 'grouped', data: 'savingSector', live: true, wide: true,
   filter: { label: 'Base year', options: [
-    { data: 'savingSectorNew', name: '2022-23 base — current',
+    { data: 'savingSector', name: '2022-23 base — current',
       form: 'grouped',
       title: 'Saving by sector, on the current base',
       sub: 'Gross saving by institutional sector, as a share of GDP at current prices, on the 2022-23 base.',
       read: 'Three years, and all of them up: total gross saving rises from 30.3% of GDP in 2022-23 to 34.7% in 2024-25, with households rising from 20.1% to 21.5% and government dissaving shrinking from −2.3% to −0.3%. This is the series MoSPI now publishes, and it is the one the figures elsewhere on this page are taken from.' },
-    { data: 'savingSector', name: '2011-12 base — the history',
+    { data: 'savingSectorOld', name: '2011-12 base — the history',
       form: 'line',
       title: 'Saving by sector, on the superseded base',
       sub: 'The same four sectors on the 2011-12 base, which carries the history and stops at 2023-24.',
@@ -841,32 +841,62 @@ C('topics', { kind: 'chips', wide: true });
 
 C('invest-live', {
   kind: 'chart', form: 'line', data: 'investLive', live: true, wide: true,
-  title: 'The investment strike, as the national accounts now report it',
-  sub: 'Gross fixed capital formation as a share of GDP, at current prices. Private corporate is non-financial plus financial private corporations.',
+  filter: { label: 'Base year', options: [
+    { data: 'investLive', name: '2022-23 base — current',
+      title: 'Investment, total and private corporate',
+      sub: 'Gross fixed capital formation as a share of GDP at current prices, on the 2022-23 base. Private corporate is non-financial plus financial private corporations.',
+      read: 'Total gross fixed capital formation is 31.7% of GDP in 2024-25, against 32.3% in 2022-23. The private corporate share is 10.2%, against 10.9%. On this base the two move together and both edge down over the three years published.' },
+    { data: 'investLiveOld', name: '2011-12 base — the history',
+      title: 'Investment, on the superseded base',
+      sub: 'The same two measures on the 2011-12 base, which carries the history and stops at 2023-24.',
+      read: 'Total gross fixed capital formation falls from 34.3% of GDP in 2011-12 to 30.4% in 2023-24. The private corporate share falls from 11.2% to 10.1% and stays within a band of about two percentage points throughout: across thirteen years it neither recovers to its starting level nor falls much below it.' }
+  ] },
+  title: 'Investment, total and private corporate',
+  sub: 'Gross fixed capital formation as a share of GDP at current prices, on the 2022-23 base. Private corporate is non-financial plus financial private corporations.',
   flags: ['PUBLISHED'],
-  legend: [['Total GFCF', 'c1'], ['Private corporate', 'c2'], ['~30% "healthy" threshold', 'dash']],
+  legend: L.cat('Total GFCF', 'Private corporate'),
   source: 'MoSPI National Accounts Statistics, via the eSankhyiki open API.',
-  read: 'Total investment has recovered to about 31% of GDP. Private corporate investment has not: it has sat in a band around 10–12% for more than a decade, and the recovery in the headline has come from households and the government rather than from companies. This is the exhibit that most needs watching, and now it updates itself.'
+  foot: 'The two bases are separate measurements and are never joined. For 2023-24, which both cover, the older base puts total gross fixed capital formation at 30.4% of GDP and the newer at 31.8%.'
 });
 
 C('invest-owner', {
   kind: 'chart', form: 'line', data: 'investOwner', live: true, wide: true,
-  title: 'Who is actually doing the investing',
-  sub: 'Gross fixed capital formation by institutional sector, as a share of GDP at current prices.',
+  filter: { label: 'Base year', options: [
+    { data: 'investOwner', name: '2022-23 base — current',
+      title: 'Who is doing the investing',
+      sub: 'Gross fixed capital formation by institutional sector, as a share of GDP at current prices, on the 2022-23 base.',
+      read: 'Households are the largest investing sector at 13.7% of GDP in 2024-25, ahead of private corporations at 10.2%. Government and public corporations together come to 7.7%, and are the only two of the four higher in 2024-25 than in 2022-23.' },
+    { data: 'investOwnerOld', name: '2011-12 base — the history',
+      title: 'Who is doing the investing, on the superseded base',
+      sub: 'The same four sectors on the 2011-12 base, which carries the history and stops at 2023-24.',
+      read: 'Households fall from 15.7% of GDP in 2011-12 to 12.7% in 2023-24, and private corporations from 11.2% to 10.1%. General government rises from 3.5% to 4.0%. In the national accounts households include unincorporated business, so the household line is dwellings plus small-enterprise capital rather than housing alone.' }
+  ] },
+  title: 'Who is doing the investing',
+  sub: 'Gross fixed capital formation by institutional sector, as a share of GDP at current prices, on the 2022-23 base.',
   flags: ['PUBLISHED'],
   legend: L.cat('Private corporate', 'Households', 'General government', 'Public corporate'),
   source: 'MoSPI National Accounts Statistics, via the eSankhyiki open API.',
-  read: 'Households — which in the national accounts include unincorporated businesses, so this is dwellings plus small-enterprise capital — carry the largest single share. General government and public corporations together are steady at about 6.5% of GDP. The private corporate line is the one that was supposed to take over from public capital expenditure, and has not.'
+  foot: 'Households, in the national accounts, include unincorporated business, so that line is dwellings plus small-enterprise capital. The two bases are separate measurements and are never joined.'
 });
 
 C('saving-demand', {
   kind: 'chart', form: 'line', data: 'savingDemand', live: true, wide: true,
+  filter: { label: 'Base year', options: [
+    { data: 'savingDemand', name: '2022-23 base — current',
+      title: 'Saving and consumption, as shares of GDP',
+      sub: 'Gross saving and private final consumption expenditure, at current prices, on the 2022-23 base.',
+      read: 'Gross saving rises from 30.3% of GDP in 2022-23 to 34.7% in 2024-25 while private final consumption is close to flat, 57.1% against 56.9%. Over these three years the saving share rises without the consumption share falling.' },
+    { data: 'savingDemandOld', name: '2011-12 base — the history',
+      title: 'Saving and consumption, on the superseded base',
+      sub: 'The same two measures on the 2011-12 base, which carries the history and stops at 2023-24.',
+      read: 'Gross saving falls from 34.6% of GDP in 2011-12 to 30.7% in 2023-24 while private final consumption rises from 56.2% to 60.2%. On this base the two move in opposite directions across the period, by about four and four points respectively.' }
+  ] },
   title: 'Saving and consumption, as shares of GDP',
-  sub: 'Gross saving and private final consumption expenditure, at current prices.',
+  sub: 'Gross saving and private final consumption expenditure, at current prices, on the 2022-23 base.',
   flags: ['PUBLISHED'],
   legend: L.cat('Gross saving', 'Private final consumption'),
   source: 'MoSPI National Accounts Statistics, via the eSankhyiki open API.',
-  read: 'Saving has drifted down by about four percentage points of GDP since 2011-12 while consumption has risen by five. The savings pool that the risk-capital exhibits trace is not growing relative to the economy; what has changed is where inside it the money sits.'
+  foot: 'For 2023-24, which both cover, the older base puts private final consumption at 60.2% of GDP and the newer at 56.5%. The two bases disagree about the direction of the saving share over the years they share, which is why they are shown apart and never joined.'
 });
 
 C('plfs-trend', {

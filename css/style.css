@@ -391,3 +391,16 @@ a.tree-n:hover,a.tree-n:focus{border-bottom-color:var(--c1)}
   .tree ul ul{padding-left:12px}
   .tree ul ul > li::before{left:-12px; width:8px}
 }
+/* Four levels of indent plus a long sector name is more than 320px holds, and
+   a map that scrolls sideways is a map you cannot read. Below 360 the rule
+   that marks depth keeps its indent and the connector gives up its width. */
+@media (max-width:360px){
+  .tree ul ul{margin-left:4px; padding-left:8px}
+  .tree ul ul > li::before{left:-8px; width:5px}
+  .tree-row{column-gap:7px}
+  .tree-n{overflow-wrap:anywhere}
+  /* The value is kept on one line everywhere else so a figure never breaks
+     across lines. At this width the longest of them does not fit, and a wrapped
+     figure is better than one that runs off the side of the map. */
+  .tree-v{white-space:normal; overflow-wrap:anywhere}
+}

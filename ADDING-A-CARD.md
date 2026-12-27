@@ -403,6 +403,13 @@ MoSPI publishes the national accounts on a 2011-12 base and a 2022-23 base at
 once. They are not two vintages of one number — they are two measurements, and
 for 2023-24 they put household saving at 18.1% and 20.3% of GDP.
 
+Every national-accounts exhibit is therefore a **pair**: `build_both` fetches
+it once per base and writes two series. The current base keeps the plain key
+(`savingSector`, `investLive`) and is what the card shows; the superseded one
+takes an `Old` suffix (`savingSectorOld`, `investLiveOld`) and is the second
+option on the same dropdown. A new one needs nothing but `build_both` — the
+validator finds pairs by the suffix, so it is covered the day it is added.
+
 Two rules follow, and the fetcher is built so neither can be broken quietly:
 
 - **A ratio takes its denominator from its own base.** `GDP` and `NAS_REV` are
@@ -411,8 +418,16 @@ Two rules follow, and the fetcher is built so neither can be broken quietly:
   by accident.
 - **Nothing is spliced.** A series is published per base, and where both exist
   they are two options on one card, never one line. `validate.rb` asserts that
-  they still disagree on their shared year: if they ever agree, one of them is
-  being divided by the other's GDP.
+  every pair still disagrees on its shared year: if one ever agrees, it is
+  being divided by the other base's GDP — the one failure that would look
+  entirely plausible on the page.
+
+A card whose dropdown spans the two bases carries a `foot:` quoting what they
+say about a shared year. Write it in the form the validator reads — *"For
+2023-24, which both cover, the older base puts X at N% of GDP and the newer at
+M%"* — and it will be checked against `live.json` on every run, inside the card
+it sits in. Two exhibits both publish a series called "Households", so the check
+resolves the name within the card's own pair rather than searching for it.
 
 Every national-accounts source line names its base, via `nas_source`.
 

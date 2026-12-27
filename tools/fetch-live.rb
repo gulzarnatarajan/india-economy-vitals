@@ -141,13 +141,26 @@ end
 # Every national-accounts source line names its base, because two of this
 # dashboard's exhibits now put the same year at different numbers and a reader
 # comparing them is entitled to know why.
+# A national-accounts exhibit exists once per base. The newer base is the one
+# the page leads with, so it keeps the plain key; the older one, which carries
+# the history, is suffixed. Each is fetched and checked on its own — a failure
+# on one base never silently publishes the other in its place.
+def build_both(key, label, series, log, previous)
+  BASES.each do |base|
+    suffix = base == BASE_OLD ? 'Old' : ''
+    build("#{key}#{suffix}", "#{label}, #{base} base", series, log, previous) do
+      yield(base)
+    end
+  end
+end
+
 def nas_source(what, base, year)
   "MoSPI National Accounts Statistics, #{what}, on the #{base} base. " \
     "Latest year #{fy_label(year)} (#{NAS_REV[base][year]})."
 end
 
-build('investOwner', 'GFCF by institutional sector, % of GDP', series, log, previous) do
-  rows = nas_series(9)
+build_both('investOwner', 'GFCF by institutional sector, % of GDP', series, log, previous) do |base|
+  rows = nas_series(9, {}, base)
   by = Hash.new { |h, k| h[k] = {} }
   rows.each do |r|
     sec = r['institutional_sector']
@@ -168,20 +181,20 @@ build('investOwner', 'GFCF by institutional sector, % of GDP', series, log, prev
   hh   = pick.call('Household Sector')
   gov  = pick.call('General Government')
   pub  = pick.call('Public Non-Financial Corporations', 'Public Financial Corporations')
-  years = common_years(BASE_OLD, priv, hh, gov, pub)
+  years = common_years(base, priv, hh, gov, pub)
   raise 'no overlapping years' if years.empty?
 
   {
     'labels' => years.map { |y| fy_label(y) },
     'series' => [
-      { 'name' => 'Private corporate', 'data' => share_of_gdp(priv, years, BASE_OLD) },
-      { 'name' => 'Households', 'data' => share_of_gdp(hh, years, BASE_OLD) },
-      { 'name' => 'General government', 'data' => share_of_gdp(gov, years, BASE_OLD) },
-      { 'name' => 'Public corporate', 'data' => share_of_gdp(pub, years, BASE_OLD) }
+      { 'name' => 'Private corporate', 'data' => share_of_gdp(priv, years, base) },
+      { 'name' => 'Households', 'data' => share_of_gdp(hh, years, base) },
+      { 'name' => 'General government', 'data' => share_of_gdp(gov, years, base) },
+      { 'name' => 'Public corporate', 'data' => share_of_gdp(pub, years, base) }
     ],
     'unit' => '% of GDP', 'dp' => 1,
     'asof' => years.last,
-    'source' => nas_source('gross fixed capital formation by institutional sector, over GDP at current prices', BASE_OLD, years.last) +
+    'source' => nas_source('gross fixed capital formation by institutional sector, over GDP at current prices', base, years.last) +
                 ' Private corporate is non-financial plus financial private corporations.'
   }
 end
@@ -248,19 +261,16 @@ end
 SAVING_WHAT = 'gross saving by institutional sector over GDP at current prices'
 SAVING_NOTE = ' Corporate is non-financial plus financial corporations; households include non-profits serving households and unincorporated business.'
 
-BASES.each do |base|
-  key = base == BASE_OLD ? 'savingSector' : 'savingSectorNew'
-  build(key, "Gross saving by institutional sector, #{base} base", series, log, previous) do
-    years, parts, published = saving_series(base)
-    {
-      'labels' => years.map { |y| fy_label(y) },
-      'series' => parts.map { |label, data| { 'name' => label, 'data' => data } },
-      'unit' => '% of GDP', 'dp' => 1,
-      'asof' => years.last,
-      'foot' => "The four sectors sum to the published total gross saving, which is #{published[years.last]}% of GDP in #{fy_label(years.last)}.",
-      'source' => nas_source(SAVING_WHAT, base, years.last) + SAVING_NOTE
-    }
-  end
+build_both('savingSector', 'Gross saving by institutional sector', series, log, previous) do |base|
+  years, parts, published = saving_series(base)
+  {
+    'labels' => years.map { |y| fy_label(y) },
+    'series' => parts.map { |label, data| { 'name' => label, 'data' => data } },
+    'unit' => '% of GDP', 'dp' => 1,
+    'asof' => years.last,
+    'foot' => "The four sectors sum to the published total gross saving, which is #{published[years.last]}% of GDP in #{fy_label(years.last)}.",
+    'source' => nas_source(SAVING_WHAT, base, years.last) + SAVING_NOTE
+  }
 end
 
 # The composition card reads the newer base, because it is the one that carries
@@ -280,45 +290,45 @@ build('savingSectorNow', 'Gross saving by sector, latest year', series, log, pre
   }
 end
 
-build('investLive', 'Total and private corporate GFCF, % of GDP', series, log, previous) do
-  rows = nas_series(9)
+build_both('investLive', 'Total and private corporate GFCF, % of GDP', series, log, previous) do |base|
+  rows = nas_series(9, {}, base)
   tot = best_by_year(total_rows(rows))
   privrows = rows.select { |r| ['Private Non-Financial Corporations', 'Private Financial Corporations'].include?(r['institutional_sector']) }
   priv = Hash.new(0.0)
   best_nf = best_by_year(privrows.select { |r| r['institutional_sector'] == 'Private Non-Financial Corporations' })
   best_f  = best_by_year(privrows.select { |r| r['institutional_sector'] == 'Private Financial Corporations' })
   (best_nf.keys & best_f.keys).each { |y| priv[y] = { v: best_nf[y][:v] + best_f[y][:v] } }
-  years = common_years(BASE_OLD, tot, priv)
+  years = common_years(base, tot, priv)
   raise 'no overlapping years' if years.empty?
 
   {
     'labels' => years.map { |y| fy_label(y) },
     'series' => [
-      { 'name' => 'Total GFCF', 'data' => share_of_gdp(tot, years, BASE_OLD) },
-      { 'name' => 'Private corporate', 'data' => share_of_gdp(priv, years, BASE_OLD) }
+      { 'name' => 'Total GFCF', 'data' => share_of_gdp(tot, years, base) },
+      { 'name' => 'Private corporate', 'data' => share_of_gdp(priv, years, base) }
     ],
     'ref' => 30, 'refName' => '~30% "healthy" threshold',
     'unit' => '% of GDP', 'dp' => 1,
     'asof' => years.last,
-    'source' => nas_source('gross fixed capital formation over GDP at current prices', BASE_OLD, years.last)
+    'source' => nas_source('gross fixed capital formation over GDP at current prices', base, years.last)
   }
 end
 
-build('savingDemand', 'Gross saving and private consumption, % of GDP', series, log, previous) do
-  sav = best_by_year(total_rows(nas_series(20)))
-  pfce = best_by_year(total_rows(nas_series(10)))
-  years = common_years(BASE_OLD, sav, pfce)
+build_both('savingDemand', 'Gross saving and private consumption, % of GDP', series, log, previous) do |base|
+  sav = best_by_year(total_rows(nas_series(20, {}, base)))
+  pfce = best_by_year(total_rows(nas_series(10, {}, base)))
+  years = common_years(base, sav, pfce)
   raise 'no overlapping years' if years.empty?
 
   {
     'labels' => years.map { |y| fy_label(y) },
     'series' => [
-      { 'name' => 'Gross saving', 'data' => share_of_gdp(sav, years, BASE_OLD) },
-      { 'name' => 'Private final consumption', 'data' => share_of_gdp(pfce, years, BASE_OLD) }
+      { 'name' => 'Gross saving', 'data' => share_of_gdp(sav, years, base) },
+      { 'name' => 'Private final consumption', 'data' => share_of_gdp(pfce, years, base) }
     ],
     'unit' => '% of GDP', 'dp' => 1,
     'asof' => years.last,
-    'source' => nas_source('gross saving and private final consumption expenditure over GDP at current prices', BASE_OLD, years.last)
+    'source' => nas_source('gross saving and private final consumption expenditure over GDP at current prices', base, years.last)
   }
 end
 

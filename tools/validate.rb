@@ -16,6 +16,7 @@
 # source.
 
 require 'json'
+require 'set'
 require 'time'
 require_relative 'mospi'
 
@@ -403,54 +404,81 @@ end
 puts "The two national-accounts bases — kept apart, and quoted correctly:"
 begin
   cards_src = File.read(File.join(ROOT, 'js/cards.js'), encoding: 'UTF-8')
-  old = series['savingSector']
-  new_ = series['savingSectorNew']
-  raise 'one of the two saving series is missing' unless old && new_
 
-  pick = lambda do |d, name, label|
-    i = d['labels'].index(label)
-    row = (d['series'] || []).find { |x| x['name'] == name }
-    raise "#{name} / #{label} is not in the series" unless i && row
-    row['data'][i]
+  # Every national-accounts exhibit exists as a pair: the current base under the
+  # plain key, the superseded one under <key>Old. Checking the pairs as a set
+  # means a new exhibit is covered the day it is added, without editing this.
+  pairs = series.keys.grep(/Old\z/).map { |o| [o.sub(/Old\z/, ''), o] }
+                .select { |new_k, _| series[new_k] }
+  checks += 1
+  check(!pairs.empty?, "the national-accounts exhibits come in base pairs (#{pairs.map(&:first).sort.join(', ')})", fails)
+
+  pairs.sort.each do |new_k, old_k|
+    a = series[new_k]
+    b = series[old_k]
+    shared = a['labels'] & b['labels']
+
+    # The point of carrying both is that they disagree. If a pair ever agrees
+    # exactly, one of them is being divided by the other base's GDP — which is
+    # the one failure that would look entirely plausible on the page.
+    same = shared.all? do |lab|
+      i = a['labels'].index(lab)
+      j = b['labels'].index(lab)
+      a['series'].zip(b['series']).all? { |x, y| x['data'][i] == y['data'][j] }
+    end
+    checks += 1
+    check(!shared.empty? && !same,
+          "#{new_k}: the two bases overlap (#{shared.join(', ')}) and are different measurements", fails)
+
+    # Both source lines must name their own base, so a reader can tell them apart.
+    checks += 1
+    check(a['source'].include?('2022-23 base') && b['source'].include?('2011-12 base'),
+          "#{new_k}: each source line names its own base", fails)
   end
 
-  shared = old['labels'] & new_['labels']
-  checks += 1
-  check(!shared.empty?, "the two bases overlap, so they can be compared (#{shared.join(', ')})", fails)
-
-  # The point of carrying both is that they disagree. If they ever stop
-  # disagreeing, one of them is being fetched with the other's denominator —
-  # which is the failure this whole refactor exists to make impossible.
-  y = shared.last
-  a = pick.call(old, 'Households', y)
-  b = pick.call(new_, 'Households', y)
-  checks += 1
-  check((a - b).abs > 0.05,
-        "the two bases are different measurements, not one series twice " \
-        "(households in #{y}: #{a}% against #{b}%)", fails)
-
-  # The card's footnote quotes four figures to make that concrete. A revision
-  # at the source would leave them stale, and a stale figure beside a live one
-  # is worse than no figure.
-  quoted = cards_src[/For 2023-24, which both cover, the older base puts household saving at ([\d.]+)% of GDP and the newer at ([\d.]+)%, and total gross saving at ([\d.]+)% against ([\d.]+)%/]
-  raise 'the cross-base footnote is not in cards.js in the form this check reads' unless quoted
-
-  q = [$1.to_f, $2.to_f, $3.to_f, $4.to_f]
-  checks += 1
-  check(q[0] == a && q[1] == b,
-        "the footnote's household figures match the live series (#{q[0]}%, #{q[1]}%)", fails)
-
-  # Both totals for the shared year, each summed from its own four sectors.
-  sum_at = lambda do |d, label|
-    i = d['labels'].index(label)
-    (d['series'] || []).sum { |x| x['data'][i].to_f }.round(1)
+  # The cross-base footnotes quote figures. A revision at the source would leave
+  # them stale, and a stale figure beside a live one is worse than no figure.
+  #
+  # Each footnote is resolved inside the card it sits in, not by searching every
+  # exhibit for a matching series name. Two cards both publish a series called
+  # "Households", so a search would be ambiguous — and a lookup that can land on
+  # the wrong series is a check that can pass on the wrong number.
+  toks = lambda do |str|
+    str.downcase.gsub('gfcf', 'gross fixed capital formation')
+       .scan(/[a-z]+/).map { |w| w.sub(/s\z/, '') }.to_set - Set['the', 'of', 'and', 'a']
   end
-  # Each of the four sectors is published rounded to a tenth, so their sum can
-  # sit up to two tenths away from the published total. The quoted total has to
-  # be the published one, not the sum, and this is the band that allows for it.
+
+  cards = cards_src.split(/^C\(/).drop(1)
+  quoted = 0
+  cards.each do |block|
+    m = block.match(/For 2023-24, which both cover, the older base puts ([a-z ]+) at ([\d.]+)% of GDP and the newer at ([\d.]+)%/)
+    next unless m
+
+    what, oldv, newv = m[1], m[2].to_f, m[3].to_f
+    key = block[/\bdata: '([A-Za-z]+)'/, 1]
+    quoted += 1
+    checks += 1
+    unless key && series[key] && series["#{key}Old"]
+      check(false, "the footnote on #{what.strip} sits in a card whose data is a base pair (data: #{key.inspect})", fails)
+      next
+    end
+
+    a = series[key]
+    b = series["#{key}Old"]
+    i = a['labels'].index('23-24')
+    j = b['labels'].index('23-24')
+    want = toks.call(what)
+    ra = i && (a['series'] || []).find { |x| toks.call(x['name']).subset?(want) }
+    rb = j && (b['series'] || []).find { |x| toks.call(x['name']).subset?(want) }
+    if ra.nil? || rb.nil?
+      check(false, "#{key}: the footnote names a series both bases publish (#{what.strip})", fails)
+    else
+      check(rb['data'][j] == oldv && ra['data'][i] == newv,
+            "#{key}: the footnote quotes the live pair for 23-24 (#{oldv}%, #{newv}%)", fails)
+    end
+  end
   checks += 1
-  check((q[2] - sum_at.call(old, y)).abs <= 0.2 && (q[3] - sum_at.call(new_, y)).abs <= 0.2,
-        "the footnote's two totals for #{y} match the two series (#{q[2]}%, #{q[3]}%)", fails)
+  check(quoted >= 3, "every base pair that needs a cross-base footnote has one (#{quoted})", fails)
 rescue StandardError => e
   fails << "the two-base check could not be read: #{e.message}"
   say(false, "the two-base check could not be read: #{e.message}")

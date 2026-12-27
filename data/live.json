@@ -1,8 +1,8 @@
 {
-  "fetched": "2026-12-27T14:34:09Z",
+  "fetched": "2026-12-27T17:29:37Z",
   "source": "MoSPI eSankhyiki open API — https://api.mospi.gov.in",
   "series": {
-    "investOwner": {
+    "investOwnerOld": {
       "labels": [
         "11-12",
         "12-13",
@@ -97,7 +97,52 @@
       "asof": "2023-24",
       "source": "MoSPI National Accounts Statistics, gross fixed capital formation by institutional sector, over GDP at current prices, on the 2011-12 base. Latest year 23-24 (First Revised Estimates). Private corporate is non-financial plus financial private corporations."
     },
-    "savingSector": {
+    "investOwner": {
+      "labels": [
+        "22-23",
+        "23-24",
+        "24-25"
+      ],
+      "series": [
+        {
+          "name": "Private corporate",
+          "data": [
+            10.9,
+            10.2,
+            10.2
+          ]
+        },
+        {
+          "name": "Households",
+          "data": [
+            14.1,
+            13.8,
+            13.7
+          ]
+        },
+        {
+          "name": "General government",
+          "data": [
+            3.9,
+            4.2,
+            4.2
+          ]
+        },
+        {
+          "name": "Public corporate",
+          "data": [
+            3.3,
+            3.5,
+            3.5
+          ]
+        }
+      ],
+      "unit": "% of GDP",
+      "dp": 1,
+      "asof": "2024-25",
+      "source": "MoSPI National Accounts Statistics, gross fixed capital formation by institutional sector, over GDP at current prices, on the 2022-23 base. Latest year 24-25 (First Revised Estimates). Private corporate is non-financial plus financial private corporations."
+    },
+    "savingSectorOld": {
       "labels": [
         "11-12",
         "12-13",
@@ -193,7 +238,7 @@
       "foot": "The four sectors sum to the published total gross saving, which is 30.7% of GDP in 23-24.",
       "source": "MoSPI National Accounts Statistics, gross saving by institutional sector over GDP at current prices, on the 2011-12 base. Latest year 23-24 (First Revised Estimates). Corporate is non-financial plus financial corporations; households include non-profits serving households and unincorporated business."
     },
-    "savingSectorNew": {
+    "savingSector": {
       "labels": [
         "22-23",
         "23-24",
@@ -264,7 +309,7 @@
       "foot": "The four sectors sum to the published total gross saving of 34.7% of GDP. General government saving is negative when the government runs a revenue deficit.",
       "source": "MoSPI National Accounts Statistics, gross saving by institutional sector over GDP at current prices, on the 2022-23 base. Latest year 24-25 (First Revised Estimates)."
     },
-    "investLive": {
+    "investLiveOld": {
       "labels": [
         "11-12",
         "12-13",
@@ -325,7 +370,38 @@
       "asof": "2023-24",
       "source": "MoSPI National Accounts Statistics, gross fixed capital formation over GDP at current prices, on the 2011-12 base. Latest year 23-24 (First Revised Estimates)."
     },
-    "savingDemand": {
+    "investLive": {
+      "labels": [
+        "22-23",
+        "23-24",
+        "24-25"
+      ],
+      "series": [
+        {
+          "name": "Total GFCF",
+          "data": [
+            32.3,
+            31.8,
+            31.7
+          ]
+        },
+        {
+          "name": "Private corporate",
+          "data": [
+            10.9,
+            10.2,
+            10.2
+          ]
+        }
+      ],
+      "ref": 30,
+      "refName": "~30% \"healthy\" threshold",
+      "unit": "% of GDP",
+      "dp": 1,
+      "asof": "2024-25",
+      "source": "MoSPI National Accounts Statistics, gross fixed capital formation over GDP at current prices, on the 2022-23 base. Latest year 24-25 (First Revised Estimates)."
+    },
+    "savingDemandOld": {
       "labels": [
         "11-12",
         "12-13",
@@ -383,6 +459,35 @@
       "dp": 1,
       "asof": "2023-24",
       "source": "MoSPI National Accounts Statistics, gross saving and private final consumption expenditure over GDP at current prices, on the 2011-12 base. Latest year 23-24 (First Revised Estimates)."
+    },
+    "savingDemand": {
+      "labels": [
+        "22-23",
+        "23-24",
+        "24-25"
+      ],
+      "series": [
+        {
+          "name": "Gross saving",
+          "data": [
+            30.3,
+            32.5,
+            34.7
+          ]
+        },
+        {
+          "name": "Private final consumption",
+          "data": [
+            57.1,
+            56.5,
+            56.9
+          ]
+        }
+      ],
+      "unit": "% of GDP",
+      "dp": 1,
+      "asof": "2024-25",
+      "source": "MoSPI National Accounts Statistics, gross saving and private final consumption expenditure over GDP at current prices, on the 2022-23 base. Latest year 24-25 (First Revised Estimates)."
     },
     "nsdpStates": {
       "labels": [
@@ -1549,22 +1654,28 @@
   },
   "log": [
     {
-      "key": "investOwner",
-      "what": "GFCF by institutional sector, % of GDP",
+      "key": "investOwnerOld",
+      "what": "GFCF by institutional sector, % of GDP, 2011-12 base",
       "status": "ok",
-      "seconds": 0.2
+      "seconds": 0.3
+    },
+    {
+      "key": "investOwner",
+      "what": "GFCF by institutional sector, % of GDP, 2022-23 base",
+      "status": "ok",
+      "seconds": 0.1
+    },
+    {
+      "key": "savingSectorOld",
+      "what": "Gross saving by institutional sector, 2011-12 base",
+      "status": "ok",
+      "seconds": 0.8
     },
     {
       "key": "savingSector",
-      "what": "Gross saving by institutional sector, 2011-12 base",
-      "status": "ok",
-      "seconds": 0.4
-    },
-    {
-      "key": "savingSectorNew",
       "what": "Gross saving by institutional sector, 2022-23 base",
       "status": "ok",
-      "seconds": 0.1
+      "seconds": 0.2
     },
     {
       "key": "savingSectorNow",
@@ -1573,14 +1684,26 @@
       "seconds": 0.2
     },
     {
+      "key": "investLiveOld",
+      "what": "Total and private corporate GFCF, % of GDP, 2011-12 base",
+      "status": "ok",
+      "seconds": 0.9
+    },
+    {
       "key": "investLive",
-      "what": "Total and private corporate GFCF, % of GDP",
+      "what": "Total and private corporate GFCF, % of GDP, 2022-23 base",
       "status": "ok",
       "seconds": 0.2
     },
     {
+      "key": "savingDemandOld",
+      "what": "Gross saving and private consumption, % of GDP, 2011-12 base",
+      "status": "ok",
+      "seconds": 0.5
+    },
+    {
       "key": "savingDemand",
-      "what": "Gross saving and private consumption, % of GDP",
+      "what": "Gross saving and private consumption, % of GDP, 2022-23 base",
       "status": "ok",
       "seconds": 0.3
     },
@@ -1588,25 +1711,25 @@
       "key": "nsdpStates",
       "what": "Per-capita net state domestic product",
       "status": "ok",
-      "seconds": 0.3
+      "seconds": 0.7
     },
     {
       "key": "urStates",
       "what": "Unemployment rate by state",
       "status": "ok",
-      "seconds": 0.1
+      "seconds": 0.3
     },
     {
       "key": "lfprStates",
       "what": "Labour force participation by state, person and female",
       "status": "ok",
-      "seconds": 0.3
+      "seconds": 0.6
     },
     {
       "key": "earnStates",
       "what": "Regular salaried earnings by state",
       "status": "ok",
-      "seconds": 0.2
+      "seconds": 0.3
     },
     {
       "key": "casualStates",
@@ -1618,7 +1741,7 @@
       "key": "payKindsStates",
       "what": "Pay by kind of work, by state",
       "status": "ok",
-      "seconds": 0.3
+      "seconds": 0.4
     },
     {
       "key": "wprStates",
@@ -1630,7 +1753,7 @@
       "key": "statusStates",
       "what": "Employment mix by state",
       "status": "ok",
-      "seconds": 0.4
+      "seconds": 0.5
     },
     {
       "key": "plfsTrend",
@@ -1648,7 +1771,7 @@
       "key": "giniStates",
       "what": "Consumption inequality by state",
       "status": "ok",
-      "seconds": 0.2
+      "seconds": 0.3
     }
   ]
 }
