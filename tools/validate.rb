@@ -400,6 +400,63 @@ rescue StandardError => e
   say(false, "published arithmetic could not be read: #{e.message}")
 end
 
+puts "The two national-accounts bases — kept apart, and quoted correctly:"
+begin
+  cards_src = File.read(File.join(ROOT, 'js/cards.js'), encoding: 'UTF-8')
+  old = series['savingSector']
+  new_ = series['savingSectorNew']
+  raise 'one of the two saving series is missing' unless old && new_
+
+  pick = lambda do |d, name, label|
+    i = d['labels'].index(label)
+    row = (d['series'] || []).find { |x| x['name'] == name }
+    raise "#{name} / #{label} is not in the series" unless i && row
+    row['data'][i]
+  end
+
+  shared = old['labels'] & new_['labels']
+  checks += 1
+  check(!shared.empty?, "the two bases overlap, so they can be compared (#{shared.join(', ')})", fails)
+
+  # The point of carrying both is that they disagree. If they ever stop
+  # disagreeing, one of them is being fetched with the other's denominator —
+  # which is the failure this whole refactor exists to make impossible.
+  y = shared.last
+  a = pick.call(old, 'Households', y)
+  b = pick.call(new_, 'Households', y)
+  checks += 1
+  check((a - b).abs > 0.05,
+        "the two bases are different measurements, not one series twice " \
+        "(households in #{y}: #{a}% against #{b}%)", fails)
+
+  # The card's footnote quotes four figures to make that concrete. A revision
+  # at the source would leave them stale, and a stale figure beside a live one
+  # is worse than no figure.
+  quoted = cards_src[/For 2023-24, which both cover, the older base puts household saving at ([\d.]+)% of GDP and the newer at ([\d.]+)%, and total gross saving at ([\d.]+)% against ([\d.]+)%/]
+  raise 'the cross-base footnote is not in cards.js in the form this check reads' unless quoted
+
+  q = [$1.to_f, $2.to_f, $3.to_f, $4.to_f]
+  checks += 1
+  check(q[0] == a && q[1] == b,
+        "the footnote's household figures match the live series (#{q[0]}%, #{q[1]}%)", fails)
+
+  # Both totals for the shared year, each summed from its own four sectors.
+  sum_at = lambda do |d, label|
+    i = d['labels'].index(label)
+    (d['series'] || []).sum { |x| x['data'][i].to_f }.round(1)
+  end
+  # Each of the four sectors is published rounded to a tenth, so their sum can
+  # sit up to two tenths away from the published total. The quoted total has to
+  # be the published one, not the sum, and this is the band that allows for it.
+  checks += 1
+  check((q[2] - sum_at.call(old, y)).abs <= 0.2 && (q[3] - sum_at.call(new_, y)).abs <= 0.2,
+        "the footnote's two totals for #{y} match the two series (#{q[2]}%, #{q[3]}%)", fails)
+rescue StandardError => e
+  fails << "the two-base check could not be read: #{e.message}"
+  say(false, "the two-base check could not be read: #{e.message}")
+end
+
+puts
 puts "The navigation — every view reachable, every theme honest:"
 begin
   views_src  = File.read(File.join(ROOT, 'js/views.js'),  encoding: 'UTF-8')

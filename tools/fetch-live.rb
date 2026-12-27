@@ -52,13 +52,25 @@ end
 # National Accounts: the investment and saving picture
 # ---------------------------------------------------------------------------
 
-# One pull of GDP at current prices, keyed by year, so every ratio below shares
-# a denominator and nothing has to be divided twice.
-GDP = {}
-NAS_REV = {}
+# MoSPI publishes the national accounts on two base years at once. The 2011-12
+# series carries the history and stops at 2023-24; the 2022-23 series starts at
+# 2022-23 and runs a year further. They are not two vintages of one number —
+# they are two different measurements, and for 2023-24 they put household
+# saving at 18.1% and 20.3% of GDP respectively. Nothing here ever joins them.
+#
+# The consequence for this file is that a ratio must never take its denominator
+# from a base other than its numerator's, which is the quietest way to publish
+# a wrong number. So the denominator is a parameter everywhere below, not a
+# global that happens to be right.
+BASE_OLD = '2011-12'
+BASE_NEW = '2022-23'
+BASES = [BASE_OLD, BASE_NEW].freeze
 
-def nas_series(indicator, extra = {})
-  MoSPI.nas({ base_year: '2011-12', series: 'Current', frequency_code: 1,
+GDP = Hash.new { |h, k| h[k] = {} }       # base => year => { v:, revision: }
+NAS_REV = Hash.new { |h, k| h[k] = {} }   # base => year => revision
+
+def nas_series(indicator, extra = {}, base = BASE_OLD)
+  MoSPI.nas({ base_year: base, series: 'Current', frequency_code: 1,
               indicator_code: indicator }.merge(extra))
 end
 
@@ -103,26 +115,35 @@ def total_rows(rows)
   bare
 end
 
-begin
-  GDP.replace(best_by_year(total_rows(nas_series(5))))
-  NAS_REV.replace(GDP.transform_values { |h| h[:revision] })
-  warn "  ok    GDP denominator: #{GDP.keys.length} years"
+BASES.each do |base|
+  GDP[base] = best_by_year(total_rows(nas_series(5, {}, base)))
+  NAS_REV[base] = GDP[base].transform_values { |h| h[:revision] }
+  warn "  ok    GDP denominator, #{base} base: #{GDP[base].keys.length} years"
 rescue StandardError => e
-  warn "  FAIL  GDP denominator — #{e.message}"
+  warn "  FAIL  GDP denominator, #{base} base — #{e.message}"
 end
 
-def share_of_gdp(rows_by_year, years)
+def share_of_gdp(rows_by_year, years, base)
+  gdp = GDP[base]
   years.map do |y|
-    g = GDP[y]
+    g = gdp[y]
     v = rows_by_year[y]
     g && v ? (v[:v] / g[:v] * 100).round(1) : nil
   end
 end
 
-# Years common to the GDP series and whatever is being divided by it.
-def common_years(*maps)
-  ys = maps.map(&:keys).reduce(:&) & GDP.keys
+# Years common to the GDP series of this base and whatever is divided by it.
+def common_years(base, *maps)
+  ys = maps.map(&:keys).reduce(:&) & GDP[base].keys
   ys.sort_by { |y| y.to_s[0, 4].to_i }
+end
+
+# Every national-accounts source line names its base, because two of this
+# dashboard's exhibits now put the same year at different numbers and a reader
+# comparing them is entitled to know why.
+def nas_source(what, base, year)
+  "MoSPI National Accounts Statistics, #{what}, on the #{base} base. " \
+    "Latest year #{fy_label(year)} (#{NAS_REV[base][year]})."
 end
 
 build('investOwner', 'GFCF by institutional sector, % of GDP', series, log, previous) do
@@ -147,20 +168,21 @@ build('investOwner', 'GFCF by institutional sector, % of GDP', series, log, prev
   hh   = pick.call('Household Sector')
   gov  = pick.call('General Government')
   pub  = pick.call('Public Non-Financial Corporations', 'Public Financial Corporations')
-  years = common_years(priv, hh, gov, pub)
+  years = common_years(BASE_OLD, priv, hh, gov, pub)
   raise 'no overlapping years' if years.empty?
 
   {
     'labels' => years.map { |y| fy_label(y) },
     'series' => [
-      { 'name' => 'Private corporate', 'data' => share_of_gdp(priv, years) },
-      { 'name' => 'Households', 'data' => share_of_gdp(hh, years) },
-      { 'name' => 'General government', 'data' => share_of_gdp(gov, years) },
-      { 'name' => 'Public corporate', 'data' => share_of_gdp(pub, years) }
+      { 'name' => 'Private corporate', 'data' => share_of_gdp(priv, years, BASE_OLD) },
+      { 'name' => 'Households', 'data' => share_of_gdp(hh, years, BASE_OLD) },
+      { 'name' => 'General government', 'data' => share_of_gdp(gov, years, BASE_OLD) },
+      { 'name' => 'Public corporate', 'data' => share_of_gdp(pub, years, BASE_OLD) }
     ],
     'unit' => '% of GDP', 'dp' => 1,
     'asof' => years.last,
-    'source' => "MoSPI National Accounts Statistics, gross fixed capital formation by institutional sector, over GDP at current prices. Latest year #{fy_label(years.last)} (#{NAS_REV[years.last]}). Private corporate is non-financial plus financial private corporations."
+    'source' => nas_source('gross fixed capital formation by institutional sector, over GDP at current prices', BASE_OLD, years.last) +
+                ' Private corporate is non-financial plus financial private corporations.'
   }
 end
 
@@ -176,12 +198,12 @@ SAVING_SECTORS = {
   'General government' => ['General Government']
 }.freeze
 
-def saving_by_sector
-  rows = nas_series(20)
+def saving_by_sector(base)
+  rows = nas_series(20, {}, base)
   by = Hash.new { |h, k| h[k] = [] }
   rows.each { |r| by[r['institutional_sector']] << r if r['institutional_sector'] }
   SAVING_SECTORS.each_value do |names|
-    names.each { |n| raise "the API no longer publishes the sector #{n.inspect}" if by[n].empty? }
+    names.each { |n| raise "the #{base} base no longer publishes the sector #{n.inspect}" if by[n].empty? }
   end
   out = {}
   SAVING_SECTORS.each do |label, names|
@@ -198,44 +220,63 @@ def saving_by_sector
   out
 end
 
-build('savingSector', 'Gross saving by institutional sector, % of GDP', series, log, previous) do
-  by = saving_by_sector
-  years = common_years(*by.values)
-  raise 'no overlapping years' if years.empty?
-
-  {
-    'labels' => years.map { |y| fy_label(y) },
-    'series' => by.map { |label, m| { 'name' => label, 'data' => share_of_gdp(m, years) } },
-    'unit' => '% of GDP', 'dp' => 1,
-    'asof' => years.last,
-    'source' => "MoSPI National Accounts Statistics, gross saving by institutional sector over GDP at current prices. Latest year #{fy_label(years.last)} (#{NAS_REV[years.last]}). Corporate is non-financial plus financial corporations; households include non-profits serving households and unincorporated business."
-  }
+# The four sectors are published alongside their own total. Checking the parts
+# against it is what stands between a changed sector list at the source and a
+# chart that is quietly wrong — so nothing is written for a year that fails.
+def saving_total_check(base, years)
+  tot = best_by_year(total_rows(nas_series(20, {}, base)))
+  years.each_with_object({}) do |y, h|
+    raise "no published total for #{y} on the #{base} base" unless tot[y]
+    h[y] = (tot[y][:v] / GDP[base][y][:v] * 100).round(1)
+  end
 end
 
+def saving_series(base)
+  by = saving_by_sector(base)
+  years = common_years(base, *by.values)
+  raise "no overlapping years on the #{base} base" if years.empty?
+
+  published = saving_total_check(base, years)
+  parts = by.map { |label, m| [label, share_of_gdp(m, years, base)] }
+  years.each_with_index do |y, i|
+    sum = parts.sum { |_, d| d[i] || 0 }.round(1)
+    raise "#{y}: sectors sum to #{sum}% against a published total of #{published[y]}%" if (sum - published[y]).abs > 0.3
+  end
+  [years, parts, published]
+end
+
+SAVING_WHAT = 'gross saving by institutional sector over GDP at current prices'
+SAVING_NOTE = ' Corporate is non-financial plus financial corporations; households include non-profits serving households and unincorporated business.'
+
+BASES.each do |base|
+  key = base == BASE_OLD ? 'savingSector' : 'savingSectorNew'
+  build(key, "Gross saving by institutional sector, #{base} base", series, log, previous) do
+    years, parts, published = saving_series(base)
+    {
+      'labels' => years.map { |y| fy_label(y) },
+      'series' => parts.map { |label, data| { 'name' => label, 'data' => data } },
+      'unit' => '% of GDP', 'dp' => 1,
+      'asof' => years.last,
+      'foot' => "The four sectors sum to the published total gross saving, which is #{published[years.last]}% of GDP in #{fy_label(years.last)}.",
+      'source' => nas_source(SAVING_WHAT, base, years.last) + SAVING_NOTE
+    }
+  end
+end
+
+# The composition card reads the newer base, because it is the one that carries
+# the most recent year.
 build('savingSectorNow', 'Gross saving by sector, latest year', series, log, previous) do
-  by = saving_by_sector
-  years = common_years(*by.values)
-  raise 'no overlapping years' if years.empty?
-
+  years, parts, published = saving_series(BASE_NEW)
   y = years.last
-  tot = best_by_year(total_rows(nas_series(20)))[y]
-  raise 'no published total for the latest year' unless tot
-
-  parts = by.map { |label, m| [label, (m[y][:v] / GDP[y][:v] * 100).round(1)] }
-  sum = parts.sum { |_, v| v }
-  published = (tot[:v] / GDP[y][:v] * 100).round(1)
-  # The six sectors are published alongside their own total. If the parts stop
-  # adding up to it, something in the sector list has changed and the chart
-  # would be quietly wrong rather than loudly absent.
-  raise "sectors sum to #{sum}% against a published total of #{published}%" if (sum - published).abs > 0.3
-
+  i = years.index(y)
   {
-    'labels' => parts.map { |l, _| l },
-    'series' => [{ 'name' => "Gross saving, #{fy_label(y)}", 'data' => parts.map { |_, v| v } }],
+    'labels' => parts.map { |label, _| label },
+    'series' => [{ 'name' => "Gross saving, #{fy_label(y)}", 'data' => parts.map { |_, d| d[i] } }],
     'unit' => '% of GDP', 'dp' => 1, 'ordinal' => 'teal',
     'asof' => y,
-    'foot' => "The four sectors sum to the published total gross saving of #{published}% of GDP. General government saving is negative when the government runs a revenue deficit.",
-    'source' => "MoSPI National Accounts Statistics, gross saving by institutional sector over GDP at current prices, #{fy_label(y)} (#{NAS_REV[y]})."
+    'foot' => "The four sectors sum to the published total gross saving of #{published[y]}% of GDP. " \
+              'General government saving is negative when the government runs a revenue deficit.',
+    'source' => nas_source(SAVING_WHAT, BASE_NEW, y)
   }
 end
 
@@ -247,37 +288,37 @@ build('investLive', 'Total and private corporate GFCF, % of GDP', series, log, p
   best_nf = best_by_year(privrows.select { |r| r['institutional_sector'] == 'Private Non-Financial Corporations' })
   best_f  = best_by_year(privrows.select { |r| r['institutional_sector'] == 'Private Financial Corporations' })
   (best_nf.keys & best_f.keys).each { |y| priv[y] = { v: best_nf[y][:v] + best_f[y][:v] } }
-  years = common_years(tot, priv)
+  years = common_years(BASE_OLD, tot, priv)
   raise 'no overlapping years' if years.empty?
 
   {
     'labels' => years.map { |y| fy_label(y) },
     'series' => [
-      { 'name' => 'Total GFCF', 'data' => share_of_gdp(tot, years) },
-      { 'name' => 'Private corporate', 'data' => share_of_gdp(priv, years) }
+      { 'name' => 'Total GFCF', 'data' => share_of_gdp(tot, years, BASE_OLD) },
+      { 'name' => 'Private corporate', 'data' => share_of_gdp(priv, years, BASE_OLD) }
     ],
     'ref' => 30, 'refName' => '~30% "healthy" threshold',
     'unit' => '% of GDP', 'dp' => 1,
     'asof' => years.last,
-    'source' => "MoSPI National Accounts Statistics, gross fixed capital formation over GDP at current prices. Latest year #{fy_label(years.last)} (#{NAS_REV[years.last]})."
+    'source' => nas_source('gross fixed capital formation over GDP at current prices', BASE_OLD, years.last)
   }
 end
 
 build('savingDemand', 'Gross saving and private consumption, % of GDP', series, log, previous) do
   sav = best_by_year(total_rows(nas_series(20)))
   pfce = best_by_year(total_rows(nas_series(10)))
-  years = common_years(sav, pfce)
+  years = common_years(BASE_OLD, sav, pfce)
   raise 'no overlapping years' if years.empty?
 
   {
     'labels' => years.map { |y| fy_label(y) },
     'series' => [
-      { 'name' => 'Gross saving', 'data' => share_of_gdp(sav, years) },
-      { 'name' => 'Private final consumption', 'data' => share_of_gdp(pfce, years) }
+      { 'name' => 'Gross saving', 'data' => share_of_gdp(sav, years, BASE_OLD) },
+      { 'name' => 'Private final consumption', 'data' => share_of_gdp(pfce, years, BASE_OLD) }
     ],
     'unit' => '% of GDP', 'dp' => 1,
     'asof' => years.last,
-    'source' => "MoSPI National Accounts Statistics, gross saving and private final consumption expenditure over GDP at current prices. Latest year #{fy_label(years.last)} (#{NAS_REV[years.last]})."
+    'source' => nas_source('gross saving and private final consumption expenditure over GDP at current prices', BASE_OLD, years.last)
   }
 end
 

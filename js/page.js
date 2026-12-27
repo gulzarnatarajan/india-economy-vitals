@@ -427,8 +427,12 @@ function renderCard(id, viewKey) {
           + '. This exhibit refreshes itself when the source publishes; no one has to retype it.'
         : '';
       stampP.hidden = !stamped;
-      const foot = D[key] && D[key].foot;
-      footP.innerHTML = foot || '';
+      /* Two kinds of note. The series carries its own, written by the fetcher
+         from what the API said; the card may add one of its own, which is
+         where a note about the relation BETWEEN a dropdown's options belongs —
+         no single series can hold that. */
+      const foot = [D[key] && D[key].foot, o.foot || def.foot].filter(Boolean).join(' ');
+      footP.innerHTML = foot;
       footP.hidden = !foot;
       const read = o.read || def.read;
       readD.innerHTML = read ? '<b>Reading.</b> ' + read : '';

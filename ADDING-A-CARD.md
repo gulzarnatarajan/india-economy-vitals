@@ -379,6 +379,43 @@ consequences worth knowing when writing a new card:
   It never hides a figure.
 
 
+## Footnotes, and the one that belongs to the card
+
+A series carries its own `foot`, written by `tools/fetch-live.rb` out of what
+the API actually returned — the arithmetic check it ran, the year it got. That
+is the right place for anything true of *that* series.
+
+A card may also set `foot:`, and a dropdown option may override it. That is
+the place for anything true of the *relation between* a card's options, which
+no single series can hold. `saving-sector` is the case it was added for: its
+two options are MoSPI's two base years, and the note that they disagree where
+they overlap belongs to neither series alone. Both are rendered, the series'
+own first.
+
+If a card-level footnote quotes a figure, add a check to `tools/validate.rb`
+that reads the figure back out of `live.json`. A quoted number is a copy, and
+a copy beside a live series goes stale silently. There is a worked example
+under "the two national-accounts bases".
+
+## Two base years, and why nothing joins them
+
+MoSPI publishes the national accounts on a 2011-12 base and a 2022-23 base at
+once. They are not two vintages of one number — they are two measurements, and
+for 2023-24 they put household saving at 18.1% and 20.3% of GDP.
+
+Two rules follow, and the fetcher is built so neither can be broken quietly:
+
+- **A ratio takes its denominator from its own base.** `GDP` and `NAS_REV` are
+  keyed by base, `nas_series` takes a base, and `share_of_gdp` and
+  `common_years` both require one. There is no default denominator to pick up
+  by accident.
+- **Nothing is spliced.** A series is published per base, and where both exist
+  they are two options on one card, never one line. `validate.rb` asserts that
+  they still disagree on their shared year: if they ever agree, one of them is
+  being divided by the other's GDP.
+
+Every national-accounts source line names its base, via `nas_source`.
+
 ## A map rather than an exhibit: `kind: 'tree'`
 
 `D.<key>` holds `groups`, each with a `head`, an optional `sub`, and `roots`.

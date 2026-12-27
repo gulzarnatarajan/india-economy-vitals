@@ -689,20 +689,20 @@ D.savingTree = {
   groups: [
     {
       head: 'Saving — where it comes from',
-      sub: 'The national accounts recognise four saving sectors and one external source. The four domestic ones are read live from MoSPI; the external one is not yet here.',
+      sub: 'The national accounts recognise four saving sectors and one external source. The domestic figures are read live from MoSPI on its current 2022-23 base, for 2024-25.',
       roots: [
-        { n: 'Domestic saving', card: 'saving/@saving-sector-now', v: '30.7% of GDP, 2023-24',
+        { n: 'Domestic saving', card: 'saving/@saving-sector-now', v: '34.7% of GDP, 2024-25',
           kids: [
-            { n: 'Households, including unincorporated business', card: 'saving/@saving-sector', v: '18.1% of GDP',
+            { n: 'Households, including unincorporated business', card: 'saving/@saving-sector', v: '21.5% of GDP',
               kids: [
                 { n: 'In financial assets', card: 'saving/@hh-financial', v: '₹34.31 lakh crore gross, 2023-24' },
                 { n: 'Net of what households borrow', card: 'saving/@hh-financial', v: '₹15.52 lakh crore' },
                 { n: 'What the financial half is held in', card: 'saving/@fin-assets', v: 'deposits 54%', est: true },
                 { n: 'In physical assets — housing and gold', card: 'saving/@savings-mix', v: '71% of household saving', est: true }
               ] },
-            { n: 'Private corporate', card: 'saving/@saving-sector', v: '10.7% of GDP' },
-            { n: 'Public corporate', card: 'saving/@saving-sector', v: '2.9% of GDP' },
-            { n: 'General government', card: 'saving/@saving-sector', v: '−0.9% of GDP' }
+            { n: 'Private corporate', card: 'saving/@saving-sector', v: '10.2% of GDP' },
+            { n: 'Public corporate', card: 'saving/@saving-sector', v: '3.3% of GDP' },
+            { n: 'General government', card: 'saving/@saving-sector', v: '−0.3% of GDP' }
           ] },
         { n: 'Foreign saving',
           kids: [

@@ -186,20 +186,32 @@ C('saving-tree', {
 C('saving-sector-now', {
   kind: 'chart', form: 'bar', data: 'savingSectorNow', live: true,
   title: 'Who does the saving',
-  sub: 'Gross saving by institutional sector, as a share of GDP at current prices, latest published year.',
+  sub: 'Gross saving by institutional sector, as a share of GDP at current prices, on the 2022-23 base — the newer of the two national-accounts series, and the one that carries the most recent year.',
   flags: ['PUBLISHED'],
   source: 'MoSPI National Accounts Statistics, via the eSankhyiki open API.',
-  read: 'Households are the largest saving sector, at roughly three-fifths of the total. General government saving is negative: a government that runs a revenue deficit consumes more than its current receipts, and the national accounts record that as dissaving. The four add to the published total gross saving, which is the arithmetic check the fetcher runs before it writes the figures.'
+  read: 'Households are the largest saving sector, at roughly three-fifths of the total. General government saving is negative: a government that runs a revenue deficit consumes more than its current receipts, and the national accounts record that as dissaving. The four add to the published total gross saving, which is the arithmetic check the fetcher runs on every year before it writes any of them.'
 });
 
 C('saving-sector', {
-  kind: 'chart', form: 'line', data: 'savingSector', live: true, wide: true,
-  title: 'Saving by sector, year by year',
-  sub: 'Gross saving by institutional sector, as a share of GDP at current prices.',
+  kind: 'chart', form: 'grouped', data: 'savingSectorNew', live: true, wide: true,
+  filter: { label: 'Base year', options: [
+    { data: 'savingSectorNew', name: '2022-23 base — current',
+      form: 'grouped',
+      title: 'Saving by sector, on the current base',
+      sub: 'Gross saving by institutional sector, as a share of GDP at current prices, on the 2022-23 base.',
+      read: 'Three years, and all of them up: total gross saving rises from 30.3% of GDP in 2022-23 to 34.7% in 2024-25, with households rising from 20.1% to 21.5% and government dissaving shrinking from −2.3% to −0.3%. This is the series MoSPI now publishes, and it is the one the figures elsewhere on this page are taken from.' },
+    { data: 'savingSector', name: '2011-12 base — the history',
+      form: 'line',
+      title: 'Saving by sector, on the superseded base',
+      sub: 'The same four sectors on the 2011-12 base, which carries the history and stops at 2023-24.',
+      read: 'Household saving falls from 23.6% of GDP in 2011-12 to 18.1% in 2023-24, while private corporate saving moves between roughly 9.5% and 12%. General government saving is negative throughout and reaches −6.7% in 2020-21, the year of the pandemic deficit. Total gross saving falls by about four percentage points of GDP across the period.' }
+  ] },
+  title: 'Saving by sector, on the current base',
+  sub: 'Gross saving by institutional sector, as a share of GDP at current prices, on the 2022-23 base.',
   flags: ['PUBLISHED'],
   legend: L.cat('Households', 'Private corporate', 'Public corporate', 'General government'),
   source: 'MoSPI National Accounts Statistics, via the eSankhyiki open API.',
-  read: 'Household saving falls from 23.6% of GDP in 2011-12 to 18.1% in 2023-24, while private corporate saving moves between roughly 9.5% and 12%. General government saving is negative throughout and reaches −6.7% in 2020-21. Total gross saving over the period falls by about four percentage points of GDP, and the household line accounts for most of that movement. The series is drawn as lines rather than stacked because one of the four is negative.'
+  foot: 'The two series are separate measurements and are never joined. For 2023-24, which both cover, the older base puts household saving at 18.1% of GDP and the newer at 20.3%, and total gross saving at 30.7% against 32.5%. A line drawn through both would be an artefact of the rebasing, not a movement in the economy.'
 });
 
 C('aif-stock', {

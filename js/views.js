@@ -294,7 +294,7 @@ const VIEWS = {
     name: 'Saving',
     eyebrow: 'Where saving comes from, and what it becomes',
     h1: 'Who saves, how much, and in what form?',
-    lede: 'The four saving sectors the national accounts recognise, read live from MoSPI, and the map that places them against the rest of the subject. Gross saving is 30.7 per cent of GDP; households supply roughly three-fifths of it, and general government supplies a negative amount.',
+    lede: 'The four saving sectors the national accounts recognise, read live from MoSPI, and the map that places them against the rest of the subject. Gross saving is 34.7 per cent of GDP in 2024-25 on the current 2022-23 base; households supply roughly three-fifths of it, and general government supplies a negative amount. The older 2011-12 base, which carries the history and disagrees with the newer one, is one option away on the second exhibit.',
     parts: [
       ['The map', 'The whole subject on one page, with the gaps marked.', ['saving-tree']],
       ['Who saves', 'The four sectors, latest year and year by year.', ['saving-sector-now', 'saving-sector', 'saving-demand']],
