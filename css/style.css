@@ -321,3 +321,70 @@ tbody tr.total td{font-weight:600; border-top:1px solid var(--line-2)}
   .tbl-wrap{display:block !important}
 }
 @media (prefers-reduced-motion:reduce){ *{animation:none !important; transition:none !important} }
+
+/* ---------- the hover readout -------------------------------------------
+   A chart that answers should look as though it will, before anyone asks it.
+   The strip is always present and always the same height: at rest it says
+   what to do, and under the cursor it carries the reading in text, where a
+   screen reader and a phone tap can both reach it. */
+.readout{
+  /* It wraps rather than clips. A strip that hides the third series is worse
+     than one that grows by a line: the point of it is that the figures are
+     all there, in text, without the reader having to aim. */
+  display:flex; align-items:baseline; flex-wrap:wrap; column-gap:14px; row-gap:3px;
+  min-height:28px; margin:0 0 8px; padding:5px 9px;
+  border:1px solid var(--line); border-radius:3px; background:var(--panel);
+  font:12px/1.3 'IBM Plex Mono',monospace; color:var(--ink-2);
+}
+.readout.on{border-color:var(--ink-3); background:var(--paper)}
+.readout .ro-hint{color:var(--ink-3)}
+.readout .ro-k{color:var(--ink); font-weight:600; white-space:nowrap}
+.readout .ro-v{white-space:nowrap}
+.readout .ro-sw{
+  display:inline-block; width:9px; height:9px; border-radius:2px;
+  margin-right:5px; vertical-align:-1px;
+}
+@media (max-width:620px){
+  .readout{gap:10px; font-size:11.5px; padding:5px 7px}
+}
+
+/* ---------- the map of a subject ----------------------------------------
+   An indented list, not a canvas: searchable, selectable, readable aloud,
+   and navigable by keyboard. The rules are the structure; the right-hand
+   figures are the evidence; the grey notes are the honest gaps. */
+.tree-grp{margin:0 0 26px}
+.tree-grp:last-of-type{margin-bottom:12px}
+.tree-head{
+  margin:0 0 2px; font:600 13px/1.3 'IBM Plex Mono',monospace;
+  letter-spacing:.02em; color:var(--ink);
+}
+.tree-sub{margin:0 0 12px; font-size:13px; line-height:1.45; color:var(--ink-2); max-width:62ch}
+.tree ul{list-style:none; margin:0; padding:0}
+.tree ul ul{margin-left:9px; padding-left:15px; border-left:1px solid var(--line)}
+.tree li{position:relative; padding:2px 0}
+.tree ul ul > li::before{
+  content:''; position:absolute; left:-15px; top:13px;
+  width:11px; height:1px; background:var(--line);
+}
+.tree-row{display:flex; align-items:baseline; flex-wrap:wrap; column-gap:10px; row-gap:1px; padding:2px 0}
+.tree-n{font-size:13.5px; line-height:1.4; color:var(--ink)}
+a.tree-n{color:var(--c1); text-decoration:none; border-bottom:1px solid transparent}
+a.tree-n:hover,a.tree-n:focus{border-bottom-color:var(--c1)}
+.tree-top > li > .tree-row .tree-n{font-weight:600}
+.tree-v{
+  font:12px/1.4 'IBM Plex Mono',monospace; color:var(--ink-2);
+  white-space:nowrap;
+}
+.tree-est{
+  font:10.5px/1 'IBM Plex Mono',monospace; font-style:normal; letter-spacing:.04em;
+  color:var(--ink-3); border:1px solid var(--line); border-radius:2px; padding:1px 4px;
+}
+.tree-gap{
+  font:11px/1.4 'IBM Plex Mono',monospace; font-style:normal; letter-spacing:.03em;
+  text-transform:uppercase; color:var(--ink-3);
+}
+@media (max-width:620px){
+  .tree-n{font-size:13px}
+  .tree ul ul{padding-left:12px}
+  .tree ul ul > li::before{left:-12px; width:8px}
+}

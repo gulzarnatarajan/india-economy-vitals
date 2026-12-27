@@ -76,7 +76,10 @@ end
 # change at the source, never a fact about India.
 BOUNDS = {
   '%' => [-100.0, 100.0],
-  '% of GDP' => [0.0, 100.0],
+  # A sector's saving or investment can be negative — a government running a
+  # revenue deficit dissaves — so the floor here is not zero. It is not left
+  # open either: a share of GDP below -50 would be a fetcher bug, not a fact.
+  '% of GDP' => [-50.0, 100.0],
   '₹/month' => [0.0, 500_000.0],
   '₹' => [0.0, 10_000_000.0],
   '' => [0.0, 1.0] # the only unitless live series is a Gini coefficient
@@ -427,6 +430,23 @@ begin
   check(bad.empty?,
         "every dropdown option names a real series (#{filt.length} options)" +
         (bad.empty? ? '' : " — missing: #{bad.join(', ')}"), fails)
+  # A map that links to an exhibit that is not there is worse than a map with a
+  # gap marked on it, because it reads as populated. Every `card:` in a tree is
+  # 'view/@card-id': both halves have to exist, and the card has to be one that
+  # view actually arranges, or the link scrolls to nothing.
+  tree_links = data_src.scan(%r{card: '([a-z0-9-]+)/@([a-z0-9-]+)'})
+  arranged_by_view = {}
+  views_src[/const VIEWS = \{.*/m].to_s.scan(/^  '?([a-z-]+)'?: \{(.*?)\n  \},/m).each do |v, body|
+    arranged_by_view[v] = body.scan(/\[(?:'[^']*'|GAP), '[^']*', \[([^\]]*)\]\]/)
+                              .flatten.join(',').scan(/'([^']+)'/).flatten
+  end
+  broken = tree_links.reject do |view, card|
+    order.include?(view) && (arranged_by_view[view] || []).include?(card)
+  end
+  check(broken.empty?,
+        "every branch of a map links to an exhibit its view arranges (#{tree_links.length} links)" +
+        (broken.empty? ? '' : " — broken: #{broken.map { |v, c| v + '/@' + c }.uniq.join(', ')}"), fails)
+
 rescue StandardError => e
   fails << "navigation could not be read: #{e.message}"
   say(false, "navigation could not be read: #{e.message}")

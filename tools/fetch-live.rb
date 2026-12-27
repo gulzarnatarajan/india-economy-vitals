@@ -164,6 +164,81 @@ build('investOwner', 'GFCF by institutional sector, % of GDP', series, log, prev
   }
 end
 
+# Gross saving by institutional sector. This is the top of the saving tree: the
+# six sectors the national accounts recognise, each over GDP at current prices,
+# so the six read against the published total rather than against each other.
+# General government saving is routinely negative — a deficit is dissaving —
+# which is why these are drawn as lines and never stacked.
+SAVING_SECTORS = {
+  'Households' => ['Households Including NPISH'],
+  'Private corporate' => ['Private Non-Financial Corporations', 'Private Financial Corporations'],
+  'Public corporate' => ['Public Non-Financial Corporations', 'Public Financial Corporations'],
+  'General government' => ['General Government']
+}.freeze
+
+def saving_by_sector
+  rows = nas_series(20)
+  by = Hash.new { |h, k| h[k] = [] }
+  rows.each { |r| by[r['institutional_sector']] << r if r['institutional_sector'] }
+  SAVING_SECTORS.each_value do |names|
+    names.each { |n| raise "the API no longer publishes the sector #{n.inspect}" if by[n].empty? }
+  end
+  out = {}
+  SAVING_SECTORS.each do |label, names|
+    totals = Hash.new(0.0)
+    seen = Hash.new(0)
+    names.each do |n|
+      best_by_year(by[n]).each { |y, h| totals[y] += h[:v]; seen[y] += 1 }
+    end
+    # A year one half of a pair has not reported yet would otherwise read as a
+    # halved sector rather than as a year that is not in yet.
+    out[label] = totals.select { |y, _| seen[y] == names.length }
+                       .each_with_object({}) { |(y, v), h| h[y] = { v: v } }
+  end
+  out
+end
+
+build('savingSector', 'Gross saving by institutional sector, % of GDP', series, log, previous) do
+  by = saving_by_sector
+  years = common_years(*by.values)
+  raise 'no overlapping years' if years.empty?
+
+  {
+    'labels' => years.map { |y| fy_label(y) },
+    'series' => by.map { |label, m| { 'name' => label, 'data' => share_of_gdp(m, years) } },
+    'unit' => '% of GDP', 'dp' => 1,
+    'asof' => years.last,
+    'source' => "MoSPI National Accounts Statistics, gross saving by institutional sector over GDP at current prices. Latest year #{fy_label(years.last)} (#{NAS_REV[years.last]}). Corporate is non-financial plus financial corporations; households include non-profits serving households and unincorporated business."
+  }
+end
+
+build('savingSectorNow', 'Gross saving by sector, latest year', series, log, previous) do
+  by = saving_by_sector
+  years = common_years(*by.values)
+  raise 'no overlapping years' if years.empty?
+
+  y = years.last
+  tot = best_by_year(total_rows(nas_series(20)))[y]
+  raise 'no published total for the latest year' unless tot
+
+  parts = by.map { |label, m| [label, (m[y][:v] / GDP[y][:v] * 100).round(1)] }
+  sum = parts.sum { |_, v| v }
+  published = (tot[:v] / GDP[y][:v] * 100).round(1)
+  # The six sectors are published alongside their own total. If the parts stop
+  # adding up to it, something in the sector list has changed and the chart
+  # would be quietly wrong rather than loudly absent.
+  raise "sectors sum to #{sum}% against a published total of #{published}%" if (sum - published).abs > 0.3
+
+  {
+    'labels' => parts.map { |l, _| l },
+    'series' => [{ 'name' => "Gross saving, #{fy_label(y)}", 'data' => parts.map { |_, v| v } }],
+    'unit' => '% of GDP', 'dp' => 1, 'ordinal' => 'teal',
+    'asof' => y,
+    'foot' => "The four sectors sum to the published total gross saving of #{published}% of GDP. General government saving is negative when the government runs a revenue deficit.",
+    'source' => "MoSPI National Accounts Statistics, gross saving by institutional sector over GDP at current prices, #{fy_label(y)} (#{NAS_REV[y]})."
+  }
+end
+
 build('investLive', 'Total and private corporate GFCF, % of GDP', series, log, previous) do
   rows = nas_series(9)
   tot = best_by_year(total_rows(rows))

@@ -680,6 +680,75 @@ D.whoControls = {
   foot: 'The distributional problem is foreign control in the absence of a referee, not foreign capital as such.'
 };
 
+/* The map of saving and capital. It is a map, not an exhibit: it carries no
+   figure of its own, only the figures its own exhibits publish, and it says
+   plainly where the dashboard has nothing yet. Every branch that is populated
+   links to the exhibit that populates it, so the structure and the evidence
+   are never two different documents. */
+D.savingTree = {
+  groups: [
+    {
+      head: 'Saving — where it comes from',
+      sub: 'The national accounts recognise four saving sectors and one external source. The four domestic ones are read live from MoSPI; the external one is not yet here.',
+      roots: [
+        { n: 'Domestic saving', card: 'saving/@saving-sector-now', v: '30.7% of GDP, 2023-24',
+          kids: [
+            { n: 'Households, including unincorporated business', card: 'saving/@saving-sector', v: '18.1% of GDP',
+              kids: [
+                { n: 'In financial assets', card: 'saving/@fin-assets', v: '29% of household saving', est: true },
+                { n: 'In physical assets — housing and gold', card: 'saving/@savings-mix', v: '71% of household saving', est: true }
+              ] },
+            { n: 'Private corporate', card: 'saving/@saving-sector', v: '10.7% of GDP' },
+            { n: 'Public corporate', card: 'saving/@saving-sector', v: '2.9% of GDP' },
+            { n: 'General government', card: 'saving/@saving-sector', v: '−0.9% of GDP' }
+          ] },
+        { n: 'Foreign saving', gap: 'No exhibit yet',
+          kids: [
+            { n: 'Foreign direct investment', gap: 'No exhibit yet' },
+            { n: 'Foreign portfolio investment', gap: 'No exhibit yet' }
+          ] }
+      ]
+    },
+    {
+      head: 'Capital — how saving reaches someone who uses it',
+      sub: 'The same pool, cut four ways. A rupee of saving has an instrument, a market, an intermediary and a tenor, and the four cuts are not alternatives to one another.',
+      roots: [
+        { n: 'By instrument',
+          kids: [
+            { n: 'Debt', gap: 'No exhibit yet' },
+            { n: 'Equity', card: 'capital/@risk-capital-gdp' }
+          ] },
+        { n: 'By market',
+          kids: [
+            { n: 'Public — listed equity and funds', card: 'capital/@savings-funnel', v: '9.5% of GDP', est: true },
+            { n: 'Private — the business-formation pool', card: 'capital/@savings-funnel', v: '0.5% of GDP', est: true }
+          ] },
+        { n: 'By intermediary',
+          kids: [
+            { n: 'Banks', gap: 'No exhibit yet' },
+            { n: 'Non-bank institutions, venture and private equity funds', card: 'capital/@private-sources' }
+          ] },
+        { n: 'By tenor',
+          kids: [
+            { n: 'Short', gap: 'No exhibit yet' },
+            { n: 'Long', gap: 'No exhibit yet' }
+          ] },
+        { n: 'Risk capital',
+          kids: [
+            { n: 'Public equity — the listed markets', card: 'capital/@risk-capital-gdp' },
+            { n: 'Private equity',
+              kids: [
+                { n: 'Venture capital', gap: 'Not split out yet' },
+                { n: 'Growth and buyout', gap: 'Not split out yet' }
+              ] },
+            { n: 'Who supplies it', card: 'capital/@private-sources' }
+          ] }
+      ]
+    }
+  ],
+  foot: 'A branch marked <b>no exhibit yet</b> is a gap in this dashboard, not a gap in the statistics: in most cases the figures exist and have not been read in. Figures marked <i>est.</i> come from compiled industry estimates rather than from an official series, and the exhibit they link to says so.'
+};
+
 /* --------------------------------------------------------- 07 SYNTHESIS */
 
 D.chain = {

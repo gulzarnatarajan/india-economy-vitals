@@ -353,3 +353,38 @@ what looking cannot:
 ruby tools/validate.rb --deep
 ruby tools/validate-palette.rb "#B23A1C,#007A5E,#B07C12,#6E4B9E" light "#F7F2E7"
 ```
+
+## The hover readout
+
+Every chart card gets one for free: a strip above the plot that says
+`Hover the chart to read its figures — or tap it.` at rest, and carries the
+hovered reading as text once the pointer lands. It is built in
+`renderChart()` and filled by the globally registered `readout` plugin in
+`js/charts.js`, which reads the same tooltip model the canvas tooltip uses.
+
+Nothing is needed to opt in, and there is nothing to opt out of. Two
+consequences worth knowing when writing a new card:
+
+- Whatever the card's `tooltip.callbacks.label` returns is what the strip
+  says, so a callback that returns `''` leaves the strip showing the mark's
+  name alone. That is intentional for a scatter whose axes already carry the
+  two readings.
+- The strip wraps rather than clips, so a four-series chart in a narrow card
+  grows the strip by a line. It never hides a figure.
+
+## A map rather than an exhibit: `kind: 'tree'`
+
+`D.<key>` holds `groups`, each with a `head`, an optional `sub`, and `roots`.
+A node is `{ n, v, card, est, gap, kids }`:
+
+- `n` — the name, the only required field.
+- `v` — the figure, which must already appear on the exhibit the node links to.
+  A map carries no figure of its own.
+- `card` — `view/@card-id`, the exhibit that populates the branch.
+- `est` — marks a figure that comes from a compiled estimate, not an official
+  series. It renders as a small `est.` chip.
+- `gap` — what is missing, in three or four words. A branch with nothing
+  behind it says so; it is never left out to keep the map tidy.
+
+`tools/validate.rb` checks that every `card` names a view in `ORDER` and a
+card that view actually arranges, so a branch cannot quietly link to nothing.

@@ -176,6 +176,32 @@ C('fuel', {
   read: 'Kept outside GST as a revenue mainstay, petrol and diesel carry stacked central excise plus state VAT — roughly half the pump price is tax. In raw dollars India\'s fuel is dearer than China\'s, Vietnam\'s or America\'s, on a fraction of their incomes. Diesel tax feeds straight into logistics costs.'
 });
 
+C('saving-tree', {
+  kind: 'tree', data: 'savingTree', wide: true,
+  title: 'The map of saving and capital',
+  sub: 'Where saving comes from, and the four cuts that describe how it reaches someone who uses it. Each populated branch links to the exhibit behind it.',
+  read: 'The map is drawn so the gaps are visible. Four domestic saving sectors are read live from the national accounts and add to the published total. The external branch — direct and portfolio investment — has no exhibit here yet; so do debt, banks and tenor, and venture capital is not yet split from growth and buyout. The household split between financial and physical assets, and the public/private split of risk capital, rest on compiled estimates rather than an official series, and are marked as such.'
+});
+
+C('saving-sector-now', {
+  kind: 'chart', form: 'bar', data: 'savingSectorNow', live: true,
+  title: 'Who does the saving',
+  sub: 'Gross saving by institutional sector, as a share of GDP at current prices, latest published year.',
+  flags: ['PUBLISHED'],
+  source: 'MoSPI National Accounts Statistics, via the eSankhyiki open API.',
+  read: 'Households are the largest saving sector, at roughly three-fifths of the total. General government saving is negative: a government that runs a revenue deficit consumes more than its current receipts, and the national accounts record that as dissaving. The four add to the published total gross saving, which is the arithmetic check the fetcher runs before it writes the figures.'
+});
+
+C('saving-sector', {
+  kind: 'chart', form: 'line', data: 'savingSector', live: true, wide: true,
+  title: 'Saving by sector, year by year',
+  sub: 'Gross saving by institutional sector, as a share of GDP at current prices.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('Households', 'Private corporate', 'Public corporate', 'General government'),
+  source: 'MoSPI National Accounts Statistics, via the eSankhyiki open API.',
+  read: 'Household saving falls from 23.6% of GDP in 2011-12 to 18.1% in 2023-24, while private corporate saving moves between roughly 9.5% and 12%. General government saving is negative throughout and reaches −6.7% in 2020-21. Total gross saving over the period falls by about four percentage points of GDP, and the household line accounts for most of that movement. The series is drawn as lines rather than stacked because one of the four is negative.'
+});
+
 C('savings-mix', {
   kind: 'chart', form: 'stack', data: 'savingsMix',
   title: 'Where Indians save, and where others do',
@@ -603,7 +629,7 @@ C('gig', {
 C('savings-funnel', {
   kind: 'chart', form: 'hbar', data: 'savingsFunnel', wide: true, phone: 'xtall',
   title: 'The savings funnel: from gross savings to risk capital',
-  sub: 'India does not lack savings. At each stage of the funnel it loses more than its peers.',
+  sub: 'Each stage of the funnel as a share of GDP, from gross saving to the pool that reaches private markets.',
   flags: ['ESTIMATED'],
   source: '"India\'s Risk Capital", compiled September 2026, from RBI, SEBI, AMFI, EPFO and NPS disclosures. Figures are approximate; the public/private split is an estimate.',
   read: 'Gross savings of ~31% of GDP exceed the US and match Germany. But physical assets absorb ~13 points, deposits take 54% of financial assets, and private markets — the business-formation pool — receive about 0.5% of GDP, against ~17% in the US. The US private-market slice alone exceeds India\'s entire household securities pool.'

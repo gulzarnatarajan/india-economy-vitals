@@ -1,5 +1,5 @@
 {
-  "fetched": "2026-12-21T08:52:37Z",
+  "fetched": "2026-12-27T12:52:30Z",
   "source": "MoSPI eSankhyiki open API — https://api.mospi.gov.in",
   "series": {
     "investOwner": {
@@ -96,6 +96,126 @@
       "dp": 1,
       "asof": "2023-24",
       "source": "MoSPI National Accounts Statistics, gross fixed capital formation by institutional sector, over GDP at current prices. Latest year 23-24 (First Revised Estimates). Private corporate is non-financial plus financial private corporations."
+    },
+    "savingSector": {
+      "labels": [
+        "11-12",
+        "12-13",
+        "13-14",
+        "14-15",
+        "15-16",
+        "16-17",
+        "17-18",
+        "18-19",
+        "19-20",
+        "20-21",
+        "21-22",
+        "22-23",
+        "23-24"
+      ],
+      "series": [
+        {
+          "name": "Households",
+          "data": [
+            23.6,
+            22.4,
+            20.3,
+            19.6,
+            18.0,
+            18.1,
+            19.3,
+            20.3,
+            19.1,
+            22.7,
+            20.1,
+            18.6,
+            18.1
+          ]
+        },
+        {
+          "name": "Private corporate",
+          "data": [
+            9.5,
+            10.0,
+            10.7,
+            11.7,
+            11.9,
+            11.5,
+            11.2,
+            10.5,
+            10.2,
+            10.5,
+            11.2,
+            11.0,
+            10.7
+          ]
+        },
+        {
+          "name": "Public corporate",
+          "data": [
+            3.4,
+            3.0,
+            2.6,
+            2.4,
+            2.4,
+            2.5,
+            2.8,
+            2.3,
+            3.0,
+            2.6,
+            2.8,
+            3.0,
+            2.9
+          ]
+        },
+        {
+          "name": "General government",
+          "data": [
+            -1.8,
+            -1.6,
+            -1.5,
+            -1.4,
+            -1.2,
+            -0.8,
+            -1.2,
+            -1.4,
+            -2.8,
+            -6.7,
+            -3.0,
+            -1.9,
+            -0.9
+          ]
+        }
+      ],
+      "unit": "% of GDP",
+      "dp": 1,
+      "asof": "2023-24",
+      "source": "MoSPI National Accounts Statistics, gross saving by institutional sector over GDP at current prices. Latest year 23-24 (First Revised Estimates). Corporate is non-financial plus financial corporations; households include non-profits serving households and unincorporated business."
+    },
+    "savingSectorNow": {
+      "labels": [
+        "Households",
+        "Private corporate",
+        "Public corporate",
+        "General government"
+      ],
+      "series": [
+        {
+          "name": "Gross saving, 23-24",
+          "data": [
+            18.1,
+            10.7,
+            2.9,
+            -0.9
+          ]
+        }
+      ],
+      "unit": "% of GDP",
+      "dp": 1,
+      "ordinal": "teal",
+      "asof": "2023-24",
+      "foot": "The four sectors sum to the published total gross saving of 30.7% of GDP. General government saving is negative when the government runs a revenue deficit.",
+      "source": "MoSPI National Accounts Statistics, gross saving by institutional sector over GDP at current prices, 23-24 (First Revised Estimates)."
     },
     "investLive": {
       "labels": [
@@ -299,12 +419,12 @@
         "A & N Islands",
         "Goa",
         "Kerala",
-        "Chandigarh",
         "Nagaland",
+        "Chandigarh",
         "Meghalaya",
+        "J & K",
         "Arunachal Pradesh",
         "Manipur",
-        "J & K",
         "Punjab",
         "Himachal Pradesh",
         "Ladakh",
@@ -317,15 +437,15 @@
         "Tamil Nadu",
         "Haryana",
         "Maharashtra",
-        "Uttar Pradesh",
         "Odisha",
+        "Uttar Pradesh",
         "Bihar",
         "Karnataka",
         "West Bengal",
         "Chhattisgarh",
-        "DNH & Daman & Diu",
-        "Sikkim",
         "Mizoram",
+        "Sikkim",
+        "DNH & Daman & Diu",
         "Delhi",
         "Tripura",
         "Jharkhand",
@@ -920,8 +1040,8 @@
         "Uttarakhand",
         "Karnataka",
         "Telangana",
-        "Mizoram",
         "Manipur",
+        "Mizoram",
         "Andhra Pradesh",
         "Himachal Pradesh",
         "Nagaland",
@@ -961,8 +1081,8 @@
             57.6,
             47.5,
             52.1,
-            64.6,
             67.2,
+            64.6,
             46.6,
             67.6,
             67.3,
@@ -1043,8 +1163,8 @@
             13.2,
             23.4,
             20.8,
-            9.1,
             6.5,
+            9.1,
             29.8,
             9.2,
             9.7,
@@ -1259,8 +1379,8 @@
         "Karnataka",
         "Maharashtra",
         "Odisha",
-        "Chandigarh",
         "West Bengal",
+        "Chandigarh",
         "Rajasthan",
         "Kerala",
         "Delhi",
@@ -1271,22 +1391,22 @@
         "Sikkim",
         "Telangana",
         "Madhya Pradesh",
-        "Tamil Nadu",
         "Arunachal Pradesh",
+        "Tamil Nadu",
         "J & K",
         "Assam",
-        "Andhra Pradesh",
         "A & N Islands",
+        "Andhra Pradesh",
         "Meghalaya",
-        "Lakshadweep",
         "Gujarat",
+        "Lakshadweep",
         "Bihar",
         "Goa",
         "Punjab",
         "Tripura",
         "Mizoram",
-        "Manipur",
         "Puducherry",
+        "Manipur",
         "DNH & Daman & Diu",
         "Nagaland"
       ],
@@ -1341,8 +1461,8 @@
             0.227,
             0.229,
             0.221,
-            0.181,
             0.196,
+            0.181,
             0.241,
             0.255,
             0.205,
@@ -1353,22 +1473,22 @@
             0.249,
             0.164,
             0.208,
-            0.21,
             0.232,
+            0.21,
             0.22,
             0.183,
-            0.196,
             0.265,
+            0.196,
             0.189,
-            0.249,
             0.21,
+            0.249,
             0.191,
             0.19,
             0.19,
             0.187,
             0.22,
-            0.181,
             0.162,
+            0.181,
             0.215,
             0.203
           ]
@@ -1385,85 +1505,97 @@
       "key": "investOwner",
       "what": "GFCF by institutional sector, % of GDP",
       "status": "ok",
-      "seconds": 3.9
+      "seconds": 1.2
+    },
+    {
+      "key": "savingSector",
+      "what": "Gross saving by institutional sector, % of GDP",
+      "status": "ok",
+      "seconds": 0.2
+    },
+    {
+      "key": "savingSectorNow",
+      "what": "Gross saving by sector, latest year",
+      "status": "ok",
+      "seconds": 0.3
     },
     {
       "key": "investLive",
       "what": "Total and private corporate GFCF, % of GDP",
       "status": "ok",
-      "seconds": 4.0
+      "seconds": 0.2
     },
     {
       "key": "savingDemand",
       "what": "Gross saving and private consumption, % of GDP",
       "status": "ok",
-      "seconds": 5.2
+      "seconds": 0.3
     },
     {
       "key": "nsdpStates",
       "what": "Per-capita net state domestic product",
       "status": "ok",
-      "seconds": 5.7
+      "seconds": 2.3
     },
     {
       "key": "urStates",
       "what": "Unemployment rate by state",
       "status": "ok",
-      "seconds": 3.1
+      "seconds": 1.2
     },
     {
       "key": "lfprStates",
       "what": "Labour force participation by state, person and female",
       "status": "ok",
-      "seconds": 5.0
+      "seconds": 0.3
     },
     {
       "key": "earnStates",
       "what": "Regular salaried earnings by state",
       "status": "ok",
-      "seconds": 4.3
+      "seconds": 0.2
     },
     {
       "key": "casualStates",
       "what": "Casual labour daily wage by state",
       "status": "ok",
-      "seconds": 4.2
+      "seconds": 0.3
     },
     {
       "key": "payKindsStates",
       "what": "Pay by kind of work, by state",
       "status": "ok",
-      "seconds": 5.7
+      "seconds": 0.3
     },
     {
       "key": "wprStates",
       "what": "Worker population ratio by state",
       "status": "ok",
-      "seconds": 3.2
+      "seconds": 0.1
     },
     {
       "key": "statusStates",
       "what": "Employment mix by state",
       "status": "ok",
-      "seconds": 6.9
+      "seconds": 0.4
     },
     {
       "key": "plfsTrend",
       "what": "Participation, employment and unemployment, all India",
       "status": "ok",
-      "seconds": 9.4
+      "seconds": 0.5
     },
     {
       "key": "mpceStates",
       "what": "Monthly per-capita consumption by state",
       "status": "ok",
-      "seconds": 3.6
+      "seconds": 0.2
     },
     {
       "key": "giniStates",
       "what": "Consumption inequality by state",
       "status": "ok",
-      "seconds": 3.6
+      "seconds": 0.2
     }
   ]
 }

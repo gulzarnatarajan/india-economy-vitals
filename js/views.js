@@ -16,7 +16,7 @@
 /* Every view, once. The front page and the tab strips are built from THEMES
    in js/topics.js, not from this; validate.rb checks the two agree, so a view
    added here and forgotten there fails the build rather than going missing. */
-const ORDER = ['overview', 'labour', 'consumption', 'investment', 'capital',
+const ORDER = ['overview', 'labour', 'consumption', 'investment', 'saving', 'capital',
   'corporate', 'costs', 'states', 'state-profile', 'fiscal', 'what-follows'];
 const GAP = 'What this view cannot answer yet';
 
@@ -146,6 +146,12 @@ const GAPS = {
     ['Which revision you are reading', 'The national accounts publish each year several times — advance, provisional, revised, final. The live exhibits always take the most settled estimate available, so a figure can change when a revision lands. That is a revision, not a change in the economy.'],
     ['Capital expenditure by state', 'The state series carries output and income, not investment. There is no published state-level capital formation series to set beside the national one.'],
     ['What households are actually building', '"Household" investment in the national accounts includes unincorporated businesses, so the line mixes dwellings with small-enterprise capital. The split is not published annually.']
+  ],
+  saving: [
+    ['Foreign saving, and the FDI and FPI split', 'The external branch of the map. The Reserve Bank publishes both in its Handbook of Statistics and its balance-of-payments releases; neither is read in here yet, and the figures are deliberately not reconstructed from memory.'],
+    ['Household saving split between financial and physical assets, from the national accounts', 'The split shown here is a compiled estimate. The national accounts publish the household financial and physical saving series themselves, but not through the open API endpoint this dashboard reads, so it would have to come from the published statements.'],
+    ['Net household financial saving, after borrowing', 'Gross financial saving less household liabilities. The gross figure alone has been read as a fall in saving when part of it is a rise in borrowing, and the two should be shown together or not at all.'],
+    ['The saving–investment gap', 'Gross capital formation less gross saving should approximate the current account deficit. Computed from the two national-accounts series the open API carries, it comes out negative in seven of thirteen years, which contradicts the balance of payments: the two series are not on a common basis. It is left out rather than published with a caveat.']
   ],
   capital: [
     ['What the unlisted market is worth', 'Private-market figures come from industry trackers rather than a statistical system, and they count announced rounds rather than deployed money.'],
@@ -283,15 +289,27 @@ const VIEWS = {
     ]
   },
 
+  saving: {
+    name: 'Saving',
+    eyebrow: 'Where saving comes from, and what it becomes',
+    h1: 'Who saves, how much, and in what form?',
+    lede: 'The four saving sectors the national accounts recognise, read live from MoSPI, and the map that places them against the rest of the subject. Gross saving is 30.7 per cent of GDP; households supply roughly three-fifths of it, and general government supplies a negative amount.',
+    parts: [
+      ['The map', 'The whole subject on one page, with the gaps marked.', ['saving-tree']],
+      ['Who saves', 'The four sectors, latest year and year by year.', ['saving-sector-now', 'saving-sector', 'saving-demand']],
+      ['What households do with it', 'The split between financial and physical assets, and the composition of the financial half.', ['savings-mix', 'fin-assets']],
+      [GAP, '', ['gaps']]
+    ]
+  },
+
   capital: {
-    name: 'Capital',
-    eyebrow: 'Savings, risk capital and where it stops',
-    h1: 'Where does household saving end up?',
-    lede: 'Household saving, where it goes, and how much of it reaches private risk capital — about half a per cent of GDP, against roughly seventeen in the United States. The exhibits follow the stages between the two and give a quantity at each.',
+    name: 'Risk capital',
+    eyebrow: 'From saving to risk capital',
+    h1: 'How much saving reaches risk capital, and through what?',
+    lede: 'The stages between gross saving and the capital that funds a new business, with a quantity at each. The private-markets pool is about half a per cent of GDP, against roughly seventeen in the United States. Where saving itself comes from is a separate page.',
     parts: [
       ['Where things stand', 'Four figures on the funnel.', ['vitals-capital']],
-      ['What households do with their savings', 'The mix, and how it has shifted.', ['savings-mix', 'fin-assets', 'saving-demand']],
-      ['The funnel', 'Each stage, and what is lost at it.', ['savings-funnel', 'risk-capital-gdp', 'private-sources', 'who-controls']],
+      ['The funnel', 'Each stage, as a share of GDP.', ['savings-funnel', 'risk-capital-gdp', 'private-sources', 'who-controls']],
       ['What companies do with their profits', 'Financial investments set against capital expenditure, BSE 500.', ['corp-financial']],
       [GAP, '', ['gaps']]
     ]

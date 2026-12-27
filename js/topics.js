@@ -85,6 +85,7 @@ const THEMES = [
     q: 'Where does saving go, and what does capital cost?',
     blurb: 'Household saving, the financial system, and the price of money.',
     subs: [
+      { name: 'Where saving comes from', view: 'saving' },
       { name: 'Saving and risk capital', view: 'capital' },
       { name: 'Banking and credit' },
       { name: 'Inflation and monetary policy' },

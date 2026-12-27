@@ -135,6 +135,54 @@ function renderGaps(viewKey) {
   return box;
 }
 
+/* ---------------------------------------------------------------- the tree
+   A map of a subject, drawn as a nested list rather than on a canvas: it is
+   the one exhibit a reader should be able to copy, search, read aloud and
+   follow by keyboard, and every populated branch is a link to the exhibit
+   that populates it. Branches with nothing behind them say so rather than
+   being quietly left out — an incomplete map that admits it is more use than
+   a tidy one that does not. */
+function renderTree(def) {
+  const d = D[def.data];
+  const box = H('div', 'tree');
+  if (!d) { box.append(H('p', 'src', 'No data for <b>' + def.data + '</b>.')); return box; }
+
+  const node = (nd) => {
+    const li = H('li');
+    const row = H('div', 'tree-row');
+    const name = nd.card ? H('a', 'tree-n') : H('span', 'tree-n');
+    name.textContent = nd.n;
+    if (nd.card) name.href = '#' + nd.card;
+    row.append(name);
+    if (nd.v) row.append(H('b', 'tree-v', nd.v));
+    if (nd.est) {
+      const i = H('i', 'tree-est', 'est.');
+      i.title = 'A compiled industry estimate, not an official series.';
+      row.append(i);
+    }
+    if (nd.gap) row.append(H('em', 'tree-gap', nd.gap));
+    li.append(row);
+    if (nd.kids && nd.kids.length) {
+      const ul = H('ul');
+      nd.kids.forEach(k => ul.append(node(k)));
+      li.append(ul);
+    }
+    return li;
+  };
+
+  (d.groups || []).forEach(g => {
+    const grp = H('section', 'tree-grp');
+    grp.append(H('h4', 'tree-head', g.head));
+    if (g.sub) grp.append(H('p', 'tree-sub', g.sub));
+    const ul = H('ul', 'tree-top');
+    g.roots.forEach(r => ul.append(node(r)));
+    grp.append(ul);
+    box.append(grp);
+  });
+  if (d.foot) box.append(H('p', 'src', d.foot));
+  return box;
+}
+
 function renderChain(def) {
   const d = D[def.data];
   const box = H('div');
@@ -232,6 +280,15 @@ function renderChart(def, id, onKey) {
   cv.setAttribute('role', 'img');
   plot.append(cv);
 
+  /* The strip sits above the plot, in the eye's path on the way to the chart,
+     and it keeps its height whether or not it is answering, so nothing below
+     it moves as the cursor travels along a series. */
+  const read = H('div', 'readout');
+  read.dataset.hint = '<span class="ro-hint">Hover the chart to read its figures &mdash; or tap it.</span>';
+  read.innerHTML = read.dataset.hint;
+  read.setAttribute('aria-live', 'polite');
+  cv.__readout = read;
+
   const btn = H('button', 'tbl-btn', 'Show data');
   btn.setAttribute('aria-expanded', 'false');
   const tv = H('div', 'tbl-wrap');
@@ -252,7 +309,10 @@ function renderChart(def, id, onKey) {
     if (chart) {
       const n = live.indexOf(chart);
       if (n !== -1) live.splice(n, 1);
-      try { chart.stop(); chart.destroy(); } catch { /* already gone */ }
+      /* destroy() stops the animations itself. Calling stop() first cancels
+         them twice, and the second cancel throws from inside the animator's
+         own frame, where no try/catch of ours can reach it. */
+      try { chart.destroy(); } catch { /* already gone */ }
       chart = null;
     }
     if (!plot.contains(cv)) plot.replaceChildren(cv);
@@ -284,13 +344,13 @@ function renderChart(def, id, onKey) {
     const sel = H('select');
     opts.forEach(o => { const el = H('option', '', o.name); el.value = o.data; sel.append(el); });
     sel.value = key;
-    sel.onchange = () => { key = sel.value; build(); if (onKey) onKey(key); };
+    sel.onchange = () => { key = sel.value; clearReadout(read); build(); if (onKey) onKey(key); };
     lab.append(sel);
     ctl.append(lab);
   }
 
   requestAnimationFrame(build);
-  return { plot, btn, tv, ctl };
+  return { plot, btn, tv, ctl, read };
 }
 
 /* ------------------------------------------------------------- one card */
@@ -383,9 +443,9 @@ function renderCard(id, viewKey) {
       readD.hidden = !read;
     };
 
-    const { plot, btn, tv, ctl } = renderChart(def, id, setFor);
+    const { plot, btn, tv, ctl, read } = renderChart(def, id, setFor);
     if (ctl) fig.append(ctl);
-    fig.append(plot);
+    fig.append(read, plot);
     setFor(opts ? opts[0].data : def.data);
     fig.append(srcP, stampP, footP, readD, btn, tv);
   } else {
@@ -394,6 +454,10 @@ function renderCard(id, viewKey) {
       fig.append(renderTable(def));
       const d = D[def.data];
       if (d && d.foot) fig.append(H('p', 'src', d.foot));
+      if (def.source) fig.append(H('p', 'src', '<b>Source.</b> ' + def.source));
+      if (def.read) fig.append(H('div', 'read', '<b>Reading.</b> ' + def.read));
+    } else if (def.kind === 'tree') {
+      fig.append(renderTree(def));
       if (def.source) fig.append(H('p', 'src', '<b>Source.</b> ' + def.source));
       if (def.read) fig.append(H('div', 'read', '<b>Reading.</b> ' + def.read));
     } else if (def.kind === 'chain') {
@@ -603,7 +667,7 @@ function route() {
 
   // stop first: a chart torn down mid-animation keeps a frame queued, and the
   // animator then runs it against an instance that no longer has its callbacks
-  while (live.length) { const ch = live.pop(); try { ch.stop(); ch.destroy(); } catch { /* already gone */ } }
+  while (live.length) { const ch = live.pop(); try { ch.destroy(); } catch { /* already gone */ } }
 
   if (!k0 || k0 === 'home') return renderHome();
   if (k0 === 't') return renderTheme(bits[1]);

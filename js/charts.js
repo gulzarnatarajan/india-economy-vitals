@@ -42,6 +42,9 @@ function rampColours(name, n) {
 }
 
 function applyDefaults() {
+  /* Registered globally, so every chart gets the readout strip without a
+     builder having to remember it. */
+  Chart.register(readout);
   const C = Chart.defaults;
   C.font.family = "'IBM Plex Mono', monospace";
   C.font.size = 11.5;
@@ -74,6 +77,54 @@ function applyDefaults() {
   // '|' is the dashboard's line-break marker for axis labels; a tooltip has one line.
   t.callbacks.title = (items) => (items.length ? String(items[0].label || '').replace(/\|/g, ' ') : '');
 }
+
+/* ---------- the readout strip ----------
+   Chart.js draws its tooltip onto the canvas. That puts it behind a pixel
+   surface, an animation loop and a device-pixel ratio, and when any of those
+   misbehaves the chart simply looks inert — nothing on the page says it was
+   ever meant to answer. The strip below is ordinary HTML sitting against the
+   plot: it is there before the cursor is, it says what it is for, and it fills
+   in from the same tooltip model, so no card has to describe its numbers
+   twice. The canvas tooltip stays. This is the copy that cannot fail quietly,
+   and it is also the one that answers a tap. */
+const esc = (v) => String(v).replace(/[&<>"]/g, (ch) =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
+function clearReadout(box) {
+  if (!box.classList.contains('on')) return;
+  box.classList.remove('on');
+  box.innerHTML = box.dataset.hint || '';
+}
+
+const readout = {
+  id: 'readout',
+  afterEvent(chart, args) {
+    const box = chart.canvas && chart.canvas.__readout;
+    if (!box) return;
+    const t = chart.tooltip;
+    const act = (t && t.getActiveElements) ? t.getActiveElements() : [];
+    if (!act.length || args.inChartArea === false) { clearReadout(box); return; }
+    /* title and body are plain assignments on the tooltip model, written the
+       moment the pointer lands. Only the box's geometry and its opacity are
+       animated — which is exactly the part this strip does without. */
+    const title = (t.title || []).join(' ').replace(/\|/g, ' ').trim();
+    const cols = t.labelColors || [];
+    const many = (t.body || []).length > 1;
+    const parts = (t.body || []).map((b, i) => {
+      const line = (b.lines || []).join(' · ');
+      if (!line) return '';
+      const c = cols[i] && cols[i].backgroundColor;
+      const sw = (many && typeof c === 'string')
+        ? '<i class="ro-sw" style="background:' + esc(c) + '"></i>' : '';
+      return '<span class="ro-v">' + sw + esc(line) + '</span>';
+    }).filter(Boolean);
+    /* Some exhibits name the mark and put nothing after it — a scatter whose
+       axes already carry the two readings. A name is still an answer. */
+    if (!parts.length && !title) { clearReadout(box); return; }
+    box.classList.add('on');
+    box.innerHTML = (title ? '<b class="ro-k">' + esc(title) + '</b>' : '') + parts.join('');
+  }
+};
 
 /* One tooltip config. A swatch appears only when more than one series shares
    the box, since with a single series it would say nothing the title does not. */

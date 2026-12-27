@@ -19,7 +19,7 @@ it.
 | Work and wages | How many people work, at what, and for how much? | 1 of 6 |
 | Households | What do households earn, spend and owe? | 1 of 6 |
 | Firms and investment | Who builds productive capacity, and what do firms do with their profits? | 2 of 7 |
-| Saving, money and capital | Where does saving go, and what does capital cost? | 1 of 6 |
+| Saving, money and capital | Where does saving go, and what does capital cost? | 2 of 7 |
 | Government and public finance | Who raises public money, and on what terms is it transferred? | 1 of 7 |
 | Costs, trade and the world | What does it cost to produce in India, and what does India trade? | 1 of 6 |
 | States and regions | How much of each of these differs by where you are? | 2 of 5 |
