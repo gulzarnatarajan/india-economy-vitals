@@ -206,7 +206,7 @@ const TOPICS = [
   ['Who gains from the new award', 'fiscal', 'fc-shift'],
   ['What the Union does not share', 'fiscal', 'outside-pool'],
   ['Women in the labour force', 'states', 'work-states'],
-  ['Profit margins by sector', 'corporate', 'profit-sales'],
+  ['Profit margins by sector', 'corporate', 'profit-measures'],
   ['R&D and exports', 'corporate', 'flywheel'],
   ['Risk capital', 'capital', 'savings-funnel'],
   ['The input cost stack', 'costs', 'cost-table'],
@@ -223,7 +223,7 @@ const VIEWS = {
     name: 'Overview',
     eyebrow: 'The Indian economy, by theme',
     h1: 'What the headline figures show',
-    lede: 'India grows fast, on a thin foundation. The argument in full, then the evidence by theme — labour, consumption, investment, capital, the corporate sector, costs and the states — with every exhibit carrying its own source line, and those read straight from the statistical system\'s API marked as live.',
+    lede: 'Eight headline figures, a summary of what the compiled sources measured, and two of the central series. Every exhibit carries its own source line and a provenance flag; those read straight from the statistical system\'s own API are marked live. Where a reading draws a conclusion across two series, it says so.',
     parts: [
       ['Where things stand', 'Eight figures, each plotted and sourced in the themes that follow.', ['vitals']],
       ['A summary of the figures', 'What the compiled sources measured, stated before any of it is plotted.', ['narrative']],
@@ -240,7 +240,7 @@ const VIEWS = {
     name: 'Labour',
     eyebrow: 'Jobs, pay and who holds them',
     h1: 'Is work paying more, and for whom?',
-    lede: 'Six hundred and sixteen million workers, a minority of whom hold anything that could be called a protected job. This view sets the structure of employment against what it pays — and finds the two moving in opposite directions for exactly the tier that is supposed to be the consuming class.',
+    lede: 'Six hundred and sixteen million workers, and what the surveys record about the work they hold and what it pays. The structure of employment, the distribution of earnings, and the change in both between 2017-18 and 2023-24 — which runs in opposite directions for salaried and casual work.',
     parts: [
       ['Where things stand', 'Four figures on pay and its direction.', ['vitals-labour']],
       ['The headline rates, refreshed from the source', 'Participation, employment and unemployment as the survey now reports them.', ['plfs-trend']],
@@ -258,7 +258,7 @@ const VIEWS = {
     name: 'Consumption',
     eyebrow: 'Who can actually buy',
     h1: 'How large is the consuming market, and how is spending spread?',
-    lede: 'The demand blade. Market size as finely as the data allows, from four independent directions — and measured directly, state by state, in what a person actually spends in a month. Pick the wrong marker and you mis-size your market by an order of magnitude.',
+    lede: 'How large the consuming market is, counted four ways that do not quite agree, and what a person actually spends in a month, state by state. The four markers measure related but distinct things, so they are shown separately rather than reconciled into one figure.',
     parts: [
       ['The shape of the market', 'Population and spending power are mirror images.', ['pyramid', 'markers', 'middle-class', 'price-filter']],
       ['What a person actually spends', 'Consumption measured directly rather than modelled.', ['mpce-states', 'saving-demand']],
@@ -273,7 +273,7 @@ const VIEWS = {
     name: 'Investment',
     eyebrow: 'Capital formation in the real economy',
     h1: 'How much do companies invest, and who else does?',
-    lede: 'Private corporate investment has sat near 11 per cent of GDP for fifteen years, through two cycles, a corporate tax cut and a balance-sheet clean-up. The headline recovery came from government and households. These exhibits read from the national accounts directly, so they move when the accounts do.',
+    lede: 'Gross fixed capital formation by the sector doing it: private corporate investment near 11 per cent of GDP for fifteen years, against government and household capital spending over the same period. Read from the national accounts directly, so these move when the accounts do.',
     parts: [
       ['Investment by the sector doing it', 'Gross fixed capital formation split by who is spending.', ['invest-live', 'invest-owner']],
       ['The long run', 'Twenty-one years on a consistent definition, from the published series.', ['invest', 'firms-did']],
@@ -287,7 +287,7 @@ const VIEWS = {
     name: 'Capital',
     eyebrow: 'Savings, risk capital and where it stops',
     h1: 'Where does household saving end up?',
-    lede: 'A large and growing savings pool, almost none of which reaches private markets: about half a per cent of GDP, against roughly seventeen per cent in the United States. This view follows the money from the household to the firm and shows where it stops.',
+    lede: 'Household saving, where it goes, and how much of it reaches private risk capital — about half a per cent of GDP, against roughly seventeen in the United States. The exhibits follow the stages between the two and give a quantity at each.',
     parts: [
       ['Where things stand', 'Four figures on the funnel.', ['vitals-capital']],
       ['What households do with their savings', 'The mix, and how it has shifted.', ['savings-mix', 'fin-assets', 'saving-demand']],
@@ -301,9 +301,9 @@ const VIEWS = {
     name: 'Corporate sector',
     eyebrow: 'Profits, concentration and research',
     h1: 'How have profits, research and concentration moved?',
-    lede: 'Corporate profit sits at a share of GDP not seen before, and it has concentrated. Research spending has not followed. This view sets profit against wages, concentration against formalisation, and India\'s research intensity against the countries it hopes to export like.',
+    lede: 'Corporate profit as a share of output, how concentrated it is, and what firms spend on research. Profit is at the highest share in the series and R&amp;D intensity is 0.64 per cent of GDP. The concentration exhibit carries the formalisation caveat, which bears on how it is read.',
     parts: [
-      ['Profits against sales and output', 'Margins, profit as a share of GDP, and the profit-to-wage ratio, by sector where published.', ['profit-sales', 'profit-gdp', 'prof-wage', 'net-income-share', 'surplus']],
+      ['Profits against sales and output', 'Four bases for the same question \u2014 margin, share of GDP, ratio to wages, share of value added. Pick one; the chart redraws, and its reading and source change with it.', ['profit-measures', 'surplus']],
       ['Where the profit sits', 'Concentration by sector. The exhibits carry the formalisation caveat, which bears on how it is read.', ['concentration', 'duopolies']],
       ['Research spending and exports', 'R&D intensity, who funds it, and the composition of exports alongside it.', ['rnd', 'rnd-score', 'flywheel', 'ind-china-korea']],
       [GAP, '', ['gaps']]
@@ -314,7 +314,7 @@ const VIEWS = {
     name: 'Costs and exports',
     eyebrow: 'What it costs to produce here',
     h1: 'What does it cost to produce in India, input by input?',
-    lede: 'A cost structure distorted upward in specific, identifiable places — capital, power, fuel, land, compliance — alongside a genuine advantage on corporate tax and wages. Fuel, power and land are not market outcomes. They are decisions, which is what makes them changeable.',
+    lede: 'What it costs to produce in India, input by input, against peer economies: above them on capital, power, fuel, land and compliance, below them on corporate tax and wages. Each column is a separate comparison against a different peer set, and they are never summed into one index.',
     parts: [
       ['Four costs set administratively', 'Tariffs, levies and administered prices, as published.', ['vitals-gov']],
       ['The cost stack against peers', 'Unit by unit, never summed.', ['cost-table', 'capital-rates', 'real-rates', 'power', 'ind-land', 'fuel']],
@@ -327,7 +327,7 @@ const VIEWS = {
     name: 'States',
     eyebrow: 'The same questions, geography by geography',
     h1: 'How much does each measure differ by state?',
-    lede: 'The first nine exhibits are read straight from MoSPI\'s open API and cover all thirty-six states and union territories; the two cost exhibits at the end are compiled, and say so. The spread from top to bottom on income per head is roughly tenfold — which is why every national average elsewhere on this dashboard is an average across that spread.',
+    lede: 'Seven exhibits read straight from MoSPI\'s open API covering all thirty-six states and union territories, and two compiled cost exhibits that say so. Two of them carry a dropdown, so one ranking serves several measures. The spread from top to bottom on income per head is roughly tenfold, which is the context for every national average elsewhere on this dashboard.',
     parts: [
       ['Income', 'What the state produces per person.', ['nsdp-states']],
       ['Spending', 'What a person in it actually spends in a month, and how unevenly.', ['mpce-states', 'gini-states']],
@@ -342,7 +342,7 @@ const VIEWS = {
     name: 'Federalism',
     eyebrow: 'Revenue, transfers and the Finance Commission',
     h1: 'Who raises public revenue, and how is it divided?',
-    lede: 'Almost everything on this dashboard that would broaden the economic base — a school that teaches reading, a clinic that works, a land record you can rely on, a police station, a road to the next town — is a state subject. Almost all of the tax is a Union one. The system that bridges that gap was rebuilt this year: the Sixteenth Finance Commission reported in November 2025 and its award runs from April 2026. It kept the headline share exactly where it was and changed almost everything else about how it is earned and what the grants are for.',
+    lede: 'Most of what governments do that bears on the economic base — schools, clinics, land records, policing, local roads — is a state subject; most tax is a Union one. The system that transfers between them was rebuilt this year: the Sixteenth Finance Commission reported in November 2025 and its award runs from April 2026. It left the headline share at 41 per cent and changed the criteria that earn it and what the grants buy.',
     parts: [
       ['The headline', '', ['vitals-fiscal']],
       ['The share, and what it is a share of', 'The states\' share of the divisible pool, and the pool\'s own share of gross tax revenue.', ['fc-gtr-trend', 'pool-share', 'outside-pool']],
@@ -368,7 +368,7 @@ const VIEWS = {
     name: 'What follows',
     eyebrow: 'What is measured, what is inferred, and what is proposed',
     h1: 'What the data does not settle',
-    lede: 'The argument reduced to its skeleton, a claim-by-claim assessment of how well the evidence supports it, and a map of the available levers sorted by what policy can move quickly and what it cannot. A menu of options and trade-offs, not prescriptions.',
+    lede: 'Each claim in the compiled work set against the exhibits that bear on it, a map of how the measures relate, and the measures that have been proposed. The last of these is the source work\'s own scoring of impact and difficulty rather than a measurement, and is flagged as such.',
     parts: [
       ['How the measures relate', 'A map of which figures bear on which. The arrows are relationships asserted by the source work, not results of a test run here.', ['chain']],
       ['Each claim against its evidence', 'What is measured, what is inferred from the measurements, and how far each is established.', ['scorecard']],

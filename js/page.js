@@ -419,20 +419,25 @@ function renderCard(id, viewKey) {
    still listed, disabled — the shape of the subject does not depend on which
    parts of it happen to be filled in. */
 function renderNav(themeKey, viewKey) {
-  const crumb = $('crumb');
-  crumb.replaceChildren();
-  const home = H('a', 'crumb-home', 'All themes');
-  home.href = '#home';
-  crumb.append(home);
   const t = themeKey && THEMES.find(x => x.key === themeKey);
-  if (t) {
-    crumb.append(H('span', 'crumb-sep', '/'));
-    const self = H('a', 'crumb-now', t.name);
-    self.href = '#t/' + t.key;
-    crumb.append(self);
+  /* Either row may be absent from an old cached shell; neither is required
+     for the other, nor for the page below them. */
+  const crumb = $('crumb');
+  if (crumb) {
+    crumb.replaceChildren();
+    const home = H('a', 'crumb-home', 'All themes');
+    home.href = '#home';
+    crumb.append(home);
+    if (t) {
+      crumb.append(H('span', 'crumb-sep', '/'));
+      const self = H('a', 'crumb-now', t.name);
+      self.href = '#t/' + t.key;
+      crumb.append(self);
+    }
   }
 
   const tabs = $('tabs');
+  if (!tabs) return;
   tabs.replaceChildren();
   if (!t) return;
   t.subs.forEach(s => {
@@ -564,6 +569,33 @@ function renderView(key, frag) {
 /* ------------------------------------------------------------- the page */
 
 function show() {
+  try {
+    route();
+  } catch (err) {
+    /* A render that throws used to leave whatever was on screen before, or
+       nothing at all, with the failure recorded only in a console no reader
+       opens. Say so on the page instead, and name the one action that fixes
+       the commonest cause. */
+    console.error('render', err);
+    const main = $('view');
+    if (!main) return;
+    main.replaceChildren();
+    const sec = H('section', 'part');
+    sec.append(H('h2', '', 'This page did not draw'));
+    sec.append(H('p', 'sub', 'Something went wrong rendering this view: '
+      + (err && err.message ? err.message : String(err))
+      + '. A reload that bypasses the cache usually fixes it \u2014 Ctrl-Shift-R, '
+      + 'or Cmd-Shift-R on a Mac. If it survives that, the fault is in the '
+      + 'dashboard rather than in your browser.'));
+    const a = H('a', 'door', '');
+    a.href = '#home';
+    a.append(H('b', '', 'Back to all themes'));
+    sec.append(a);
+    main.append(sec);
+  }
+}
+
+function route() {
   let hash = '';
   try { hash = decodeURIComponent(location.hash.slice(1)); } catch { /* damaged link */ }
   const bits = hash.split('/');
@@ -594,9 +626,59 @@ function refit() {
   });
 }
 
+/* ------------------------------------------------------- a stale shell */
+
+/* index.html is the one file a ?v= cannot bust: it IS what carries the
+   version numbers. So a returning visitor can get a browser-cached shell
+   from before a change together with freshly-versioned scripts that expect
+   the new one. That happened here: the shell gained a breadcrumb row and a
+   topics.js tag, the new page.js reached for both, found neither, and threw
+   after it had already rewritten the heading — which looked, from outside,
+   exactly like "the themes changed and nothing else works".
+
+   Nothing in the markup is load-bearing any more. Whatever an old shell is
+   missing gets built here, so it degrades to a slightly plainer page rather
+   than a blank one. */
+
+function assetVersion() {
+  const s = document.querySelector('script[src*="page.js"]');
+  const m = s && s.src.match(/[?&]v=([^&]+)/);
+  return m ? m[1] : '';
+}
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('could not load ' + src));
+    document.head.append(s);
+  });
+}
+
+async function repairShell() {
+  // topics.js — added to the shell when the themes went in
+  if (typeof THEMES === 'undefined') {
+    const v = assetVersion();
+    await loadScript('js/topics.js' + (v ? '?v=' + v : ''));
+  }
+  // the breadcrumb row — added to the shell at the same time
+  if (!$('crumb')) {
+    const nav = H('nav', 'crumb');
+    nav.setAttribute('aria-label', 'Where you are');
+    const inner = H('div', 'wrap crumb-in');
+    inner.id = 'crumb';
+    nav.append(inner);
+    const tabs = document.querySelector('nav.tabs');
+    if (tabs && tabs.parentNode) tabs.parentNode.insertBefore(nav, tabs);
+    else (document.querySelector('.top-in') || document.body).prepend(nav);
+  }
+}
+
 /* ----------------------------------------------------------------- boot */
 
 async function boot() {
+  try { await repairShell(); } catch (err) { console.error('shell repair', err); }
   initColours();
   applyDefaults();
   // The live series must be merged into D before the first card is built,

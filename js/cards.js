@@ -283,14 +283,50 @@ C('proxy-cagr', {
   read: 'Two-wheelers grew at just 1.0% a year since FY15 and diesel at 2.5% — under half of real GDP growth. Cement and steel outpaced it. The proxy split does not prove GDP is wrong: services genuinely do not burn diesel or pour cement. It does show that growth is real but narrow.'
 });
 
-C('profit-sales', {
-  kind: 'chart', form: 'bar', data: 'profitSales',
-  title: 'Profits race ahead of sales, jobs and pay',
-  sub: 'Left pair: cumulative FY19 to FY23, 5,000+ listed firms. Right pair: single year, 2024.',
-  flags: ['INDUSTRY'],
-  legend: [['Profit', 'c1'], ['Sales and jobs', 'c2']],
-  source: 'Motilal Oswal FY23 corporate-earnings report (5,000+ listed firms, FY19–FY23 cumulative); CMIE Prowess (2024). The profit-versus-sales gap was first flagged in the Economic Survey 2023-24.',
-  read: 'The employee-cost share of value added fell from 17% to 13% in 2024, while the operating-surplus share rose. The two shares are complements and sum with the rest of value added, so a fall in one is arithmetically a rise in another; what the exhibit records is which way the split moved, not a decision by any firm.'
+
+C('profit-measures', {
+  kind: 'chart', form: 'bar', data: 'profitSales', wide: true,
+  filter: {
+    label: 'Profit measure',
+    options: [
+    {
+      data: 'profitSales', name: 'Margin on sales', form: 'bar',
+      title: 'Profits race ahead of sales, jobs and pay',
+      sub: 'Left pair: cumulative FY19 to FY23, 5,000+ listed firms. Right pair: single year, 2024.',
+      flags: ['INDUSTRY'],
+      legend: [['Profit', 'c1'], ['Sales and jobs', 'c2']],
+      source: 'Motilal Oswal FY23 corporate-earnings report (5,000+ listed firms, FY19–FY23 cumulative); CMIE Prowess (2024). The profit-versus-sales gap was first flagged in the Economic Survey 2023-24.',
+      read: 'The employee-cost share of value added fell from 17% to 13% in 2024, while the operating-surplus share rose. The two shares are complements and sum with the rest of value added, so a fall in one is arithmetically a rise in another; what the exhibit records is which way the split moved, not a decision by any firm.'
+    },
+    {
+      data: 'profitGdp', name: 'Profit as a share of GDP', form: 'line',
+      title: 'Corporate profit as a share of GDP',
+      sub: 'Nifty-500 universe. Unpublished years are left blank rather than interpolated.',
+      flags: ['INDUSTRY'],
+      legend: [['Nifty-500', 'c1'], ['All listed companies', 'c2'], ['Long-period average, 3.7%', 'dash']],
+      source: 'Motilal Oswal Financial Services, <i>India Strategy: Corporate profit-to-GDP</i>, FY24 to FY26 editions; nominal GDP from MoSPI National Accounts.',
+      read: 'Listed-company profit has risen from 2.0% of GDP in FY20 to 5.2% in FY26 — an all-time high, 2.6 times the FY20 level. Five sectors — banking and financial services, oil and gas, automobiles, metals and technology — account for 76% of the total.'
+    },
+    {
+      data: 'profWage', name: 'Profit against wages', form: 'grouped',
+      title: 'Sales, wages and profit in two revealing years',
+      sub: 'Around 4,000 listed companies.',
+      flags: ['PUBLISHED'],
+      legend: L.cat('FY21', 'FY24'),
+      source: 'SBI Research analysis of approximately 4,000 listed companies, as cited in the Economic Survey 2024-25. Corporate employment growth of 1.5% in FY24 from the same source.',
+      read: 'In FY21 net sales fell 3.3% while profit after tax more than doubled and the wage bill rose 4.6%. In FY24 sales rose 6%, profit 31.7%, the wage bill 13% — against corporate employment growth of 1.5%.'
+    },
+    {
+      data: 'netIncShare', name: 'Shares of value added', form: 'stack',
+      title: 'Labour\'s share of net corporate income, by sector',
+      sub: 'Net corporate income here is staff cost plus operating profit — the pool available to the two factors.',
+      flags: ['DERIVED'],
+      legend: L.cat('Labour\'s share', 'Capital\'s share'),
+      source: 'Computed from RBI, <i>Performance of the Private Corporate Business Sector</i> — listed non-government non-financial companies, FY2025-26 annual and Q4:2025-26 releases, and the RBI Bulletin of October 2025 for the IT staff-cost ratio. This is a construct, not a published statistic.',
+      read: 'This joins the two halves of the dashboard. In listed manufacturing labour takes 27.6% of the distributable surplus; in IT it takes 69.5%. But IT employs 0.97% of Indian workers. The scissors is not simply that capital is taking more — it is that the sectors which absorb labour have a low and falling labour share, while the sector with a high labour share absorbs almost no labour.'
+    }
+    ]
+  }
 });
 
 C('surplus', {
@@ -512,35 +548,8 @@ C('scissors', {
   read: 'Over the period in which India\'s registered factories roughly quadrupled their real output, the proportion of that output reaching the people who made it fell by more than a third. In 1991 profits were 0.84 times the wage bill; by 2023 they were 3.08 times it.'
 });
 
-C('profit-gdp', {
-  kind: 'chart', form: 'line', data: 'profitGdp',
-  title: 'Corporate profit as a share of GDP',
-  sub: 'Nifty-500 universe. Unpublished years are left blank rather than interpolated.',
-  flags: ['INDUSTRY'],
-  legend: [['Nifty-500', 'c1'], ['All listed companies', 'c2'], ['Long-period average, 3.7%', 'dash']],
-  source: 'Motilal Oswal Financial Services, <i>India Strategy: Corporate profit-to-GDP</i>, FY24 to FY26 editions; nominal GDP from MoSPI National Accounts.',
-  read: 'Listed-company profit has risen from 2.0% of GDP in FY20 to 5.2% in FY26 — an all-time high, 2.6 times the FY20 level. Five sectors — banking and financial services, oil and gas, automobiles, metals and technology — account for 76% of the total.'
-});
 
-C('prof-wage', {
-  kind: 'chart', form: 'grouped', data: 'profWage',
-  title: 'Sales, wages and profit in two revealing years',
-  sub: 'Around 4,000 listed companies.',
-  flags: ['PUBLISHED'],
-  legend: L.cat('FY21', 'FY24'),
-  source: 'SBI Research analysis of approximately 4,000 listed companies, as cited in the Economic Survey 2024-25. Corporate employment growth of 1.5% in FY24 from the same source.',
-  read: 'In FY21 net sales fell 3.3% while profit after tax more than doubled and the wage bill rose 4.6%. In FY24 sales rose 6%, profit 31.7%, the wage bill 13% — against corporate employment growth of 1.5%.'
-});
 
-C('net-income-share', {
-  kind: 'chart', form: 'stack', data: 'netIncShare',
-  title: 'Labour\'s share of net corporate income, by sector',
-  sub: 'Net corporate income here is staff cost plus operating profit — the pool available to the two factors.',
-  flags: ['DERIVED'],
-  legend: L.cat('Labour\'s share', 'Capital\'s share'),
-  source: 'Computed from RBI, <i>Performance of the Private Corporate Business Sector</i> — listed non-government non-financial companies, FY2025-26 annual and Q4:2025-26 releases, and the RBI Bulletin of October 2025 for the IT staff-cost ratio. This is a construct, not a published statistic.',
-  read: 'This joins the two halves of the dashboard. In listed manufacturing labour takes 27.6% of the distributable surplus; in IT it takes 69.5%. But IT employs 0.97% of Indian workers. The scissors is not simply that capital is taking more — it is that the sectors which absorb labour have a low and falling labour share, while the sector with a high labour share absorbs almost no labour.'
-});
 
 C('agri-share', {
   kind: 'chart', form: 'line', data: 'agriShare',
