@@ -8,7 +8,7 @@ Chart.js from a CDN. Open `index.html` and it works.
 
 ## What it is
 
-Nine views over one body of evidence, each a theme rather than an audience:
+Ten views over one body of evidence, each a theme rather than an audience:
 
 | View | Question it answers |
 |---|---|
@@ -20,6 +20,7 @@ Nine views over one body of evidence, each a theme rather than an audience:
 | Corporate sector | Are profits turning into capability — R&D, exports, competition? |
 | Costs and exports | What does it cost to produce here, and which costs are policy-made? |
 | States | Where in the country does each of these sit? All thirty-six, ranked. |
+| Federalism | Who raises the money, who does the governing, and on what terms it is handed over. |
 | What follows | The diagnosis, claim by claim, and the levers. |
 
 The same exhibits appear in more than one view. **A card is written once and
@@ -58,6 +59,32 @@ so a bad fetch degrades to stale rather than to blank. `validate.rb` exits
 non-zero if a series is empty, mislabelled, out of plausible bounds, or wired to
 a card that no longer exists — the workflow will not commit past it.
 
+`validate.rb` also checks the arithmetic of the published exhibits that are not
+fetched — that the twenty-eight devolution shares sum to 100, that each column
+of Finance Commission grants sums to its published total, that the two
+devolution formulae each sum to 100. Those figures come out of documents rather
+than an API, so nothing can re-fetch them; what can go wrong is someone editing
+`data.js` by hand, and that is what the checks catch.
+
+## Data that is published rather than fetched
+
+Most exhibits are compiled from documents, and every card names its own source.
+The fiscal ones come from two places worth knowing about, because both are
+machine-readable and neither needs a key:
+
+- **The Sixteenth Finance Commission's report** (`indiabudget.gov.in/doc/16fc.pdf`,
+  `16fcvol1.pdf`, `16fcvol2.pdf`), laid before Parliament with the 2026-27 Budget.
+  The award runs 2026-27 to 2030-31, so these figures are fixed until 2031.
+  Volume I carries the formula and the state shares; Volume II the state-wise
+  annexures. The text layer is readable, but the fonts are subsetted and the
+  objects live in compressed object streams, so a naive extractor returns a
+  substitution cipher rather than English.
+- **The Budget's own spreadsheets** — `doc/Budget_at_Glance/budget_at_a_glance.xlsx`
+  and `doc/rec/tr.xlsx`. These are the cleanest machine-readable fiscal source
+  the government publishes, and the current year sits at a stable path. Previous
+  years mostly do not: the archived `budget<year>/doc/...` paths 404 for the
+  spreadsheets, so a long time series has to come from a report that prints one.
+
 What is **not** live is everything with no machine-readable feed: PRICE, Blume,
 Bain, the Institute for Competitiveness, company filings. Those are marked
 `PUBLISHED` or `INDUSTRY` and dated, never `LIVE`. The method note on the site
@@ -87,7 +114,7 @@ js/data.js        the numbers. One object per exhibit. Nothing else.
 js/live.js        loads data/live.json and merges it over data.js at boot
 js/charts.js      the chart engine: builders, colour rules, hover, the table twin
 js/cards.js       the registry: one entry per exhibit (title, source, reading)
-js/views.js       the nine views, the gap lists, the topic links, the method note
+js/views.js       the ten views, the gap lists, the topic links, the method note
 js/page.js        the router and the renderers. You will rarely touch this.
 data/live.json    the fetched series, committed; rewritten by the weekly job
 tools/            the Ruby fetch-and-validate scripts
@@ -156,6 +183,14 @@ states hides exactly what matters here — the spread between the top and the
 bottom — behind area, and would force a boundary judgement the data does not
 need. The reference dashboard this one follows does the same.
 
+Two different geographies run through the dashboard and they are never mixed.
+The live exhibits cover **thirty-six states and union territories**, because
+that is what the survey publishes. The Federalism view covers **twenty-eight
+states**, because that is who the Finance Commission divides the pool between:
+the union territories are funded from the Union's own share, and Jammu and
+Kashmir left the list in 2019. A state's rank on one is not comparable with its
+rank on the other without saying which denominator is in play.
+
 ## Colours
 
 Four categorical hues, validated — not chosen by eye — against the paper surface
@@ -187,6 +222,8 @@ Compiled from three pieces of prior work — a structural diagnostic of the narr
 base, a risk-capital study, and a segmentation of the labour market — and
 cross-checked against MoSPI (National Accounts, PLFS, HCES), RBI, the Economic
 Survey, the World Inequality Lab, ASER, Blume Ventures and PRICE / Tata Sons.
+The fiscal view is built from the Sixteenth Finance Commission's report and the
+Union Budget for 2026-27, both of them primary documents rather than compilations.
 Every exhibit names its own source.
 
 Primary hypothesis: *Urbanomics*.

@@ -290,6 +290,89 @@ if DEEP
   end
 end
 
+# ---------------------------------------------------------------------------
+# The published arithmetic.
+#
+# The fiscal-federalism exhibits are not fetched: they are read out of two
+# documents that will not change until 2031. What can change is this file being
+# edited by hand, so what is checked here is the arithmetic that has to hold
+# whatever anyone types — shares that sum to 100, columns that sum to their
+# published totals, a difference that is actually the difference. It cannot
+# tell you a figure is true. For that there is the source line on each card.
+
+puts "\nPublished arithmetic — the fiscal exhibits:"
+DATA_JS = File.read(File.join(ROOT, 'js/data.js'), encoding: 'UTF-8')
+
+def dblock(key)
+  m = DATA_JS.match(/^D\.#{key} = \{(.*?)^\};/m)
+  raise "D.#{key} is not in data.js" unless m
+  m[1]
+end
+
+def dnums(blk)
+  blk.scan(/data: \[([^\]]*)\]/m).map { |m| m[0].scan(/-?\d+\.?\d*/).map(&:to_f) }
+end
+
+def dlabels(blk)
+  blk[/labels: \[(.*?)\]/m][1..-1].scan(/'((?:[^'\\]|\\.)*)'/).map { |m| m[0] }
+end
+
+begin
+  shares = dnums(dblock('fcShares')).first
+  checks += 1
+  check(shares.length == 28 && (shares.sum - 100).abs < 0.0005,
+        'the twenty-eight inter se shares sum to 100', fails)
+
+  w15, w16 = dnums(dblock('fcWeights'))
+  checks += 1
+  check((w15.sum - 100).abs < 0.0005 && (w16.sum - 100).abs < 0.0005,
+        'both devolution formulae sum to 100', fails)
+
+  # The change exhibit has to be the difference of the two published share
+  # sets. Only the state list can be checked here, because the Fifteenth
+  # Commission's own shares are not in this file; check.rb in the working
+  # notes does the figure-by-figure comparison against the report.
+  shift = dblock('fcShift')
+  sh = dlabels(shift).zip(dnums(shift).first).to_h
+  by = dlabels(dblock('fcShares')).zip(shares).to_h
+  checks += 1
+  check(sh.length == 28 && sh.keys.sort == by.keys.sort,
+        'the gains-and-losses exhibit covers the same twenty-eight states', fails)
+  checks += 1
+  check((sh.values.sum - -0.05).abs < 0.002,
+        'the changes sum to the rounding residual of the two published tables', fails)
+
+  re, be = dnums(dblock('fcGrantsPurpose'))
+  checks += 1
+  check((re.sum - 152.953).abs < 0.002 && (be.sum - 129.397).abs < 0.002,
+        'each column of Finance Commission grants sums to its published total', fails)
+
+  mix = dnums(dblock('transferMix')).first
+  checks += 1
+  check((mix.sum - 26.21).abs < 0.011,
+        "the five heads of transfer sum to #{format('%.2f', mix.sum)} lakh crore, as published", fails)
+
+  gtr = dnums(dblock('fcGtr'))
+  checks += 1
+  check(gtr[0].length == 16 && gtr[1].length == 16 &&
+        gtr[0].each_with_index.all? { |v, i| gtr[1][i] >= v },
+        'devolution never exceeds devolution plus grants, in all sixteen years', fails)
+
+  own = dnums(dblock('ownTaxStates')).first
+  base = dblock('ownTaxStates')[/baseline: ([\d.]+)/, 1].to_f
+  checks += 1
+  check(own.length == 28 && own.min < base && base < own.max,
+        'the all-states own-tax line falls inside the state range', fails)
+
+  outside = dnums(dblock('outsidePool')).first
+  checks += 1
+  check((outside.sum / 100 - 4.61).abs < 0.011,
+        'the heads outside the divisible pool sum to the figure the card claims', fails)
+rescue StandardError => e
+  fails << "published arithmetic could not be read: #{e.message}"
+  say(false, "published arithmetic could not be read: #{e.message}")
+end
+
 puts
 if fails.empty?
   puts "PASS — #{checks} series checked#{DEEP ? ", ten figures confirmed against a second query" : ''}."

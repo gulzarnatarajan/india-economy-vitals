@@ -831,3 +831,102 @@ C('gini-states', {
   source: 'MoSPI Household Consumption Expenditure Survey, via the eSankhyiki open API.',
   read: 'Consumption Ginis are low everywhere — around 0.25 to 0.30 in towns and lower in villages — and they are not a contradiction of the wealth figures elsewhere on this dashboard. People at the top of the distribution cannot eat proportionally more; they save and invest instead. Consumption inequality understates income inequality by construction, and both understate wealth inequality.'
 });
+
+/* ================================================== 10 FISCAL FEDERALISM */
+
+C('vitals-fiscal', {
+  kind: 'kpis', wide: true,
+  items: [
+    { v: '41%', l: 'of the divisible pool goes to the states — the Sixteenth Commission left it where it was' },
+    { v: '78.3%', l: 'of gross tax revenue was actually inside that pool over the last award period' },
+    { v: '₹4.6L cr', l: 'raised in 2026-27 through cesses and surcharges, which no commission can divide' },
+    { v: '58p', l: 'in the rupee of what reaches a state is untied tax devolution; the rest comes with a purpose attached' },
+    { v: 'nil', l: 'revenue deficit grants recommended for 2026-31 — the first award with none', c: 'ochre' },
+    { v: '6.2%', l: 'of their own output is all that states together raise in their own taxes, unchanged in thirteen years', c: 'ochre' }
+  ]
+});
+
+C('fc-gtr-trend', {
+  kind: 'chart', form: 'line', data: 'fcGtr', wide: true, height: 'tall',
+  title: 'The share the states are given, and the share they get',
+  sub: 'Tax devolution, and devolution plus Finance Commission grants, as a share of the Union\'s gross tax revenue.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('Tax devolution', 'Devolution plus Finance Commission grants'),
+  source: 'Sixteenth Finance Commission, <i>Report for 2026-27 to 2030-31</i> (submitted 17 November 2025), Volume I, Table 7.5.',
+  read: 'Two numbers are at work and only one of them gets argued about. The share of the divisible pool went from 32 per cent to 42 in 2015-16, and devolution duly jumped from 27 per cent of gross tax revenue to 35. It has since drifted back to 33 with the headline share barely moving. What moved was the pool. The gap between the two lines is the Union\'s own discretion — the Finance Commission grants — and at 3.1 per cent it is the narrowest in the series.'
+});
+
+C('pool-share', {
+  kind: 'chart', form: 'bar', data: 'poolShare',
+  title: 'What 41 per cent is 41 per cent of',
+  sub: 'The divisible pool as a share of the Union\'s gross tax revenue, averaged over each award period.',
+  flags: ['PUBLISHED'],
+  source: 'Sixteenth Finance Commission, <i>Report for 2026-27 to 2030-31</i>, Volume I, paragraph 7.35.',
+  read: 'A rupee of cess or surcharge is a rupee no commission can divide. Under the Thirteenth Commission the pool was about nine-tenths of what the Union raised in tax; under the Fifteenth it was a little over three-quarters. Run the arithmetic and the Fifteenth Commission\'s 41 per cent of a 78 per cent pool delivers what 36 per cent of the Thirteenth\'s 89 per cent pool would have. The headline share rose by nine points and the money rose by four.'
+});
+
+C('outside-pool', {
+  kind: 'chart', form: 'hbar', data: 'outsidePool', wide: true, height: 'tall', phone: 'xtall',
+  title: 'What the Union raises that it does not have to share',
+  sub: 'Cess and surcharge heads in the 2026-27 budget estimate.',
+  flags: ['PUBLISHED'],
+  source: 'Union Budget 2026-27, Receipt Budget, Statement of Tax Revenue, and Budget at a Glance.',
+  read: 'Article 270 shares the net proceeds of Union taxes. It does not share a cess, which is earmarked for a purpose, or a surcharge, which is a tax on a tax. In 2026-27 those two devices raise ₹4.61 lakh crore and none of it is divided. There is a further ₹1.70 lakh crore of <em>special additional excise duty</em> on fuel which is called neither a cess nor a surcharge, and neither the Budget nor the Commission\'s report says on its face which side of the line it falls on. That ambiguity is exactly why the Commission has asked the Union to publish the Comptroller and Auditor General\'s certified figure for net proceeds every year — and why the government has accepted that it should.'
+});
+
+C('fc-weights', {
+  kind: 'chart', form: 'dots', data: 'fcWeights', wide: true, height: 'tall', phone: 'xtall',
+  title: 'The formula has been rewritten to reward size',
+  sub: 'Weight on each criterion that divides the states\' share between them.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('Fifteenth Commission, 2021-26', 'Sixteenth Commission, 2026-31'),
+  source: 'Sixteenth Finance Commission, <i>Report for 2026-27 to 2030-31</i>, Volume I, Table 8.8; the Fifteenth Commission\'s weights from Table 8.3 of the same report.',
+  read: 'The Commission kept the headline 41 per cent and changed what earns it. Area falls from 15 per cent to 10, and the floor under a small state\'s area share falls from 2 per cent to 1.5. Tax and fiscal effort disappears. In their place is a criterion no Finance Commission has used before: a state\'s contribution to national output, at 10 per cent — though the Commission compares the square root of each state\'s output rather than the output itself, which deliberately blunts the advantage of the biggest. Income distance still carries 42.5 per cent, so the formula stays strongly redistributive. It is simply less so than it was.'
+});
+
+C('fc-shares', {
+  kind: 'chart', form: 'hbar', data: 'fcShares', wide: true, height: 'states',
+  title: 'Each state\'s share of the states\' pool, 2026-31',
+  sub: 'The inter se shares recommended by the Sixteenth Finance Commission and accepted by the Union government.',
+  flags: ['PUBLISHED'],
+  source: 'Sixteenth Finance Commission, <i>Report for 2026-27 to 2030-31</i>, Volume I, Table 8.9.',
+  read: 'Six states take more than half the pool between them, and the fourteen smallest together take less than Uttar Pradesh alone. This is what a formula weighted 42.5 per cent on income distance and 17.5 on population produces: the money follows people who are poor, and the two poorest large states are very large indeed. Read it against the state income exhibit on the geography view — the ranking here is close to the reverse of that one, which is the system working as designed.'
+});
+
+C('fc-shift', {
+  kind: 'chart', form: 'hbar', data: 'fcShift', wide: true, height: 'states',
+  title: 'Who gains and who loses against the last award',
+  sub: 'Change in each state\'s share of the states\' pool, Sixteenth Commission against Fifteenth, in percentage points.',
+  flags: ['DERIVED'],
+  source: 'Table 8.9 of the Sixteenth Commission\'s report against Tables 8.4 and 8.6 of the same report, which give each state\'s share under the Eleventh to Fifteenth Commissions.',
+  read: 'The expectation was that the southern states would lose again, as they did when the Commissions moved from the 1971 census to the 2011 one. They have not: Karnataka and Kerala are the two largest gainers, and Gujarat, Haryana, Punjab, Andhra Pradesh, Maharashtra and Telangana all gain with them. That is what adding a contribution-to-output criterion was always going to do. The losses fall on Madhya Pradesh, Arunachal Pradesh, Uttar Pradesh and West Bengal — on the poorest large states, and on the sparsely peopled forested ones whose area advantage was trimmed. No single state\'s move can be attributed to one criterion, because six of them changed at once. The moves are small, half a percentage point at the widest, because the Commission said plainly that it wanted a directional change and not a drastic one. The direction is away from need and towards output.'
+});
+
+C('transfer-mix', {
+  kind: 'chart', form: 'hbar', data: 'transferMix', wide: true, phone: 'tall',
+  title: 'How much of it the state actually decides',
+  sub: 'Everything the Union transfers to states and to the two union territories with legislatures, 2026-27 budget estimate.',
+  flags: ['PUBLISHED'],
+  source: 'Union Budget 2026-27, Budget at a Glance, <i>Transfer of Resources to States and Union Territories with Legislature</i>.',
+  read: 'Tax devolution is the only large transfer a state may spend as it chooses: ₹15.26 lakh crore of ₹26.21 lakh crore, 58 paise in the rupee. The rest arrives with a purpose already set — a centrally sponsored scheme with a matching share the state must find, a fifty-year interest-free loan released only against capital projects the Union approves, a local-body grant conditional on audited accounts being online. The mix barely moves from year to year: it was 57.8 paise in 2024-25. A Finance Commission can raise the untied share; nothing stops the Union raising the tied one alongside it.'
+});
+
+C('fc-grants-purpose', {
+  kind: 'chart', form: 'dots', data: 'fcGrantsPurpose', wide: true, height: 'xtall', phone: 'xxtall',
+  title: 'What the grants are now for, and what they are no longer for',
+  sub: 'Finance Commission grants by purpose: the 2025-26 revised estimate against the 2026-27 budget estimate.',
+  flags: ['PUBLISHED'],
+  legend: L.cat('2025-26 revised', '2026-27 budget'),
+  source: 'Union Budget 2026-27, Budget at a Glance, <i>Transfer of Resources to States and Union Territories with Legislature</i>; recommendations from the Sixteenth Finance Commission\'s report, Volume I, chapters 9 to 11.',
+  read: 'Two heads fall to nothing. The Commission declined to recommend post-devolution revenue deficit grants, observing that they had already dwindled to near zero by 2025-26 and that expecting one weakens a state\'s incentive to raise revenue or rationalise spending. It also declined every sector-specific and state-specific grant, which is why the health line goes. What is left is almost entirely the third tier — panchayats and municipalities — and the disaster funds. Urban local bodies gain two new windows: one for wastewater infrastructure in growth centres, and one that pays a state for folding peri-urban villages into a city of a lakh or more.'
+});
+
+C('own-tax-states', {
+  kind: 'chart', form: 'hbar', data: 'ownTaxStates', wide: true, height: 'states',
+  title: 'What a state raises under its own powers',
+  sub: 'Own tax revenue as a share of state output, 2023-24.',
+  flags: ['PUBLISHED'],
+  legend: L.dash('All states, 6.2%'),
+  source: 'Sixteenth Finance Commission, <i>Report for 2026-27 to 2030-31</i>, Volume II, Annexure 5.5, compiled from state finance accounts.',
+  read: 'The spread here is about three to one, against roughly tenfold for income per head on the geography view. That is the finding: a poor state is not markedly worse at taxing what it has, it simply has less to tax. Arunachal Pradesh now raises 7.3 per cent of its output against 3.0 per cent in 2011-12, which is the largest improvement of any state. The five north-eastern states at the bottom are where the transfer system does the most work. And the all-state figure has not moved in thirteen years — 6.3 per cent then, 6.2 per cent now — which is what makes the Commission\'s finding of "significant scope" to raise state revenues a verdict on effort rather than on capacity.'
+});

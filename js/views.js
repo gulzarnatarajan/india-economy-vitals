@@ -14,7 +14,7 @@
    ========================================================================== */
 
 const ORDER = ['overview', 'labour', 'consumption', 'investment', 'capital',
-  'corporate', 'costs', 'states', 'what-follows'];
+  'corporate', 'costs', 'states', 'fiscal', 'what-follows'];
 const GAP = 'What this view cannot answer yet';
 
 /* ---------------------------------------------------- headline tile sets */
@@ -139,10 +139,18 @@ const GAPS = {
     ['One year at a time, and not the same year', 'Each exhibit shows the latest year its own source publishes, so the view mixes vintages: participation, work and unemployment come from an agriculture-year round, the employment mix from a later calendar round, and all three pay exhibits from a single quarter inside a round. The exhibits are comparable across states, not against each other, and none of them is a trend. A state\'s position can move on sampling alone, so a single year\'s rank is weaker evidence than its level. Within the income exhibit the same rule costs some states their place: only those that have reported the latest year are shown, because plotting the rest on an older year would flatter or penalise them for no economic reason.'],
     ['Why the work and income rankings point opposite ways', 'The share of working-age people in work is highest in several of the poorer states and lowest in some richer ones. The exhibits establish that pattern; they cannot explain it. Distress work, farm seasonality, how unpaid family labour is counted and how long people stay in education all push in the same direction, and separating them needs the unit records.']
   ],
+  fiscal: [
+    ['What each state pays in', 'There is no official figure for the tax each state contributes to the Union pool, and there cannot easily be one: goods and services tax is collected where a thing is consumed, corporation tax where a company is registered, income tax where a salary is paid. Every "a rupee in, so many paise back" calculation in circulation rests on an apportionment the published data does not support. None is plotted here, which is why the gains-and-losses exhibit compares shares of the pool rather than contributions to it.'],
+    ['The size of the pool, which matters more than the share', 'A state\'s inter se share is a share of 41 per cent of a pool whose own size moves with cesses, with tax buoyancy and with the Union\'s choices about what to call a levy. Half a percentage point of share, the widest move in the new award, is worth less than one bad year for the pool. The two exhibits at the top of this view are the ones that bear on the money; the formula exhibits only divide it.'],
+    ['Whether the fuel levy is shared', 'The 2026-27 budget raises ₹1.70 lakh crore as a special additional excise duty on petrol and diesel. It is called neither a cess nor a surcharge, and no document read for this view states whether it sits inside the divisible pool. The question is not academic — it is close to four per cent of gross tax revenue, and it is a large part of why the pool share cannot be derived here from the Budget alone.'],
+    ['The third tier', 'Panchayats and municipalities appear on this view only as a line in the Union\'s budget. What they raise themselves, what they spend it on, and how much of a state\'s own transfer reaches them is not published in any comparable annual series — a gap the Commission itself spends a chapter on, recommending that states report every transfer to local bodies separately in their accounts.'],
+    ['An award that is nine months old', 'The Sixteenth Commission\'s period began on 1 April 2026. Everything here about it is a recommendation accepted by the Union government and a budget estimate built on it, not a year of accounts. The 2026-27 figures will be revised twice before they settle.'],
+    ['State spending, as against state revenue', 'This view is about where the money comes from. What states do with it — the share of schooling, health, policing and local roads they actually carry, and how well — is the other half of the question and is not here yet.']
+  ],
   'what-follows': [
     ['Whether any of this is politically possible', 'The reform map positions levers by difficulty, which is a judgement, not a measurement. It is flagged as an estimate for that reason.'],
     ['What each lever would cost', 'The table names trade-offs. It does not price them, and nothing here should be read as a fiscal estimate.'],
-    ['What is not here yet', 'Fiscal federalism; the rupee and external exposure; sector atlases; GDP decomposition; incremental capital-output ratios against East Asia; the corporate size distribution. Each exists as separate work and will be folded in.']
+    ['What is not here yet', 'The rupee and external exposure; sector atlases; GDP decomposition; incremental capital-output ratios against East Asia; the corporate size distribution. Each exists as separate work and will be folded in. Fiscal federalism, which used to head this list, now has a view of its own.']
   ]
 };
 
@@ -157,6 +165,8 @@ const TOPICS = [
   ['Job quality against pay', 'labour', 'lqi-vs-pay'],
   ['The 616-million lattice', 'labour', 'lattice'],
   ['Unemployment by state', 'states', 'ur-states'],
+  ['Who gains from the new award', 'fiscal', 'fc-shift'],
+  ['What the Union does not share', 'fiscal', 'outside-pool'],
   ['Women in the labour force', 'states', 'lfpr-states'],
   ['Profits without prosperity', 'corporate', 'profit-sales'],
   ['R&D and exports', 'corporate', 'flywheel'],
@@ -286,6 +296,21 @@ const VIEWS = {
       ['Work', 'Who is in the labour force, how many are working, and what happens to those looking.', ['lfpr-states', 'wpr-states', 'ur-states']],
       ['The kind of work, and what it pays', 'A regular wage job is the scarce thing, the scarcity is uneven, and the three kinds of work are not paid alike.', ['status-states', 'pay-kinds', 'casual-wage']],
       ['Costs that differ by state', 'The two cost cuts that go below the national figure.', ['power', 'ind-land']],
+      [GAP, '', ['gaps']]
+    ]
+  },
+
+  fiscal: {
+    name: 'Federalism',
+    eyebrow: 'Who raises the money, and who does the governing',
+    h1: 'The states do the work the base needs. The centre collects the tax.',
+    lede: 'Almost everything on this dashboard that would broaden the economic base — a school that teaches reading, a clinic that works, a land record you can rely on, a police station, a road to the next town — is a state subject. Almost all of the tax is a Union one. The system that bridges that gap was rebuilt this year: the Sixteenth Finance Commission reported in November 2025 and its award runs from April 2026. It kept the headline share exactly where it was and changed almost everything else about how it is earned and what the grants are for.',
+    parts: [
+      ['The headline', '', ['vitals-fiscal']],
+      ['The share, and what it is a share of', 'The number that gets argued about, and the number that decides how much it is worth.', ['fc-gtr-trend', 'pool-share', 'outside-pool']],
+      ['The new award', 'What the Sixteenth Commission changed, and who it moves money towards.', ['fc-weights', 'fc-shares', 'fc-shift']],
+      ['What the money arrives with', 'How much of it a state may actually decide, and what the grants now buy.', ['transfer-mix', 'fc-grants-purpose']],
+      ['What a state raises itself', 'The other side of the ledger, and the narrowest spread on this dashboard.', ['own-tax-states']],
       [GAP, '', ['gaps']]
     ]
   },

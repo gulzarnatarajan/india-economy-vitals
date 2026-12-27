@@ -753,3 +753,106 @@ D.leverTable = {
     ['Human capital and state capacity', 'Foundational learning (FLN/NEP); health; administrative and fiscal-capacity reform', 'Binding', 'The meta-lever — everything above depends on it']
   ]
 };
+
+/* ------------------------------------------------- 10 FISCAL FEDERALISM */
+
+D.fcGtr = {
+  labels: ['2010-11', '2011-12', '2012-13', '2013-14', '2014-15', '2015-16', '2016-17', '2017-18',
+    '2018-19', '2019-20', '2020-21', '2021-22', '2022-23', '2023-24', '2024-25', '2025-26'],
+  series: [
+    { name: 'Tax devolution', data: [27.7, 28.8, 28.1, 27.9, 27.1, 34.8, 35.4, 31.5, 35.9, 32.4, 29.4, 32.6, 31.1, 32.6,
+      33.9, 33.3] },
+    { name: 'Devolution plus Finance Commission grants', data: [31.7, 33.7, 32.5, 32.6, 32.2, 40.6, 41.0, 36.3, 40.4, 38.6, 38.5, 40.3, 36.8, 36.9,
+      37.3, 36.4] }
+  ], unit: '%', dp: 1,
+  foot: 'The last two years are the revised and the budget estimate. The step up in 2015-16 is the Fourteenth Commission raising the share of the divisible pool from 32 to 42 per cent; the drift down after it is the pool itself shrinking as a share of gross tax revenue.'
+};
+
+D.poolShare = {
+  labels: ['Thirteenth Commission|2010-11 to 2014-15', 'Fourteenth Commission|2015-16 to 2019-20',
+    'Fifteenth Commission|2020-21 to 2025-26'],
+  series: [{ name: 'Divisible pool', data: [89.2, 82.1, 78.3] }],
+  unit: '%', dp: 1,
+  foot: 'Award-period averages. The divisible pool is Union taxes less the taxes of the union territories, less cesses and surcharges, less the cost of collection. What is not in the pool is not shared at any percentage.'
+};
+
+D.outsidePool = {
+  labels: ['Cesses on excise|fuel and farm', 'Health and Education|Cess',
+    'Surcharge on|corporation tax', 'Surcharge on|personal income tax',
+    'Agriculture cess|on imports', 'Social Welfare|Surcharge, customs',
+    'National Security Cess', 'National Calamity|Contingent Duty'],
+  series: [{ name: '2026-27 budget estimate', data: [118.6, 100.0, 90.0, 79.0, 30.0, 18.1, 14.0, 10.9] }],
+  ordinal: 'rust', unit: '₹ thousand crore', shortUnit: '₹k cr', dp: 1,
+  foot: 'In full: the excise cesses are those on motor spirit and diesel, on agriculture infrastructure and on crude oil; the Health and Education Cess is levied on both corporation tax and personal income tax; the agriculture cess on imports is the Agriculture Infrastructure and Development Cess. The eight heads together come to ₹4.61 lakh crore, against gross tax revenue of ₹44.04 lakh crore — a tenth of the Union\'s tax take, raised outside the pool that is divided with the states. The National Security Cess is new: nothing in 2024-25, ₹2,330 crore in the revised estimate for 2025-26, ₹14,000 crore budgeted for 2026-27. It is levied on pan masala and whatever else the Union notifies.'
+};
+
+D.fcWeights = {
+  labels: ['Per capita income|distance', 'Population (2011)', 'Area', 'Forest and ecology',
+    'Demographic|performance', 'Contribution|to GDP', 'Tax and|fiscal effort'],
+  series: [
+    { name: 'Fifteenth Commission, 2021-26', data: [45, 15, 15, 10, 12.5, 0, 2.5] },
+    { name: 'Sixteenth Commission, 2026-31', data: [42.5, 17.5, 10, 10, 10, 10, 0] }
+  ], unit: '%', dp: 1,
+  foot: 'Each column sums to 100. Contribution to GDP is new — the first criterion in the history of the Finance Commissions that rewards a state for being large rather than for being poor, populous or forested.'
+};
+
+D.fcShares = {
+  labels: ['Uttar Pradesh', 'Bihar', 'Madhya Pradesh', 'West Bengal', 'Maharashtra', 'Rajasthan',
+    'Odisha', 'Andhra Pradesh', 'Karnataka', 'Tamil Nadu', 'Gujarat', 'Jharkhand',
+    'Chhattisgarh', 'Assam', 'Kerala', 'Telangana', 'Punjab', 'Haryana',
+    'Arunachal Pradesh', 'Uttarakhand', 'Himachal Pradesh', 'Tripura', 'Meghalaya',
+    'Manipur', 'Mizoram', 'Nagaland', 'Goa', 'Sikkim'],
+  series: [{ name: 'Share of the states\' pool, 2026-31',
+    data: [17.619, 9.948, 7.347, 7.215, 6.441, 5.926, 4.42, 4.217, 4.131, 4.097, 3.755, 3.357,
+      3.304, 3.258, 2.382, 2.174, 1.996, 1.361, 1.354, 1.141, 0.914, 0.641, 0.631, 0.626,
+      0.564, 0.481, 0.365, 0.335] }],
+  ordinal: 'teal', unit: '%', dp: 3,
+  foot: 'Shares of the 41 per cent that goes to the states, not of all Union tax revenue. The twenty-eight shares sum to 100.'
+};
+
+D.fcShift = {
+  labels: ['Karnataka', 'Kerala', 'Gujarat', 'Haryana', 'Punjab', 'Andhra Pradesh', 'Assam',
+    'Maharashtra', 'Himachal Pradesh', 'Telangana', 'Mizoram', 'Jharkhand', 'Uttarakhand',
+    'Tamil Nadu', 'Goa', 'Sikkim', 'Tripura', 'Nagaland', 'Manipur', 'Rajasthan',
+    'Chhattisgarh', 'Odisha', 'Bihar', 'Meghalaya', 'West Bengal', 'Uttar Pradesh',
+    'Arunachal Pradesh', 'Madhya Pradesh'],
+  series: [{ name: 'Change in share', data: [0.481, 0.452, 0.275, 0.271, 0.186, 0.167, 0.128, 0.121, 0.084, 0.074, 0.064, 0.047,
+      0.021, 0.017, -0.025, -0.055, -0.069, -0.089, -0.094, -0.104, -0.106, -0.11, -0.112,
+      -0.139, -0.305, -0.321, -0.406, -0.503] }],
+  unit: 'pp', dp: 3, noValueLabels: true,
+  foot: 'The Fifteenth Commission\'s shares are published to two decimals and the Sixteenth\'s to three, so each difference carries about half a thousandth of a percentage point of rounding. Jammu and Kashmir is excluded from both: it ceased to be a state in 2019.'
+};
+
+D.transferMix = {
+  labels: ['Tax devolution|untied', 'Centrally sponsored|and other schemes',
+    'Loans and other|assistance', 'Finance Commission|grants', 'Delhi and Puducherry'],
+  series: [{ name: '2026-27 budget estimate', data: [15.26, 6.09, 2.79, 1.29, 0.77] }],
+  ordinal: 'rust', unit: '₹ lakh crore', shortUnit: '₹L cr', dp: 2,
+  foot: 'Centrally sponsored and other schemes covers both the centrally sponsored schemes, which a state part-funds, and the central sector schemes it does not. The five heads of the Budget\'s own statement of transfers, which together come to ₹26.2 lakh crore (₹26,20,769 crore as published; the rounded figures here sum to ₹26.20). Loans and other assistance is mostly the ₹1.85 lakh crore of fifty-year interest-free loans for capital investment, which a state may spend only on what the Union approves.'
+};
+
+D.fcGrantsPurpose = {
+  labels: ['Rural local bodies', 'Urban local bodies|basic component', 'State Disaster|Response Fund',
+    'Urban local bodies|special infrastructure', 'State Disaster|Mitigation Fund',
+    'Urban local bodies|urbanisation premium', 'Shared municipal|services', 'Health sector',
+    'Post-devolution|revenue deficit'],
+  series: [
+    { name: '2025-26 revised', data: [54.314, 26.023, 24.257, 0, 9.258, 0, 0.225, 25.171, 13.705] },
+    { name: '2026-27 budget', data: [55.909, 37.272, 22.574, 6.0, 5.642, 2.0, 0, 0, 0] }
+  ], unit: '₹ thousand crore', shortUnit: '₹k cr', dp: 1,
+  foot: 'Each column sums to its published total: ₹1.53 lakh crore for 2025-26 revised, ₹1.29 lakh crore for 2026-27. The two heads that fall to nothing are the ones the Sixteenth Commission declined to recommend.'
+};
+
+D.ownTaxStates = {
+  labels: ['Goa', 'Telangana', 'Chhattisgarh', 'Uttar Pradesh', 'Maharashtra',
+    'Arunachal Pradesh', 'Odisha', 'Madhya Pradesh', 'Haryana', 'Gujarat', 'Tamil Nadu',
+    'Kerala', 'Rajasthan', 'Karnataka', 'Punjab', 'Uttarakhand', 'Andhra Pradesh',
+    'Meghalaya', 'Jharkhand', 'Bihar', 'Himachal Pradesh', 'Assam', 'West Bengal',
+    'Tripura', 'Nagaland', 'Sikkim', 'Mizoram', 'Manipur'],
+  series: [{ name: 'Own tax revenue, 2023-24',
+    data: [8.9, 7.7, 7.6, 7.6, 7.4, 7.3, 7.0, 7.0, 6.8, 6.7, 6.6, 6.5, 6.4, 6.3, 6.2, 6.1, 6.1,
+      6.1, 6.0, 5.6, 5.6, 5.6, 5.4, 4.2, 3.9, 3.8, 3.7, 2.8] }],
+  ordinal: 'ochre', unit: '%', dp: 1,
+  baseline: 6.2, baselineName: 'All states',
+  foot: 'Own tax revenue is what a state raises under its own powers — state GST, excise on liquor, stamp duty, vehicle and electricity taxes. All states together raised 6.2 per cent of their output in 2023-24, against 6.3 per cent in 2011-12.'
+};

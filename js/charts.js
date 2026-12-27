@@ -429,11 +429,17 @@ CH.hbar = (d) => {
              leaves the category axis too narrow for its own names; past the cap
              the label shortens instead (see valueLabels). */
           right: (ctx) => {
+            if (d.noValueLabels) return 8;
             const want = Math.max(54, Math.max(...vals.map(v => fmt(v, d.unit, d.dp).length)) * 7 + 12);
             const w = ctx.chart && ctx.chart.width;
             return w ? Math.min(want, Math.round(w * 0.34)) : want;
           },
-          left: neg ? 40 : 0
+          /* Without value labels a negative bar needs room for the bar alone,
+             not for a number beyond it. That matters only on a phone, where a
+             diverging ranking of twenty-eight states has to pay for padding at
+             both ends out of a 238px canvas and the names lose every pixel of
+             it. See `noValueLabels` below. */
+          left: neg ? (d.noValueLabels ? 20 : 40) : 0
         }
       },
       scales: {
@@ -448,11 +454,17 @@ CH.hbar = (d) => {
       },
       plugins: { tooltip: tip(d, c => fmt(c.raw, d.unit, d.dp)) }
     },
-    plugins: [valueLabels(d.unit, d.dp, true, d.shortUnit)]
+    /* `noValueLabels` drops the number beside every bar. It is for a ranking
+       long enough that a number on each row is clutter rather than
+       information — the dataviz rule against labelling every point — and where
+       the room they need is room the category names cannot spare. The values
+       stay in the hover tooltip and in the table view, so nothing is lost. */
+    plugins: d.noValueLabels ? [] : [valueLabels(d.unit, d.dp, true, d.shortUnit)]
   };
 };
 
-/* Grouped bars — up to four series, fixed colour order. */
+/* Grouped bars
+ — up to four series, fixed colour order. */
 CH.grouped = (d, o = {}) => {
   const ds = d.series.map((s, i) => ({
     label: s.name, data: s.data, backgroundColor: seriesColour(i, d.series.length),

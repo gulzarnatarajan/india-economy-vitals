@@ -196,6 +196,30 @@ change the `tip()` call in that builder in `charts.js`, not the card.
 
 ---
 
+## How wide a category label can be
+
+The vertical axis folds a label to **at most 24 characters a line**, and on a
+narrow screen to however many characters fit the axis, which at 320px is about
+ten. A word longer than that with nowhere to break — `Chhattisgarh`,
+`Construction` — overflows the axis by a few pixels rather than being chopped
+mid-word. That is deliberate: chopping was tried twice and reverted both times,
+because the extra lines collide with the rows above and below, which reads worse
+than the overflow. If a label of your own is long, shorten it and put the full
+name in `foot`; do not expect the folder to rescue it.
+
+So when you write a label, count the characters between the `|` marks. Twenty
+or fewer is safe. Anything above that will fold, and a label that folds to five
+lines needs a `phone:` height or a shorter label — usually the shorter label.
+
+## Twenty-eight rows and a number on each
+
+`noValueLabels: true` on an `hbar` drops the number beside every bar. Use it
+when the ranking is long enough that a number on each row is clutter rather than
+information, and especially when the bars go both ways: a diverging chart pays
+for padding at both ends, and on a phone that padding comes straight out of the
+room the category names need. The values stay in the hover tooltip and in the
+table view, so nothing is actually lost. `fcShift` is the example.
+
 ## Flags
 
 Every card should carry at least one. They are how a reader knows what they are
